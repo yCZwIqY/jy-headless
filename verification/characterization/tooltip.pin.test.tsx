@@ -66,48 +66,38 @@ describe('Tooltip — hover lifecycle', () => {
   });
 });
 
-describe('Tooltip — props the implementation ignores', () => {
-  test('PINNED DEAD PROP: targetId does not change where the popover mounts', () => {
+describe('Tooltip — props the type advertises are real', () => {
+  test('rootId mounts the popover into that element', () => {
     const host = document.createElement('div');
     host.id = 'custom-host';
     document.body.appendChild(host);
 
     render(
-      <Tooltip direction='top' popover={popoverText} targetId='custom-host'>
+      <Tooltip direction='top' popover={popoverText} rootId='custom-host'>
         <span>target</span>
       </Tooltip>,
     );
     fireEvent.mouseEnter(target().parentElement as HTMLElement);
 
-    const popover = screen.getByText(popoverText);
-    expect(host.contains(popover)).toBe(false);
-    expect(popover.closest('span')?.parentElement).toBe(document.body);
+    expect(host.contains(screen.getByText(popoverText))).toBe(true);
 
     host.remove();
   });
 
-  test('PINNED DEAD PROP: domNode does not change where the popover mounts', () => {
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-
+  test('an unknown rootId falls back to document.body', () => {
     render(
-      <Tooltip direction='top' popover={popoverText} domNode={host}>
+      <Tooltip direction='top' popover={popoverText} rootId='nope'>
         <span>target</span>
       </Tooltip>,
     );
     fireEvent.mouseEnter(target().parentElement as HTMLElement);
 
-    expect(host.contains(screen.getByText(popoverText))).toBe(false);
-
-    host.remove();
+    expect(screen.getByText(popoverText).closest('span')?.parentElement).toBe(document.body);
   });
 
-  test('direction is typed as required even though the implementation defaults it', () => {
-    // Omitting `direction` is a type error today, so the only way to record the
-    // default is through the hook's own default. Passing it explicitly is the
-    // current contract every caller must satisfy.
+  test('direction can be omitted because the implementation defaults it', () => {
     render(
-      <Tooltip direction='top' popover={popoverText}>
+      <Tooltip popover={popoverText}>
         <span>target</span>
       </Tooltip>,
     );
