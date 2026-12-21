@@ -17,6 +17,18 @@ import {
 import { usePortal } from '../hooks';
 
 /**
+ * 열려 있는 동안 등록된 옵션 하나.
+ *
+ * DOM 노드만 들고 있으면 키보드로 고를 때 어떤 값인지 알 수 없다.
+ * 포커스 이동과 확정이 같은 목록을 보도록 값과 disabled를 함께 둔다.
+ */
+type RegisteredOption = {
+  el: HTMLDivElement;
+  value: string;
+  disabled?: boolean;
+};
+
+/**
  * Select 내부 상태 공유용 Context
  */
 type SelectContextValue = {
@@ -38,8 +50,8 @@ type SelectContextValue = {
   /** Trigger DOM ref */
   triggerRef: React.RefObject<HTMLDivElement | null>;
 
-  /** Option DOM refs 목록 */
-  optionRefs: React.MutableRefObject<HTMLDivElement[]>;
+  /** 등록된 옵션 목록. 순서가 곧 포커스 index다 */
+  optionRefs: React.MutableRefObject<RegisteredOption[]>;
 
   /** 현재 포커스된 옵션 index */
   focusedIndex: number | null;
@@ -70,7 +82,7 @@ export const useSelectContext = () => {
 const SelectContainer = ({ value, onChange, multiple = false, children }: SelectProps) => {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
-  const optionRefs = useRef<HTMLDivElement[]>([]);
+  const optionRefs = useRef<RegisteredOption[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   const toggleValue = (v: string) => {
@@ -137,7 +149,8 @@ const Trigger = ({ onClick, ...props }: SelectTriggerProps) => {
  * - portal 렌더링
  */
 const Options = ({ children, ...props }: SelectOptionsProps) => {
-  const { open, triggerRef, setOpen, setFocusedIndex, optionRefs } = useSelectContext();
+  const { open, triggerRef, setOpen, focusedIndex, setFocusedIndex, optionRefs, toggleValue } =
+    useSelectContext();
   const triggerWidth = triggerRef.current?.getBoundingClientRect().width;
 
   const { render, floatingRef } = usePortal({
@@ -170,27 +183,42 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     if (!open) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      e.preventDefault();
-      if (e.key === 'Escape') {
-        setOpen(false);
-        setFocusedIndex(-1);
-      }
+      // 우리가 처리하는 키만 막는다. 전부 막으면 Select가 열려 있는 동안
+      // 페이지 전체의 타이핑이 죽는다.
+      switch (e.key) {
+        case 'Escape':
+          e.preventDefault();
+          setOpen(false);
+          setFocusedIndex(-1);
+          break;
 
-      if (e.key === 'ArrowUp') {
-        setFocusedIndex((prev) => (prev - 1 < 0 ? optionRefs.current.length - 1 : prev - 1));
-      }
+        case 'ArrowUp':
+          e.preventDefault();
+          setFocusedIndex((prev) => (prev - 1 < 0 ? optionRefs.current.length - 1 : prev - 1));
+          break;
 
-      if (e.key === 'ArrowDown') {
-        setFocusedIndex((prev) => (prev + 1 >= optionRefs.current.length ? 0 : prev + 1));
+        case 'ArrowDown':
+          e.preventDefault();
+          setFocusedIndex((prev) => (prev + 1 >= optionRefs.current.length ? 0 : prev + 1));
+          break;
+
+        case 'Enter': {
+          e.preventDefault();
+          const focused = optionRefs.current[focusedIndex ?? -1];
+          if (focused && !focused.disabled) toggleValue(focused.value);
+          break;
+        }
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      optionRefs.current = [];
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, focusedIndex, setOpen, setFocusedIndex, optionRefs, toggleValue]);
+
+  // 닫힐 때 등록 목록을 비운다. 다시 열리면 Option들이 새로 등록한다.
+  useEffect(() => {
+    if (!open) optionRefs.current = [];
+  }, [open, optionRefs]);
 
   // style은 합친다. 호출자가 width를 직접 지정했을 때만 양보한다.
   const { style, ...rest } = props;
@@ -220,7 +248,7 @@ const Option = ({ value, disabled, children, onClick, ...props }: SelectOptionPr
   useEffect(() => {
     if (ref.current && index === null) {
       setIndex(optionRefs.current.length);
-      optionRefs.current[optionRefs.current.length] = ref.current;
+      optionRefs.current[optionRefs.current.length] = { el: ref.current, value, disabled };
     }
   }, []);
 
