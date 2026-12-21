@@ -1,5 +1,4 @@
 import {
-  Key,
   ReactNode,
   ReactPortal,
   RefObject,
@@ -24,18 +23,33 @@ export type Direction =
   | 'bottom-center'
   | 'bottom-right';
 
-type UsePortalProps = {
-  content: ReactNode;
-  key?: Key | null;
+export type UsePortalOptions = {
+  /** 떠 있는 레이어의 기준이 되는 요소 */
+  targetRef: RefObject<HTMLElement | null>;
+
+  /** 보일지 여부. false면 render가 null을 돌려준다 */
   visible?: boolean;
-  targetRef?: RefObject<HTMLElement | null>;
-  popoverRef?: RefObject<HTMLElement | null>;
+
   direction?: Direction;
   gap?: number;
-  position?: Position;
-  autoFlip?: boolean; // 자동 위치 조정 여부
+
+  /** 화면 밖으로 나가면 반대 방향으로 뒤집을지 */
+  autoFlip?: boolean;
+
+  /** 이 id의 요소에 mount 한다. 없으면 fallbackToBody를 따른다 */
   rootId?: string;
   fallbackToBody?: boolean;
+
+  /** createPortal에 넘길 key. React의 예약 prop인 key와 구분된다 */
+  portalKey?: string;
+};
+
+export type Portal = {
+  /** 떠 있는 내용을 받아 포털을 만든다. 닫혀 있으면 null */
+  render: (children: ReactNode) => ReactPortal | null;
+
+  /** 위치가 잡힌 wrapper 요소. 바깥 클릭 판정에 쓴다 */
+  floatingRef: RefObject<HTMLElement | null>;
 };
 
 const getOppositeDirection = (dir: Direction): Direction => {
@@ -104,127 +118,114 @@ const usePortalRoot = (rootId?: string, fallbackToBody = true) => {
 const usePopoverPosition = ({
   visible,
   targetRef,
-  popoverRef,
+  floatingRef,
   direction,
   gap,
-  customPosition,
   autoFlip,
 }: {
   visible: boolean;
-  targetRef?: RefObject<HTMLElement | null>;
-  popoverRef?: RefObject<HTMLElement | null>;
+  targetRef: RefObject<HTMLElement | null>;
+  floatingRef: RefObject<HTMLElement | null>;
   direction: Direction;
   gap: number;
-  customPosition?: Position;
   autoFlip: boolean;
 }) => {
-  const [position, setPosition] = useState<Position>(customPosition || { top: 0, left: 0 });
-  const [finalDirection, setFinalDirection] = useState<Direction>(direction);
+  const [position, setPosition] = useState<Position>({ top: 0, left: 0 });
 
   useLayoutEffect(() => {
-    if (!visible) {
-      setFinalDirection(direction);
-      return;
-    }
-
-    if (!targetRef?.current || !popoverRef?.current) {
-      setFinalDirection(direction);
-
-      if (customPosition) {
-        setPosition(customPosition);
-      }
-      return;
-    }
+    if (!visible) return;
+    if (!targetRef.current || !floatingRef.current) return;
 
     const targetRect = targetRef.current.getBoundingClientRect();
-    const popoverRect = popoverRef.current.getBoundingClientRect();
+    const popoverRect = floatingRef.current.getBoundingClientRect();
 
     let calculatedPosition = getPopoverPosition(targetRect, popoverRect, direction, gap);
-    let currentDirection = direction;
 
     if (autoFlip && isOutOfViewport(calculatedPosition, popoverRect)) {
-      const oppositeDir = getOppositeDirection(direction);
-      const oppositePosition = getPopoverPosition(targetRect, popoverRect, oppositeDir, gap);
+      const oppositePosition = getPopoverPosition(
+        targetRect,
+        popoverRect,
+        getOppositeDirection(direction),
+        gap,
+      );
 
       if (!isOutOfViewport(oppositePosition, popoverRect)) {
         calculatedPosition = oppositePosition;
-        currentDirection = oppositeDir;
       }
     }
 
-    setFinalDirection(currentDirection);
     setPosition({
       top: calculatedPosition.top + window.scrollY,
       left: calculatedPosition.left + window.scrollX,
     });
-  }, [visible, targetRef, popoverRef, direction, gap, customPosition, autoFlip]);
+  }, [visible, targetRef, floatingRef, direction, gap, autoFlip]);
 
-  return { position, finalDirection };
+  return position;
 };
 
-const getWrappedPortalContent = ({
-  content,
-  targetRef,
-  popoverRef,
-  position,
-}: {
-  content: ReactNode;
-  targetRef?: RefObject<HTMLElement | null>;
-  popoverRef: RefObject<HTMLElement | null>;
-  position: Position;
-}) => {
-  if (!targetRef) {
-    return content;
-  }
-
-  return (
-    <span
-      ref={popoverRef as RefObject<HTMLSpanElement | null>}
-      style={{
-        position: 'absolute',
-        top: `${position.top}px`,
-        left: `${position.left}px`,
-      }}
-    >
-      {content}
-    </span>
-  );
-};
-
+/**
+ * 떠 있는 레이어를 포털로 띄우고 기준 요소에 맞춰 위치를 잡는다.
+ *
+ * 내용은 옵션이 아니라 `render`의 인자로 넘긴다. JSX가 return 자리에 남는다.
+ *
+ * @example
+ * const triggerRef = useRef<HTMLDivElement>(null);
+ * const { render, floatingRef } = usePortal({
+ *   targetRef: triggerRef,
+ *   visible: open,
+ *   direction: 'bottom',
+ *   gap: 4,
+ * });
+ *
+ * // 바깥 클릭 판정
+ * if (floatingRef.current?.contains(e.target as Node)) return;
+ *
+ * return (
+ *   <>
+ *     <div ref={triggerRef}>열기</div>
+ *     {render(<ul>...</ul>)}
+ *   </>
+ * );
+ */
 export const usePortal = ({
-  content,
-  key,
-  visible = true,
   targetRef,
-  popoverRef,
+  visible = true,
   direction = 'top',
   gap = 0,
-  position: customPosition,
   autoFlip = true,
   rootId,
   fallbackToBody = true,
-}: UsePortalProps) => {
-  const internalPopoverRef = useRef<HTMLElement | null>(null);
-  const resolvedPopoverRef = popoverRef ?? internalPopoverRef;
+  portalKey,
+}: UsePortalOptions): Portal => {
+  const floatingRef = useRef<HTMLElement | null>(null);
   const rootDom = usePortalRoot(rootId, fallbackToBody);
-  const { position, finalDirection } = usePopoverPosition({
+  const position = usePopoverPosition({
     visible,
     targetRef,
-    popoverRef: resolvedPopoverRef,
+    floatingRef,
     direction,
     gap,
-    customPosition,
     autoFlip,
   });
 
-  const wrappedContent = getWrappedPortalContent({
-    content,
-    targetRef,
-    popoverRef: resolvedPopoverRef,
-    position,
-  });
+  const render = (children: ReactNode): ReactPortal | null => {
+    if (!visible || !rootDom) return null;
 
-  const portal: ReactPortal | null = visible && rootDom ? createPortal(wrappedContent, rootDom, key) : null;
+    return createPortal(
+      <span
+        ref={floatingRef as RefObject<HTMLSpanElement | null>}
+        style={{
+          position: 'absolute',
+          top: `${position.top}px`,
+          left: `${position.left}px`,
+        }}
+      >
+        {children}
+      </span>,
+      rootDom,
+      portalKey,
+    );
+  };
 
-  return { portal, rootDom, finalDirection };
+  return { render, floatingRef };
 };

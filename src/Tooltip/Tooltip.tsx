@@ -20,17 +20,14 @@ export const Tooltip = ({
 }: TooltipProps) => {
   const [visible, setVisible] = useState<boolean>(false);
   const targetRef = useRef<HTMLSpanElement>(null);
-  const popoverRef = useRef<HTMLSpanElement>(null);
 
-  const { portal, rootDom } = usePortal({
-    content: popover,
-    key,
-    visible,
+  const { render } = usePortal({
     targetRef,
-    popoverRef,
+    visible,
     direction,
     gap,
     autoFlip,
+    portalKey: key,
   });
 
   const handleMouseEnter = () => {
@@ -44,7 +41,7 @@ export const Tooltip = ({
   return (
     <span onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} ref={targetRef}>
       {children}
-      {rootDom && visible && portal}
+      {render(popover)}
     </span>
   );
 };
