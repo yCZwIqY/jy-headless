@@ -15,18 +15,15 @@ type Story = StoryObj<typeof Select>;
 
 export const Single: Story = {
   render: () => {
-    const [value, setValue] = useState<string[]>([]);
+    const [value, setValue] = useState<string | null>(null);
 
     return (
-      <Select value={value}
-              onChange={setValue}>
-        <Select.Trigger>
-          {value[0] ?? '과일을 선택하세요'}
-        </Select.Trigger>
+      <Select value={value} onChange={setValue}>
+        <Select.Trigger>{value ?? '과일을 선택하세요'}</Select.Trigger>
         <Select.Options>
-          <Select.Option value='apple'>Apple</Select.Option>
-          <Select.Option value='banana'>Banana</Select.Option>
-          <Select.Option value='orange'>Orange</Select.Option>
+          <Select.Option value="apple">Apple</Select.Option>
+          <Select.Option value="banana">Banana</Select.Option>
+          <Select.Option value="orange">Orange</Select.Option>
         </Select.Options>
       </Select>
     );
@@ -38,17 +35,13 @@ export const Multiple: Story = {
     const [value, setValue] = useState<string[]>([]);
 
     return (
-      <Select value={value}
-              onChange={setValue}
-              multiple>
-        <Select.Trigger>
-          {value.length ? value.join(', ') : '여러 개 선택'}
-        </Select.Trigger>
+      <Select value={value} onChange={setValue} multiple>
+        <Select.Trigger>{value.length ? value.join(', ') : '여러 개 선택'}</Select.Trigger>
         <Select.Options>
-          <Select.Option value='apple'>Apple</Select.Option>
-          <Select.Option value='banana'>Banana</Select.Option>
-          <Select.Option value='orange'>Orange</Select.Option>
-          <Select.Option value='grape'>Grape</Select.Option>
+          <Select.Option value="apple">Apple</Select.Option>
+          <Select.Option value="banana">Banana</Select.Option>
+          <Select.Option value="orange">Orange</Select.Option>
+          <Select.Option value="grape">Grape</Select.Option>
         </Select.Options>
       </Select>
     );
@@ -60,9 +53,7 @@ export const CustomStyled: Story = {
     const [value, setValue] = useState<string[]>([]);
 
     return (
-      <Select value={value}
-              onChange={setValue}
-              multiple>
+      <Select value={value} onChange={setValue} multiple>
         <Select.Trigger>
           <div
             style={{
@@ -84,9 +75,9 @@ export const CustomStyled: Story = {
               padding: 4,
             }}
           >
-            <Select.Option value='apple'>🍎 Apple</Select.Option>
-            <Select.Option value='banana'>🍌 Banana</Select.Option>
-            <Select.Option value='orange'>🍊 Orange</Select.Option>
+            <Select.Option value="apple">🍎 Apple</Select.Option>
+            <Select.Option value="banana">🍌 Banana</Select.Option>
+            <Select.Option value="orange">🍊 Orange</Select.Option>
           </div>
         </Select.Options>
       </Select>
