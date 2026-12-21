@@ -35,12 +35,13 @@ const meta: Meta<typeof Tooltip> = {
       description: '타겟 요소와 팝오버 사이의 간격(px)입니다.',
       control: 'number',
     },
-    key: {
+    portalKey: {
       description: 'Portal의 고유 식별자입니다. 여러 팝오버를 구분할 때 사용합니다.',
     },
-  },
-  args: {
-    targetId: 'storybook-root',
+    rootId: {
+      description: '포털을 mount 할 요소의 id입니다. 없으면 document.body로 떨어집니다.',
+      control: 'text',
+    },
   },
 };
 
