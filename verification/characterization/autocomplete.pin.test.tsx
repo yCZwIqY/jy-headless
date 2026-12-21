@@ -197,6 +197,30 @@ describe('Autocomplete — items mode', () => {
   });
 });
 
+describe('Autocomplete — caller props compose with internal behaviour', () => {
+  test('a caller style on Options keeps the input-matched width', () => {
+    function Harness() {
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Autocomplete value={value} onChange={setValue}>
+          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Options
+            style={{ background: 'rgb(1, 2, 3)' }}
+            items={ITEMS}
+            renderItem={(item) => <span>{item.label}</span>}
+          />
+        </Autocomplete>
+      );
+    }
+    render(<Harness />);
+    fireEvent.focus(input());
+
+    const popover = screen.getByRole('listbox').parentElement as HTMLElement;
+    expect(popover.style.background).toBe('rgb(1, 2, 3)');
+    expect(popover.style.width).not.toBe('');
+  });
+});
+
 describe('Autocomplete — IME', () => {
   test('arrow keys are ignored while composing', () => {
     render(<ChildrenHarness />);
