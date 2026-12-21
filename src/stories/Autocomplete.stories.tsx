@@ -26,10 +26,9 @@ export const Basic: Story = {
     const [value, setValue] = useState<string | null>(null);
 
     return (
-      <Autocomplete value={value}
-                    onChange={setValue}>
+      <Autocomplete value={value} onChange={setValue}>
         <Autocomplete.Input
-          placeholder='과일 검색...'
+          placeholder="과일 검색..."
           style={{
             padding: '8px 12px',
             width: 220,
@@ -69,14 +68,9 @@ export const ControlledInput: Story = {
     const [input, setInput] = useState('');
 
     return (
-      <Autocomplete
-        value={value}
-        onChange={setValue}
-        inputValue={input}
-        onInputChange={setInput}
-      >
+      <Autocomplete value={value} onChange={setValue} inputValue={input} onInputChange={setInput}>
         <Autocomplete.Input
-          placeholder='controlled input...'
+          placeholder="controlled input..."
           style={{
             padding: '8px 12px',
             width: 220,
@@ -110,10 +104,9 @@ export const CustomStyled: Story = {
     const [value, setValue] = useState<string | null>(null);
 
     return (
-      <Autocomplete value={value}
-                    onChange={setValue}>
+      <Autocomplete value={value} onChange={setValue}>
         <Autocomplete.Input
-          placeholder='🍓 과일을 골라보세요'
+          placeholder="🍓 과일을 골라보세요"
           style={{
             padding: '10px 14px',
             width: 260,
@@ -145,6 +138,37 @@ export const CustomStyled: Story = {
             </Autocomplete.Option>
           ))}
         </Autocomplete.Options>
+      </Autocomplete>
+    );
+  },
+};
+
+// items 모드 (JSDoc이 권장하는 모드)
+export const ItemsMode: Story = {
+  render: () => {
+    const [value, setValue] = useState<string | null>(null);
+
+    return (
+      <Autocomplete value={value} onChange={setValue}>
+        <Autocomplete.Input
+          placeholder="items 모드 검색..."
+          style={{
+            padding: '8px 12px',
+            width: 220,
+            border: '1px solid #ccc',
+            borderRadius: 6,
+          }}
+        />
+        <Autocomplete.Options
+          items={OPTIONS}
+          renderItem={(item) => <div style={{ padding: '0 12px' }}>{item.label}</div>}
+          style={{
+            background: '#fff',
+            border: '1px solid #ddd',
+            borderRadius: 6,
+            marginTop: 4,
+          }}
+        />
       </Autocomplete>
     );
   },

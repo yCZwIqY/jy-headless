@@ -114,45 +114,86 @@ describe('Autocomplete — children mode', () => {
     expect(options().map((o) => o.getAttribute('data-active'))).toEqual([null, null, null]);
   });
 
-  test('PINNED BUG: the aria-live region reports 0 results while options are visible', () => {
+  test('PINNED BUG: the aria-live region reports no results while options are visible', () => {
+    // Children mode never populates the root's `filtered` list: Option does its
+    // own local filtering. So the status text, the active index, and keyboard
+    // selection all read an empty list. Fixing items mode did not touch this.
     render(<ChildrenHarness />);
     fireEvent.focus(input());
 
     expect(options()).toHaveLength(3);
-    expect(liveRegion()).toHaveTextContent('0 results.');
+    expect(liveRegion()).toHaveTextContent('No results.');
   });
 });
 
 describe('Autocomplete — items mode', () => {
-  test('PINNED BUG: items mode renders no options at all', () => {
+  test('focus renders every item', () => {
     render(<ItemsHarness />);
 
     fireEvent.focus(input());
 
-    // The listbox exists but is empty: items never reach the root, so the
-    // filtered list the virtualiser reads from is permanently [].
     expect(screen.getByRole('listbox')).toBeTruthy();
-    expect(options()).toHaveLength(0);
+    expect(options().map((o) => o.textContent)).toEqual(['Apple', 'Banana', 'Orange']);
   });
 
-  test('PINNED BUG: items mode cannot be driven by keyboard either', () => {
+  test('ArrowDown then Enter chooses the active item', () => {
     render(<ItemsHarness />);
     fireEvent.focus(input());
 
     fireEvent.keyDown(input(), { key: 'ArrowDown' });
     fireEvent.keyDown(input(), { key: 'Enter' });
 
-    expect(input().value).toBe('');
+    expect(input().value).toBe('Banana');
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('PINNED BUG: typing in items mode never matches anything', () => {
+  test('typing filters the items', () => {
     render(<ItemsHarness />);
     fireEvent.focus(input());
 
     fireEvent.change(input(), { target: { value: 'ap' } });
 
-    expect(options()).toHaveLength(0);
-    expect(liveRegion()).toHaveTextContent('0 results.');
+    expect(options().map((o) => o.textContent)).toEqual(['Apple']);
+    expect(liveRegion()).toHaveTextContent('1 result available.');
+  });
+
+  test('aria-activedescendant points at the active option', () => {
+    render(<ItemsHarness />);
+    fireEvent.focus(input());
+
+    const active = input().getAttribute('aria-activedescendant');
+    expect(active).toBeTruthy();
+    expect(document.getElementById(active as string)).toHaveAttribute('data-active', 'true');
+  });
+
+  test('aria-selected marks the chosen item', () => {
+    render(<ItemsHarness />);
+    fireEvent.focus(input());
+    fireEvent.click(screen.getByText('Orange'));
+    fireEvent.focus(input());
+
+    const selected = options().filter((o) => o.getAttribute('aria-selected') === 'true');
+    expect(selected.map((o) => o.textContent)).toEqual(['Orange']);
+  });
+
+  test('a rebuilt items array with the same contents does not loop', () => {
+    function UnstableItems() {
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Autocomplete value={value} onChange={setValue}>
+          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Options
+            items={ITEMS.map((i) => ({ ...i }))}
+            renderItem={(item) => <span>{item.label}</span>}
+          />
+        </Autocomplete>
+      );
+    }
+
+    render(<UnstableItems />);
+    fireEvent.focus(input());
+
+    expect(options().map((o) => o.textContent)).toEqual(['Apple', 'Banana', 'Orange']);
   });
 });
 

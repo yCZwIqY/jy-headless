@@ -1,4 +1,5 @@
 import React, {
+  useCallback,
   createContext,
   useContext,
   useEffect,
@@ -49,6 +50,9 @@ type Ctx = {
 
   // close helper
   close: () => void;
+
+  // Options가 items를 Root로 올린다
+  setItems: (items: AutocompleteItem[]) => void;
 };
 
 const AutocompleteContext = createContext<Ctx | null>(null);
@@ -60,6 +64,13 @@ const useAutocomplete = () => {
 
 const defaultFilter = (item: AutocompleteItem, query: string) =>
   item.label.toLowerCase().includes(query.trim().toLowerCase());
+
+/** 참조가 아니라 내용으로 비교한다. 호출자가 배열을 매 렌더 새로 만들어도 안전하다. */
+const sameItems = (a: AutocompleteItem[], b: AutocompleteItem[]) =>
+  a.length === b.length &&
+  a.every(
+    (x, i) => x.value === b[i].value && x.label === b[i].label && x.disabled === b[i].disabled,
+  );
 
 /**
  * Root
@@ -88,21 +99,19 @@ const AutocompleteContainer = ({
 
   const listboxId = useId();
 
-  // NOTE:
-  // - virtualization을 제대로 하려면 options data(items)가 Root에 필요하지만,
-  //   compound API 유지를 위해 Options에서 items를 주입받아 Root에서 filtered를 만들기 어렵다.
-  // 그래서 Root에서는 "filtered"를 Options에서 제공할 수 있게 설계하면 복잡해짐.
-  // ✅ 해결: Options에 items를 주면 Root가 접근할 수 있도록 "itemsRef"를 둔다.
-  const itemsRef = useRef<AutocompleteItem[]>([]);
-  const setItems = (items: AutocompleteItem[]) => {
-    itemsRef.current = items;
-  };
+  // items는 compound API 때문에 Options가 들고 있지만 filtered와 activeIndex는
+  // Root가 가져야 Input의 키보드 처리가 같은 목록을 본다. 그래서 Options가
+  // Root로 올려준다. 호출자가 배열을 인라인으로 만들어도 내용이 같으면 상태를
+  // 갈지 않는다. 그러지 않으면 렌더 루프가 돈다.
+  const [items, setItemsState] = useState<AutocompleteItem[]>([]);
+  const setItems = useCallback((next: AutocompleteItem[]) => {
+    setItemsState((prev) => (sameItems(prev, next) ? prev : next));
+  }, []);
 
   const filtered = useMemo(() => {
-    const src = itemsRef.current ?? [];
-    if (!query.trim()) return src;
-    return src.filter((it) => filterFn(it, query));
-  }, [query, filterFn]);
+    if (!query.trim()) return items;
+    return items.filter((it) => filterFn(it, query));
+  }, [items, query, filterFn]);
 
   const close = () => {
     setOpen(false);
@@ -120,10 +129,10 @@ const AutocompleteContainer = ({
   // 외부 value 변경 시 input label 동기화
   useEffect(() => {
     if (!value) return;
-    const found = itemsRef.current.find((i) => i.value === value);
+    const found = items.find((i) => i.value === value);
     if (found) setQuery(found.label);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, items]);
 
   const statusText = useMemo(() => {
     if (!open) return '';
@@ -151,26 +160,13 @@ const AutocompleteContainer = ({
         statusText,
         commitByIndex,
         close,
+        setItems,
       }}
     >
-      {/* Options가 items를 Root에 주입 */}
-      <ItemsBridge onItems={setItems} />
       {children}
     </AutocompleteContext.Provider>
   );
 };
-
-/**
- * Options에서 items를 주입해주기 위한 브릿지(보이지 않는 컴포넌트)
- * - Options가 items prop을 받으면, 내부에서 window.__ 같은 걸 쓰지 않고 Root ref에 주입
- */
-const ItemsBridgeContext = createContext<((items: AutocompleteItem[]) => void) | null>(null);
-
-const ItemsBridge = ({ onItems }: { onItems: (items: AutocompleteItem[]) => void }) => {
-  return <ItemsBridgeContext.Provider value={onItems} />;
-};
-
-const useItemsBridge = () => useContext(ItemsBridgeContext);
 
 /**
  * Input (Combobox Trigger)
@@ -200,6 +196,7 @@ const Input = ({
     commitByIndex,
     close,
     inputRef,
+    statusText,
   } = useAutocomplete();
 
   // ✅ IME 조합 중에는 방향키/엔터로 옵션 선택하지 않게 막기
@@ -295,7 +292,7 @@ const Input = ({
           whiteSpace: 'nowrap',
         }}
       >
-        {open ? `${filtered.length} results.` : ''}
+        {statusText}
       </span>
     </>
   );
@@ -316,7 +313,6 @@ const Options = ({
   children,
   ...props
 }: AutocompleteOptionsProps) => {
-  const bridge = useItemsBridge();
   const {
     open,
     setOpen,
@@ -327,12 +323,14 @@ const Options = ({
     activeIndex,
     setActiveIndex,
     commitByIndex,
+    selectedValue,
+    setItems,
   } = useAutocomplete();
 
   // items 주입(가상화 모드)
   useEffect(() => {
-    if (items && bridge) bridge(items);
-  }, [items, bridge]);
+    if (items) setItems(items);
+  }, [items, setItems]);
 
   const triggerWidth = inputRef.current?.getBoundingClientRect().width;
 
@@ -403,7 +401,7 @@ const Options = ({
             {visible.map((item, i) => {
               const index = startIndex + i; // filtered index
               const isActive = index === activeIndex;
-              const isSelected = item.value === (undefined as any); // selection 표시를 더 강하게 원하면 ctx.selectedValue 비교해서 쓰면 됨
+              const isSelected = item.value === selectedValue;
 
               return (
                 <div
