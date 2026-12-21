@@ -11,14 +11,14 @@ import { useState } from 'react';
 import { Select } from '../../src/Select';
 
 function SingleHarness() {
-  const [value, setValue] = useState<string[]>([]);
+  const [value, setValue] = useState<string | null>(null);
   return (
     <Select value={value} onChange={setValue}>
-      <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+      <Select.Trigger>{value ?? 'pick one'}</Select.Trigger>
       <Select.Options>
-        <Select.Option value='apple'>Apple</Select.Option>
-        <Select.Option value='banana'>Banana</Select.Option>
-        <Select.Option value='orange'>Orange</Select.Option>
+        <Select.Option value="apple">Apple</Select.Option>
+        <Select.Option value="banana">Banana</Select.Option>
+        <Select.Option value="orange">Orange</Select.Option>
       </Select.Options>
     </Select>
   );
@@ -30,8 +30,8 @@ function MultipleHarness() {
     <Select value={value} onChange={setValue} multiple>
       <Select.Trigger>{value.length ? value.join(',') : 'pick many'}</Select.Trigger>
       <Select.Options>
-        <Select.Option value='apple'>Apple</Select.Option>
-        <Select.Option value='banana'>Banana</Select.Option>
+        <Select.Option value="apple">Apple</Select.Option>
+        <Select.Option value="banana">Banana</Select.Option>
       </Select.Options>
     </Select>
   );
@@ -144,12 +144,12 @@ describe('Select — choosing a value', () => {
 
   test('a disabled option ignores clicks', () => {
     function DisabledHarness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
-          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Trigger>{value ?? 'pick one'}</Select.Trigger>
           <Select.Options>
-            <Select.Option value='apple' disabled>
+            <Select.Option value="apple" disabled>
               Apple
             </Select.Option>
           </Select.Options>
@@ -172,7 +172,11 @@ describe('Select — keyboard', () => {
 
     fireEvent.keyDown(document, { key: 'ArrowDown' });
 
-    expect(options().map((o) => o.getAttribute('data-focused'))).toEqual(['false', 'true', 'false']);
+    expect(options().map((o) => o.getAttribute('data-focused'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
   });
 
   test('ArrowUp wraps to the last option', () => {
@@ -181,7 +185,11 @@ describe('Select — keyboard', () => {
 
     fireEvent.keyDown(document, { key: 'ArrowUp' });
 
-    expect(options().map((o) => o.getAttribute('data-focused'))).toEqual(['false', 'false', 'true']);
+    expect(options().map((o) => o.getAttribute('data-focused'))).toEqual([
+      'false',
+      'false',
+      'true',
+    ]);
   });
 
   test('Enter chooses the focused option and closes', () => {
@@ -197,12 +205,12 @@ describe('Select — keyboard', () => {
 
   test('Enter on a disabled option chooses nothing', () => {
     function Harness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
-          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Trigger>{value ?? 'pick one'}</Select.Trigger>
           <Select.Options>
-            <Select.Option value='apple' disabled>
+            <Select.Option value="apple" disabled>
               Apple
             </Select.Option>
           </Select.Options>
@@ -240,12 +248,12 @@ describe('Select — caller props compose with internal behaviour', () => {
   test('a caller onClick on Trigger runs AND the list still opens', () => {
     const seen: string[] = [];
     function Harness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
           <Select.Trigger onClick={() => seen.push('caller')}>open me</Select.Trigger>
           <Select.Options>
-            <Select.Option value='apple'>Apple</Select.Option>
+            <Select.Option value="apple">Apple</Select.Option>
           </Select.Options>
         </Select>
       );
@@ -262,12 +270,12 @@ describe('Select — caller props compose with internal behaviour', () => {
   test('a caller onClick on Option runs AND the value is still chosen', () => {
     const seen: string[] = [];
     function Harness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
-          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Trigger>{value ?? 'pick one'}</Select.Trigger>
           <Select.Options>
-            <Select.Option value='apple' onClick={() => seen.push('caller')}>
+            <Select.Option value="apple" onClick={() => seen.push('caller')}>
               Apple
             </Select.Option>
           </Select.Options>
@@ -285,12 +293,12 @@ describe('Select — caller props compose with internal behaviour', () => {
 
   test('a caller style on Options keeps the trigger-matched width', () => {
     function Harness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
           <Select.Trigger>pick one</Select.Trigger>
           <Select.Options style={{ background: 'rgb(1, 2, 3)' }}>
-            <Select.Option value='apple'>Apple</Select.Option>
+            <Select.Option value="apple">Apple</Select.Option>
           </Select.Options>
         </Select>
       );
@@ -305,12 +313,12 @@ describe('Select — caller props compose with internal behaviour', () => {
 
   test('a caller who sets width explicitly wins', () => {
     function Harness() {
-      const [value, setValue] = useState<string[]>([]);
+      const [value, setValue] = useState<string | null>(null);
       return (
         <Select value={value} onChange={setValue}>
           <Select.Trigger>pick one</Select.Trigger>
           <Select.Options style={{ width: 321 }}>
-            <Select.Option value='apple'>Apple</Select.Option>
+            <Select.Option value="apple">Apple</Select.Option>
           </Select.Options>
         </Select>
       );

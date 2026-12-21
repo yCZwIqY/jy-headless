@@ -79,20 +79,29 @@ export const useSelectContext = () => {
  * - 상태 관리 담당
  * - Context Provider 역할
  */
-const SelectContainer = ({ value, onChange, multiple = false, children }: SelectProps) => {
+const SelectContainer = (props: SelectProps) => {
+  const { children } = props;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<RegisteredOption[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
+  // 내부는 항상 목록으로 다룬다. 바깥 모양만 multiple이 결정한다.
+  const value = useMemo<string[]>(
+    () => (props.multiple ? props.value : props.value == null ? [] : [props.value]),
+    [props.multiple, props.value],
+  );
+
   const toggleValue = (v: string) => {
-    if (!multiple) {
-      onChange([v]);
+    if (!props.multiple) {
+      props.onChange(v);
       setOpen(false);
       return;
     }
 
-    onChange(value.includes(v) ? value.filter((i) => i !== v) : [...value, v]);
+    props.onChange(
+      props.value.includes(v) ? props.value.filter((i) => i !== v) : [...props.value, v],
+    );
   };
 
   return (
@@ -102,7 +111,7 @@ const SelectContainer = ({ value, onChange, multiple = false, children }: Select
         setOpen,
         value,
         toggleValue,
-        multiple,
+        multiple: props.multiple === true,
         triggerRef,
         optionRefs,
         focusedIndex,

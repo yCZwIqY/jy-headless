@@ -27,17 +27,35 @@ export interface AutocompleteInputProps extends TextInputProps {
   'aria-label'?: string;
 }
 
-export interface AutocompleteOptionsProps extends HTMLAttributes<HTMLDivElement> {
-  /** ✅ 가상화 모드: 데이터 기반 */
-  items?: AutocompleteItem[];
-  /** 가상화 모드에서 항목 렌더 */
-  renderItem?: (item: AutocompleteItem) => ReactNode;
-
+interface AutocompleteOptionsBaseProps extends HTMLAttributes<HTMLDivElement> {
   /** virtualization 옵션 */
   itemHeight?: number; // px
   maxVisibleItems?: number; // 화면에 최대 몇 개 보여줄지
   overscan?: number; // 위/아래 여분 렌더 수
 }
+
+/**
+ * items 모드. 데이터를 넘기고 렌더를 위임한다. 가상화가 적용된다.
+ *
+ * items만 넘기고 renderItem을 빠뜨리면 아무것도 그려지지 않으므로
+ * 둘을 함께 요구한다.
+ */
+export interface AutocompleteItemsOptionsProps extends AutocompleteOptionsBaseProps {
+  items: AutocompleteItem[];
+  renderItem: (item: AutocompleteItem) => ReactNode;
+  children?: never;
+}
+
+/** children 모드. Autocomplete.Option을 직접 나열한다. 소규모 목록용이다. */
+export interface AutocompleteChildrenOptionsProps extends AutocompleteOptionsBaseProps {
+  items?: never;
+  renderItem?: never;
+  children: ReactNode;
+}
+
+export type AutocompleteOptionsProps =
+  | AutocompleteItemsOptionsProps
+  | AutocompleteChildrenOptionsProps;
 
 export interface AutocompleteOptionProps extends HTMLAttributes<HTMLDivElement> {
   /** children 모드(비가상화) */
