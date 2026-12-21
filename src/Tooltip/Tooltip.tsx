@@ -14,7 +14,8 @@ export const Tooltip = ({
   direction = 'top',
   popover,
   children,
-  key,
+  portalKey,
+  rootId,
   gap = 0,
   autoFlip = true,
 }: TooltipProps) => {
@@ -27,7 +28,8 @@ export const Tooltip = ({
     direction,
     gap,
     autoFlip,
-    portalKey: key,
+    rootId,
+    portalKey,
   });
 
   const handleMouseEnter = () => {

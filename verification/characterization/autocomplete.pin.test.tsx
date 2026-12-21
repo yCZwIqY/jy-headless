@@ -94,35 +94,71 @@ describe('Autocomplete — children mode', () => {
     expect(options()).toHaveLength(0);
   });
 
-  test('PINNED BUG: ArrowDown then Enter selects nothing', () => {
+  test('ArrowDown then Enter chooses the active option', () => {
     render(<ChildrenHarness />);
     fireEvent.focus(input());
 
     fireEvent.keyDown(input(), { key: 'ArrowDown' });
     fireEvent.keyDown(input(), { key: 'Enter' });
 
-    expect(input().value).toBe('');
-    expect(input()).toHaveAttribute('aria-expanded', 'true');
+    expect(input().value).toBe('Banana');
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('PINNED BUG: no option ever gets aria-activedescendant or data-active', () => {
+  test('aria-activedescendant points at the active option', () => {
     render(<ChildrenHarness />);
     fireEvent.focus(input());
     fireEvent.keyDown(input(), { key: 'ArrowDown' });
 
-    expect(input()).not.toHaveAttribute('aria-activedescendant');
-    expect(options().map((o) => o.getAttribute('data-active'))).toEqual([null, null, null]);
+    const active = input().getAttribute('aria-activedescendant');
+    expect(active).toBeTruthy();
+    expect(document.getElementById(active as string)).toHaveAttribute('data-active', 'true');
+    expect(document.getElementById(active as string)).toHaveTextContent('Banana');
   });
 
-  test('PINNED BUG: the aria-live region reports no results while options are visible', () => {
-    // Children mode never populates the root's `filtered` list: Option does its
-    // own local filtering. So the status text, the active index, and keyboard
-    // selection all read an empty list. Fixing items mode did not touch this.
+  test('the aria-live region reports the visible result count', () => {
     render(<ChildrenHarness />);
     fireEvent.focus(input());
 
     expect(options()).toHaveLength(3);
-    expect(liveRegion()).toHaveTextContent('No results.');
+    expect(liveRegion()).toHaveTextContent('3 results available.');
+
+    fireEvent.change(input(), { target: { value: 'an' } });
+
+    expect(options()).toHaveLength(2);
+    expect(liveRegion()).toHaveTextContent('2 results available.');
+  });
+
+  test('aria-selected marks the chosen option', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.click(screen.getByText('Orange'));
+    fireEvent.focus(input());
+
+    const selected = options().filter((o) => o.getAttribute('aria-selected') === 'true');
+    expect(selected.map((o) => o.textContent)).toEqual(['Orange']);
+  });
+
+  test('a disabled option cannot be chosen by click or Enter', () => {
+    function Harness() {
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Autocomplete value={value} onChange={setValue}>
+          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Options>
+            <Autocomplete.Option value='apple' label='Apple' disabled />
+          </Autocomplete.Options>
+        </Autocomplete>
+      );
+    }
+    render(<Harness />);
+    fireEvent.focus(input());
+
+    fireEvent.click(screen.getByText('Apple'));
+    expect(input().value).toBe('');
+
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(input().value).toBe('');
   });
 });
 
@@ -194,6 +230,30 @@ describe('Autocomplete — items mode', () => {
     fireEvent.focus(input());
 
     expect(options().map((o) => o.textContent)).toEqual(['Apple', 'Banana', 'Orange']);
+  });
+});
+
+describe('Autocomplete — caller props compose with internal behaviour', () => {
+  test('a caller style on Options keeps the input-matched width', () => {
+    function Harness() {
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Autocomplete value={value} onChange={setValue}>
+          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Options
+            style={{ background: 'rgb(1, 2, 3)' }}
+            items={ITEMS}
+            renderItem={(item) => <span>{item.label}</span>}
+          />
+        </Autocomplete>
+      );
+    }
+    render(<Harness />);
+    fireEvent.focus(input());
+
+    const popover = screen.getByRole('listbox').parentElement as HTMLElement;
+    expect(popover.style.background).toBe('rgb(1, 2, 3)');
+    expect(popover.style.width).not.toBe('');
   });
 });
 

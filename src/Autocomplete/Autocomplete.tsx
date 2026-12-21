@@ -51,8 +51,12 @@ type Ctx = {
   // close helper
   close: () => void;
 
-  // Options가 items를 Root로 올린다
+  // Options가 items를 Root로 올린다 (items 모드)
   setItems: (items: AutocompleteItem[]) => void;
+
+  // Option이 자기 자신을 Root에 등록한다 (children 모드)
+  registerOption: (item: AutocompleteItem) => void;
+  unregisterOption: (value: string) => void;
 };
 
 const AutocompleteContext = createContext<Ctx | null>(null);
@@ -108,10 +112,26 @@ const AutocompleteContainer = ({
     setItemsState((prev) => (sameItems(prev, next) ? prev : next));
   }, []);
 
+  // children 모드에서는 Option이 자기 자신을 등록한다. 두 모드가 같은
+  // items 목록을 채우므로 filtered, activeIndex, aria-live가 한 모델을 본다.
+  const registerOption = useCallback((item: AutocompleteItem) => {
+    setItemsState((prev) => (prev.some((i) => i.value === item.value) ? prev : [...prev, item]));
+  }, []);
+
+  const unregisterOption = useCallback((value: string) => {
+    setItemsState((prev) => prev.filter((i) => i.value !== value));
+  }, []);
+
   const filtered = useMemo(() => {
     if (!query.trim()) return items;
     return items.filter((it) => filterFn(it, query));
   }, [items, query, filterFn]);
+
+  // 목록이 열린 뒤에 Option들이 등록되므로 focus 시점에는 filtered가 비어
+  // 있다. 항목이 도착하면 첫 항목을 active로 올린다.
+  useEffect(() => {
+    if (open && activeIndex < 0 && filtered.length > 0) setActiveIndex(0);
+  }, [open, activeIndex, filtered.length]);
 
   const close = () => {
     setOpen(false);
@@ -161,6 +181,8 @@ const AutocompleteContainer = ({
         commitByIndex,
         close,
         setItems,
+        registerOption,
+        unregisterOption,
       }}
     >
       {children}
@@ -213,6 +235,7 @@ const Input = ({
   return (
     <>
       <TextInput
+        {...props}
         ref={inputRef}
         role="combobox"
         aria-autocomplete="list"
@@ -278,7 +301,6 @@ const Input = ({
 
           onKeyDown?.(e);
         }}
-        {...props}
       />
       {/* aria-live: 결과 수 안내 */}
       <span
@@ -386,8 +408,11 @@ const Options = ({
 
   const visible = filtered.slice(startIndex, endIndex);
 
+  // style은 합친다. 호출자가 width를 직접 지정했을 때만 양보한다.
+  const { style, ...rest } = props;
+
   return render(
-    <div style={{ width: triggerWidth }} {...props}>
+    <div {...rest} style={{ width: triggerWidth, ...style }}>
       {/* ✅ 가상화 모드 */}
       {items && renderItem ? (
         <div
@@ -449,48 +474,51 @@ const Options = ({
  * - a11y option role/ids만 최소 보장
  * - 가상화는 여기엔 적용하지 않음
  */
-const Option = ({ value, label, disabled, children, ...props }: AutocompleteOptionProps) => {
+const Option = ({
+  value,
+  label,
+  disabled,
+  children,
+  onClick,
+  ...props
+}: AutocompleteOptionProps) => {
   const {
     listboxId,
     filtered,
-    query,
-    open,
-    setOpen,
-    setQuery,
-    setSelectedValue,
+    selectedValue,
     activeIndex,
     setActiveIndex,
+    commitByIndex,
+    registerOption,
+    unregisterOption,
   } = useAutocomplete();
 
-  // children 모드에서 필터링은 “간단 버전”
-  const visible = useMemo(() => {
-    if (!query.trim()) return true;
-    return label.toLowerCase().includes(query.trim().toLowerCase());
-  }, [label, query]);
+  // 자기 자신을 Root에 등록한다. 필터링과 index는 Root가 결정한다.
+  useEffect(() => {
+    registerOption({ value, label, disabled });
+    return () => unregisterOption(value);
+  }, [value, label, disabled, registerOption, unregisterOption]);
 
-  const index = useMemo(() => {
-    // filtered는 items 모드에서만 의미있음.
-    // children 모드는 간단히 -1 처리(aria-activedescendant는 items 모드가 권장)
-    return -1;
-  }, []);
+  const index = filtered.findIndex((item) => item.value === value);
 
-  if (!visible) return null;
+  // 필터에 걸러졌으면 그리지 않는다
+  if (index < 0) return null;
 
   return (
     <div
+      {...props}
+      id={`${listboxId}-opt-${index}`}
       role="option"
       aria-disabled={disabled}
-      aria-selected={false}
+      aria-selected={value === selectedValue}
+      data-active={index === activeIndex}
       tabIndex={-1}
+      onMouseEnter={() => setActiveIndex(index)}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={() => {
-        if (disabled) return;
-        setSelectedValue(value);
-        setQuery(label);
-        setOpen(false);
-        setActiveIndex(-1);
+      onClick={(e) => {
+        commitByIndex(index);
+        onClick?.(e);
       }}
-      {...props}
     >
       {children ?? label}
     </div>

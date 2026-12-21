@@ -132,7 +132,15 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
     const [isComposing, setIsComposing] = useState(false);
     const innerRef = useRef<HTMLInputElement>(null);
 
-    const combinedRef = useMemo(() => mergeRefs<HTMLInputElement | null>(innerRef as any, ref as any), [ref]);
+    /** 비제어로 쓸 때의 직전 값 */
+    const previousValueRef = useRef<string>(
+      typeof props.defaultValue === 'string' ? props.defaultValue : '',
+    );
+
+    const combinedRef = useMemo(
+      () => mergeRefs<HTMLInputElement | null>(innerRef as any, ref as any),
+      [ref],
+    );
 
     const debouncedChange = useDebounce(
       (value: string) => onDebouncedChange?.(value),
@@ -155,14 +163,29 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
     };
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-      if (maxLength && !isComposing && e.target.value.length > maxLength) return;
+      const nextValue = e.target.value;
 
-      if (pattern) {
-        const regex = new RegExp(pattern);
-        if (!regex.test(e.target.value)) return;
+      // 입력 가드는 "결과가 유효한가"만 보면 안 된다. 값이 이미 규칙을
+      // 벗어난 상태라면 그 판정이 지우는 편집까지 함께 막아서 입력란이
+      // 영구히 얼어붙는다. 값을 줄이는 편집은 언제나 통과시킨다.
+      // onChange 시점에는 DOM 값이 이미 새 값이라 직전 값을 DOM에서 읽을 수
+      // 없다. 제어 컴포넌트는 value prop이 진실이고, 비제어는 ref가 진실이다.
+      const previousValue =
+        typeof props.value === 'string' ? props.value : previousValueRef.current;
+      const isShrinking = nextValue.length < previousValue.length;
+
+      if (!isShrinking) {
+        if (maxLength && !isComposing && nextValue.length > maxLength) return;
+
+        if (pattern) {
+          const regex = new RegExp(pattern);
+          if (!regex.test(nextValue)) return;
+        }
+
+        if (disallowPattern && !disallowPattern.test(nextValue)) return;
       }
 
-      if (disallowPattern && !disallowPattern.test(e.target.value)) return;
+      previousValueRef.current = nextValue;
 
       if (debounceMs && onDebouncedChange) debouncedChange(e.target.value);
       if (throttleMs && onThrottledChange) throttledChange(e.target.value);
@@ -183,6 +206,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
         const trimmedValue = e.target.value.trim();
         if (trimmedValue !== e.target.value) {
           innerRef.current.value = trimmedValue;
+          previousValueRef.current = trimmedValue;
 
           const syntheticEvent = {
             ...e,

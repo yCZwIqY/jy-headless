@@ -184,46 +184,141 @@ describe('Select — keyboard', () => {
     expect(options().map((o) => o.getAttribute('data-focused'))).toEqual(['false', 'false', 'true']);
   });
 
-  test('PINNED BUG: Enter does not choose the focused option', () => {
+  test('Enter chooses the focused option and closes', () => {
     render(<SingleHarness />);
     fireEvent.click(trigger());
     fireEvent.keyDown(document, { key: 'ArrowDown' });
 
     fireEvent.keyDown(document, { key: 'Enter' });
 
-    expect(trigger()).toHaveTextContent('pick one');
-    expect(options()).toHaveLength(3);
+    expect(trigger()).toHaveTextContent('banana');
+    expect(options()).toHaveLength(0);
   });
 
-  test('PINNED BUG: while open, every keydown on the document is preventDefault-ed', () => {
-    render(<SingleHarness />);
-    fireEvent.click(trigger());
-
-    // A key with nothing to do with Select still gets cancelled.
-    const cancelled = !fireEvent.keyDown(document, { key: 'a' });
-
-    expect(cancelled).toBe(true);
-  });
-});
-
-describe('Select — prop spreading', () => {
-  test('PINNED BUG: a caller onClick on Trigger replaces the open behaviour', () => {
-    function OverriddenHarness() {
+  test('Enter on a disabled option chooses nothing', () => {
+    function Harness() {
       const [value, setValue] = useState<string[]>([]);
       return (
         <Select value={value} onChange={setValue}>
-          <Select.Trigger onClick={() => undefined}>open me</Select.Trigger>
+          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Options>
+            <Select.Option value='apple' disabled>
+              Apple
+            </Select.Option>
+          </Select.Options>
+        </Select>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    fireEvent.keyDown(document, { key: 'Enter' });
+
+    expect(trigger()).toHaveTextContent('pick one');
+  });
+
+  test('a key Select does not handle is left alone while open', () => {
+    render(<SingleHarness />);
+    fireEvent.click(trigger());
+
+    // Typing anywhere on the page must keep working while a Select is open.
+    const notCancelled = fireEvent.keyDown(document, { key: 'a' });
+
+    expect(notCancelled).toBe(true);
+  });
+
+  test('keys Select does handle are still preventDefault-ed', () => {
+    render(<SingleHarness />);
+    fireEvent.click(trigger());
+
+    expect(fireEvent.keyDown(document, { key: 'ArrowDown' })).toBe(false);
+    expect(fireEvent.keyDown(document, { key: 'Enter' })).toBe(false);
+  });
+});
+
+describe('Select — caller props compose with internal behaviour', () => {
+  test('a caller onClick on Trigger runs AND the list still opens', () => {
+    const seen: string[] = [];
+    function Harness() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger onClick={() => seen.push('caller')}>open me</Select.Trigger>
           <Select.Options>
             <Select.Option value='apple'>Apple</Select.Option>
           </Select.Options>
         </Select>
       );
     }
-    render(<OverriddenHarness />);
+    render(<Harness />);
 
     fireEvent.click(trigger());
 
-    expect(options()).toHaveLength(0);
-    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(seen).toEqual(['caller']);
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(options()).toHaveLength(1);
+  });
+
+  test('a caller onClick on Option runs AND the value is still chosen', () => {
+    const seen: string[] = [];
+    function Harness() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Options>
+            <Select.Option value='apple' onClick={() => seen.push('caller')}>
+              Apple
+            </Select.Option>
+          </Select.Options>
+        </Select>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    fireEvent.click(screen.getByText('Apple'));
+
+    expect(seen).toEqual(['caller']);
+    expect(trigger()).toHaveTextContent('apple');
+  });
+
+  test('a caller style on Options keeps the trigger-matched width', () => {
+    function Harness() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger>pick one</Select.Trigger>
+          <Select.Options style={{ background: 'rgb(1, 2, 3)' }}>
+            <Select.Option value='apple'>Apple</Select.Option>
+          </Select.Options>
+        </Select>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    const popover = screen.getByText('Apple').parentElement as HTMLElement;
+    expect(popover.style.background).toBe('rgb(1, 2, 3)');
+    expect(popover.style.width).not.toBe('');
+  });
+
+  test('a caller who sets width explicitly wins', () => {
+    function Harness() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger>pick one</Select.Trigger>
+          <Select.Options style={{ width: 321 }}>
+            <Select.Option value='apple'>Apple</Select.Option>
+          </Select.Options>
+        </Select>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    const popover = screen.getByText('Apple').parentElement as HTMLElement;
+    expect(popover.style.width).toBe('321px');
   });
 });
