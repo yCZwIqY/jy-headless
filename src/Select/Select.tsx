@@ -108,20 +108,21 @@ const SelectContainer = ({ value, onChange, multiple = false, children }: Select
  * - 클릭 시 Options 열림
  * - 최초 포커스를 첫 옵션으로 이동
  */
-const Trigger = (props: SelectTriggerProps) => {
+const Trigger = ({ onClick, ...props }: SelectTriggerProps) => {
   const { open, setOpen, triggerRef, setFocusedIndex } = useSelectContext();
 
+  // props를 먼저 펼친다. 뒤에 두면 호출자가 onClick만 넘겨도 여는 동작이 사라진다.
   return (
     <div
+      {...props}
       ref={triggerRef}
       role={'button'}
       aria-expanded={open}
       onClick={(e) => {
         setOpen(!open);
         setFocusedIndex(0);
-        props.onClick?.(e);
+        onClick?.(e);
       }}
-      {...props}
     />
   );
 };
@@ -191,8 +192,11 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     };
   }, [open]);
 
+  // style은 합친다. 호출자가 width를 직접 지정했을 때만 양보한다.
+  const { style, ...rest } = props;
+
   return render(
-    <div style={{ width: triggerWidth }} {...props}>
+    <div {...rest} style={{ width: triggerWidth, ...style }}>
       {children}
     </div>,
   );
@@ -206,7 +210,7 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
  * - 포커스 관리
  * - disabled 지원
  */
-const Option = ({ value, disabled, children, ...props }: SelectOptionProps) => {
+const Option = ({ value, disabled, children, onClick, ...props }: SelectOptionProps) => {
   const { value: selected, toggleValue, optionRefs, focusedIndex } = useSelectContext();
   const isSelected = selected.includes(value);
   const [index, setIndex] = useState<number | null>(null);
@@ -229,15 +233,16 @@ const Option = ({ value, disabled, children, ...props }: SelectOptionProps) => {
 
   return (
     <div
+      {...props}
       ref={ref}
       role="option"
       aria-selected={isSelected}
       aria-disabled={disabled}
       data-focused={isFocused}
-      onClick={() => {
+      onClick={(e) => {
         if (!disabled) toggleValue(value);
+        onClick?.(e);
       }}
-      {...props}
     >
       {children}
     </div>

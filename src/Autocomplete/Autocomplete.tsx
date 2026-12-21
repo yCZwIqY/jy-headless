@@ -213,6 +213,7 @@ const Input = ({
   return (
     <>
       <TextInput
+        {...props}
         ref={inputRef}
         role="combobox"
         aria-autocomplete="list"
@@ -278,7 +279,6 @@ const Input = ({
 
           onKeyDown?.(e);
         }}
-        {...props}
       />
       {/* aria-live: 결과 수 안내 */}
       <span
@@ -386,8 +386,11 @@ const Options = ({
 
   const visible = filtered.slice(startIndex, endIndex);
 
+  // style은 합친다. 호출자가 width를 직접 지정했을 때만 양보한다.
+  const { style, ...rest } = props;
+
   return render(
-    <div style={{ width: triggerWidth }} {...props}>
+    <div {...rest} style={{ width: triggerWidth, ...style }}>
       {/* ✅ 가상화 모드 */}
       {items && renderItem ? (
         <div
@@ -449,7 +452,14 @@ const Options = ({
  * - a11y option role/ids만 최소 보장
  * - 가상화는 여기엔 적용하지 않음
  */
-const Option = ({ value, label, disabled, children, ...props }: AutocompleteOptionProps) => {
+const Option = ({
+  value,
+  label,
+  disabled,
+  children,
+  onClick,
+  ...props
+}: AutocompleteOptionProps) => {
   const {
     listboxId,
     filtered,
@@ -478,19 +488,20 @@ const Option = ({ value, label, disabled, children, ...props }: AutocompleteOpti
 
   return (
     <div
+      {...props}
       role="option"
       aria-disabled={disabled}
       aria-selected={false}
       tabIndex={-1}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={() => {
+      onClick={(e) => {
         if (disabled) return;
         setSelectedValue(value);
         setQuery(label);
         setOpen(false);
         setActiveIndex(-1);
+        onClick?.(e);
       }}
-      {...props}
     >
       {children ?? label}
     </div>
