@@ -15,16 +15,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # 버전을 고정하지 않으면 매번 최신 pnpm을 받아 로컬과 어긋난다.
+      # 입력을 주지 않으면 package.json의 packageManager를 따른다.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '18'
 
-      - name: Install pnpm
-        run: npm install -g pnpm
-
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build Storybook
         run: pnpm run build-storybook --output-dir=storybook-static

@@ -21,10 +21,10 @@ jobs:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
 
+      # version 입력을 주지 않으면 package.json의 packageManager를 따른다.
+      # 두 워크플로와 로컬이 같은 pnpm을 쓴다.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+        uses: pnpm/action-setup@v4
 
       - name: Install deps
         run: pnpm install --no-frozen-lockfile
