@@ -114,12 +114,15 @@ describe('Autocomplete — children mode', () => {
     expect(options().map((o) => o.getAttribute('data-active'))).toEqual([null, null, null]);
   });
 
-  test('PINNED BUG: the aria-live region reports 0 results while options are visible', () => {
+  test('PINNED BUG: the aria-live region reports no results while options are visible', () => {
+    // Children mode never populates the root's `filtered` list: Option does its
+    // own local filtering. So the status text, the active index, and keyboard
+    // selection all read an empty list. Fixing items mode did not touch this.
     render(<ChildrenHarness />);
     fireEvent.focus(input());
 
     expect(options()).toHaveLength(3);
-    expect(liveRegion()).toHaveTextContent('0 results.');
+    expect(liveRegion()).toHaveTextContent('No results.');
   });
 });
 
@@ -150,8 +153,8 @@ describe('Autocomplete — items mode', () => {
 
     fireEvent.change(input(), { target: { value: 'ap' } });
 
-    expect(options().map((o) => o.textContent)).toEqual(['Apple', 'Grape']);
-    expect(liveRegion()).toHaveTextContent('2 results available.');
+    expect(options().map((o) => o.textContent)).toEqual(['Apple']);
+    expect(liveRegion()).toHaveTextContent('1 result available.');
   });
 
   test('aria-activedescendant points at the active option', () => {
