@@ -184,25 +184,55 @@ describe('Select — keyboard', () => {
     expect(options().map((o) => o.getAttribute('data-focused'))).toEqual(['false', 'false', 'true']);
   });
 
-  test('PINNED BUG: Enter does not choose the focused option', () => {
+  test('Enter chooses the focused option and closes', () => {
     render(<SingleHarness />);
     fireEvent.click(trigger());
     fireEvent.keyDown(document, { key: 'ArrowDown' });
 
     fireEvent.keyDown(document, { key: 'Enter' });
 
-    expect(trigger()).toHaveTextContent('pick one');
-    expect(options()).toHaveLength(3);
+    expect(trigger()).toHaveTextContent('banana');
+    expect(options()).toHaveLength(0);
   });
 
-  test('PINNED BUG: while open, every keydown on the document is preventDefault-ed', () => {
+  test('Enter on a disabled option chooses nothing', () => {
+    function Harness() {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger>{value[0] ?? 'pick one'}</Select.Trigger>
+          <Select.Options>
+            <Select.Option value='apple' disabled>
+              Apple
+            </Select.Option>
+          </Select.Options>
+        </Select>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    fireEvent.keyDown(document, { key: 'Enter' });
+
+    expect(trigger()).toHaveTextContent('pick one');
+  });
+
+  test('a key Select does not handle is left alone while open', () => {
     render(<SingleHarness />);
     fireEvent.click(trigger());
 
-    // A key with nothing to do with Select still gets cancelled.
-    const cancelled = !fireEvent.keyDown(document, { key: 'a' });
+    // Typing anywhere on the page must keep working while a Select is open.
+    const notCancelled = fireEvent.keyDown(document, { key: 'a' });
 
-    expect(cancelled).toBe(true);
+    expect(notCancelled).toBe(true);
+  });
+
+  test('keys Select does handle are still preventDefault-ed', () => {
+    render(<SingleHarness />);
+    fireEvent.click(trigger());
+
+    expect(fireEvent.keyDown(document, { key: 'ArrowDown' })).toBe(false);
+    expect(fireEvent.keyDown(document, { key: 'Enter' })).toBe(false);
   });
 });
 
