@@ -334,8 +334,14 @@ const Options = ({
     if (items && bridge) bridge(items);
   }, [items, bridge]);
 
-  const popoverRef = useRef<HTMLDivElement>(null);
   const triggerWidth = inputRef.current?.getBoundingClientRect().width;
+
+  const { render, floatingRef } = usePortal({
+    targetRef: inputRef,
+    visible: open,
+    direction: 'bottom',
+    gap: 4,
+  });
 
   // outside click
   useEffect(() => {
@@ -343,13 +349,13 @@ const Options = ({
 
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
-      if (inputRef.current?.contains(t) || popoverRef.current?.contains(t)) return;
+      if (inputRef.current?.contains(t) || floatingRef.current?.contains(t)) return;
       close();
     };
 
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
-  }, [open, close, inputRef]);
+  }, [open, close, inputRef, floatingRef]);
 
   // scroll container ref for virtualization
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -382,71 +388,62 @@ const Options = ({
 
   const visible = filtered.slice(startIndex, endIndex);
 
-  const { portal } = usePortal({
-    visible: open,
-    targetRef: inputRef,
-    popoverRef,
-    direction: 'bottom',
-    gap: 4,
-    content: (
-      <div ref={popoverRef} style={{ width: triggerWidth }} {...props}>
-        {/* ✅ 가상화 모드 */}
-        {items && renderItem ? (
-          <div
-            id={listboxId}
-            role="listbox"
-            ref={scrollRef}
-            style={{ maxHeight: viewportHeight, overflow: 'auto', position: 'relative' }}
-            onScroll={(e) => setScrollTop((e.target as HTMLDivElement).scrollTop)}
-          >
-            <div style={{ height: total * itemHeight, position: 'relative' }}>
-              {visible.map((item, i) => {
-                const index = startIndex + i; // filtered index
-                const isActive = index === activeIndex;
-                const isSelected = item.value === (undefined as any); // selection 표시를 더 강하게 원하면 ctx.selectedValue 비교해서 쓰면 됨
+  return render(
+    <div style={{ width: triggerWidth }} {...props}>
+      {/* ✅ 가상화 모드 */}
+      {items && renderItem ? (
+        <div
+          id={listboxId}
+          role="listbox"
+          ref={scrollRef}
+          style={{ maxHeight: viewportHeight, overflow: 'auto', position: 'relative' }}
+          onScroll={(e) => setScrollTop((e.target as HTMLDivElement).scrollTop)}
+        >
+          <div style={{ height: total * itemHeight, position: 'relative' }}>
+            {visible.map((item, i) => {
+              const index = startIndex + i; // filtered index
+              const isActive = index === activeIndex;
+              const isSelected = item.value === (undefined as any); // selection 표시를 더 강하게 원하면 ctx.selectedValue 비교해서 쓰면 됨
 
-                return (
-                  <div
-                    key={item.value}
-                    id={`${listboxId}-opt-${index}`}
-                    role="option"
-                    aria-selected={isSelected}
-                    aria-disabled={item.disabled}
-                    data-active={isActive}
-                    tabIndex={-1}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onMouseDown={(e) => {
-                      // 클릭 시 input blur 방지(중요)
-                      e.preventDefault();
-                    }}
-                    onClick={() => commitByIndex(index)}
-                    style={{
-                      position: 'absolute',
-                      top: index * itemHeight,
-                      left: 0,
-                      right: 0,
-                      height: itemHeight,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    {renderItem(item)}
-                  </div>
-                );
-              })}
-            </div>
+              return (
+                <div
+                  key={item.value}
+                  id={`${listboxId}-opt-${index}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  aria-disabled={item.disabled}
+                  data-active={isActive}
+                  tabIndex={-1}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseDown={(e) => {
+                    // 클릭 시 input blur 방지(중요)
+                    e.preventDefault();
+                  }}
+                  onClick={() => commitByIndex(index)}
+                  style={{
+                    position: 'absolute',
+                    top: index * itemHeight,
+                    left: 0,
+                    right: 0,
+                    height: itemHeight,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {renderItem(item)}
+                </div>
+              );
+            })}
           </div>
-        ) : (
-          /* ✅ children 모드(비가상화) */
-          <div id={listboxId} role="listbox">
-            {children}
-          </div>
-        )}
-      </div>
-    ),
-  });
-
-  return open ? portal : null;
+        </div>
+      ) : (
+        /* ✅ children 모드(비가상화) */
+        <div id={listboxId} role="listbox">
+          {children}
+        </div>
+      )}
+    </div>,
+  );
 };
 
 /**

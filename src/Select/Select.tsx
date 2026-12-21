@@ -137,8 +137,14 @@ const Trigger = (props: SelectTriggerProps) => {
  */
 const Options = ({ children, ...props }: SelectOptionsProps) => {
   const { open, triggerRef, setOpen, setFocusedIndex, optionRefs } = useSelectContext();
-  const popoverRef = useRef<HTMLDivElement>(null);
   const triggerWidth = triggerRef.current?.getBoundingClientRect().width;
+
+  const { render, floatingRef } = usePortal({
+    targetRef: triggerRef,
+    visible: open,
+    direction: 'bottom',
+    gap: 4,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -146,7 +152,7 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     const handleOutsideClick = (e: MouseEvent) => {
       const target = e.target as Node;
 
-      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) {
+      if (triggerRef.current?.contains(target) || floatingRef.current?.contains(target)) {
         return;
       }
 
@@ -157,7 +163,7 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
-  }, [open, setOpen, triggerRef]);
+  }, [open, setOpen, triggerRef, floatingRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -185,20 +191,11 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     };
   }, [open]);
 
-  const { portal } = usePortal({
-    visible: open,
-    targetRef: triggerRef,
-    popoverRef,
-    direction: 'bottom',
-    gap: 4,
-    content: (
-      <div ref={popoverRef} style={{ width: triggerWidth }} {...props}>
-        {children}
-      </div>
-    ),
-  });
-
-  return open ? portal : null;
+  return render(
+    <div style={{ width: triggerWidth }} {...props}>
+      {children}
+    </div>,
+  );
 };
 
 /**
