@@ -31,6 +31,8 @@ export type UsePortalOptions = {
   visible?: boolean;
 
   direction?: Direction;
+
+  /** 타겟과 떠 있는 레이어 사이의 거리. 방향과 무관하게 타겟에서 밀어낸다 */
   gap?: number;
 
   /** 화면 밖으로 나가면 반대 방향으로 뒤집을지 */
@@ -60,18 +62,21 @@ const getOppositeDirection = (dir: Direction): Direction => {
   return dir;
 };
 
+/**
+ * gap은 타겟과 popover 사이의 거리다. 어느 방향이든 popover를 타겟에서
+ * 밀어내고, 타겟에 걸치는 축(가운데 정렬)에는 끼어들지 않는다.
+ */
 const getPopoverPosition = (
   targetRect: DOMRect,
   popoverRect: DOMRect,
   dir: Direction,
   gap: number,
 ): Position => {
-  const top =
-    (dir.startsWith('top')
-      ? targetRect.top - popoverRect.height
-      : dir.startsWith('bottom')
-        ? targetRect.top + targetRect.height
-        : targetRect.top + targetRect.height / 2 - popoverRect.height / 2) - gap;
+  const top = dir.startsWith('top')
+    ? targetRect.top - popoverRect.height - gap
+    : dir.startsWith('bottom')
+      ? targetRect.top + targetRect.height + gap
+      : targetRect.top + targetRect.height / 2 - popoverRect.height / 2;
 
   const left = dir.endsWith('left')
     ? targetRect.left - popoverRect.width - gap

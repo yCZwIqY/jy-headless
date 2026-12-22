@@ -146,11 +146,29 @@ const AutocompleteContainer = ({
     close();
   };
 
-  // 외부 value 변경 시 input label 동기화
+  // 밖에서 온 value는 라벨을 한 번 붙여줘야 한다. 그런데 children 모드에서는
+  // 목록이 닫힐 때 Option이 전부 unmount 되어 items가 비고, 다시 열 때
+  // 처음부터 등록된다. 그래서 "items가 바뀌면 동기화"로 두면 사용자가 지운
+  // 입력을 다음 열림이 되돌려 놓는다. 라벨을 아직 못 붙인 value만 들고
+  // 있다가, 그 value의 옵션이 도착한 그 한 번만 쓴다.
+  const pendingValueRef = useRef<string | null>(value);
+  const lastValueRef = useRef<string | null>(value);
+
   useEffect(() => {
-    if (!value) return;
-    const found = items.find((i) => i.value === value);
-    if (found) setQuery(found.label);
+    if (lastValueRef.current !== value) {
+      lastValueRef.current = value;
+      pendingValueRef.current = value;
+    }
+
+    const pending = pendingValueRef.current;
+    if (!pending) return;
+
+    const found = items.find((i) => i.value === pending);
+    if (!found) return;
+
+    pendingValueRef.current = null;
+    setQuery(found.label);
+    // setQuery는 매 렌더 새로 만들어진다. deps에 넣으면 렌더마다 돈다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, items]);
 
@@ -293,6 +311,15 @@ const Input = ({
             case 'Escape':
               e.preventDefault();
               close();
+              break;
+            // 텍스트 필드에서 Home/End는 먼저 캐럿의 키다. 입력이 비어 캐럿이
+            // 갈 곳이 없을 때만 목록이 가져간다. 입력란이 없는 Select는 조건
+            // 없이 양 끝으로 간다.
+            case 'Home':
+            case 'End':
+              if (query !== '' || !open || !filtered.length) break;
+              e.preventDefault();
+              setActiveIndex(e.key === 'Home' ? 0 : filtered.length - 1);
               break;
             case 'Tab':
               close();
@@ -480,6 +507,8 @@ const Option = ({
   disabled,
   children,
   onClick,
+  onMouseEnter,
+  onMouseDown,
   ...props
 }: AutocompleteOptionProps) => {
   const {
@@ -513,8 +542,15 @@ const Option = ({
       aria-selected={value === selectedValue}
       data-active={index === activeIndex}
       tabIndex={-1}
-      onMouseEnter={() => setActiveIndex(index)}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseEnter={(e) => {
+        setActiveIndex(index);
+        onMouseEnter?.(e);
+      }}
+      onMouseDown={(e) => {
+        // 클릭 시 input blur 방지(중요)
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
       onClick={(e) => {
         commitByIndex(index);
         onClick?.(e);
@@ -530,7 +566,8 @@ const Option = ({
  *
  * - Compound 구성: `<Autocomplete>` + `<Autocomplete.Input />` + `<Autocomplete.Options />` + `<Autocomplete.Option />`
  * - a11y: combobox/listbox/option role + aria-controls/activedescendant + aria-live(결과 수 안내)
- * - 키보드: ArrowUp/Down 이동, Enter 선택, Escape 닫기, Tab 닫기
+ * - 키보드: ArrowUp/Down 이동, Home/End 양 끝(입력이 비었을 때만 — 그 밖에는
+ *   캐럿이 가져간다), Enter 선택, Escape 닫기, Tab 닫기
  * - IME(한글/일본어) 조합 입력 중에는 방향키/엔터 선택 로직을 막아 UX를 보호
  * - Options는 portal로 렌더링되며, outside click 시 닫힘
  *

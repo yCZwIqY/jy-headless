@@ -13,12 +13,49 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
 }
 
 /**
+ * validator 한 번의 결과를 **서로 다른 두 효과**로 나눈 것.
+ *
+ * 둘을 한 값으로 뭉치면 "유효하지 않다"와 "편집을 버린다"가 같은 뜻이 되고,
+ * 그 순간 검증 메시지가 뜨는 입력란은 고치지도 지우지도 못하게 얼어붙는다.
+ */
+interface ValidationVerdict {
+  /** `onValidate(isValid, error)`로 보고할 내용 */
+  isValid: boolean;
+  error?: string;
+  /** 이 편집을 버리고 `onChange`를 건너뛸지 */
+  rejectsEdit: boolean;
+}
+
+/**
+ * validator의 세 가지 반환을 위 두 효과로 가른다.
+ *
+ * - `true` → 유효하고, 편집을 통과시킨다.
+ * - `string` → 유효하지 않고 그 문자열이 이유다. **편집은 통과시킨다.**
+ * - `false` → 유효하지 않고 이유는 없다. 편집을 거부한다.
+ *
+ * 문자열이 편집까지 막으면 안 된다. 막는 순간 메시지가 뜬 입력란에서
+ * 백스페이스조차 거부되어 입력란이 얼어붙는다. 같은 결함을 이 저장소는
+ * 이미 길이·패턴 가드에서 한 번 고쳤다 (`c862eba`).
+ */
+const readValidatorResult = (result: boolean | string): ValidationVerdict => {
+  switch (result) {
+    case true:
+      return { isValid: true, rejectsEdit: false };
+    case false:
+      return { isValid: false, rejectsEdit: true };
+    default:
+      return { isValid: false, error: result, rejectsEdit: false };
+  }
+};
+
+/**
  * 범용 TextInput 컴포넌트
  *
  * - maxLength: (조합 입력 중이 아닐 때) 최대 길이 제한
  * - pattern: 정규식 문자열(매 입력마다 test 통과해야 반영)
  * - disallowPattern: "허용" 정규식(현재 구현은 test가 false면 return)
- * - validator: 값 검증 (boolean | error message string 반환 가능)
+ * - validator: 값 검증. `false`만 입력을 거부하고, 문자열은 거부 없이
+ *   에러 메시지만 보고한다 (아래 5번 예제)
  * - trimWhitespace: blur 시 앞뒤 공백 제거 후 onChange 호출
  * - debounceMs / onDebouncedChange: 디바운스된 값 콜백
  * - throttleMs / onThrottledChange: 스로틀된 값 콜백
@@ -61,8 +98,13 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
  *
  * @example
  * // 5) validator + onValidate
- * // - validator가 false면 onChange가 호출되지 않음
- * // - 문자열 반환 시 그 문자열이 error로 넘어감
+ * // 반환값 세 가지가 서로 다른 두 가지 효과를 낸다.
+ * //   true     → onValidate(true, undefined).  입력 반영됨
+ * //   false    → onValidate(false, undefined). 입력 거부됨 (onChange 미호출)
+ * //   "메시지" → onValidate(false, "메시지").  입력은 그대로 반영됨
+ * // 즉 "유효하지 않다"고 보고하는 것과 "입력을 막는다"는 별개다.
+ * // 문자열을 돌려주면서 입력까지 막고 싶은 경우는 없다 — 막으면 메시지가
+ * // 뜬 상태에서 사용자가 값을 고칠 수도 지울 수도 없게 된다.
  * <TextInput
  *   placeholder="이메일"
  *   validator={(v) => {
@@ -191,11 +233,9 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
       if (throttleMs && onThrottledChange) throttledChange(e.target.value);
 
       if (validator) {
-        const result = validator(e.target.value);
-        const isValid = typeof result === 'boolean' ? result : true;
-        const error = typeof result === 'string' ? result : undefined;
+        const { isValid, error, rejectsEdit } = readValidatorResult(validator(e.target.value));
         onValidate?.(isValid, error);
-        if (!isValid) return;
+        if (rejectsEdit) return;
       }
 
       onChange?.(e);

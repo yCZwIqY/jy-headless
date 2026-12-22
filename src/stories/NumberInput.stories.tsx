@@ -1,6 +1,42 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useState, type CSSProperties } from 'react';
 import { NumberInput } from '../Input';
+
+// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
+import './material/index.css';
+
+/*
+ * Dressed in Material Design 3 with no wrapper component, exactly like
+ * TextInput.stories.tsx: NumberInput itself takes `className`, and the four
+ * lines of markup around it are written inline by each story.
+ *
+ * The floating label is pure CSS. Every input carries a placeholder so
+ * `:placeholder-shown` can tell empty from filled; QuantityInput has nothing
+ * real to say, so it passes a single space.
+ *
+ * Every export name and every readout string the verification map in
+ * .claude/skills/verify-jy-headless/features/number-input.md quotes is kept.
+ */
+
+/*
+ * A field sitting on a container surface rather than the page surface. The
+ * floated label paints its own background to punch a notch through the
+ * outline, so it has to be told what it is sitting on.
+ */
+const ON_CONTAINER = {
+  '--md-field-notch-bg': 'var(--md-sys-color-surface-container-low)',
+} as CSSProperties;
+
+/*
+ * The near-the-limit warning. M3 has no warning role, so this borrows the
+ * tertiary colour by overriding the two custom properties .md-field already
+ * reads, which is cheaper than a whole tone class for one story.
+ */
+const NEAR_MAX = {
+  '--md-field-outline': 'var(--md-sys-color-tertiary)',
+  '--md-field-accent': 'var(--md-sys-color-tertiary)',
+  '--md-field-support': 'var(--md-sys-color-tertiary)',
+} as CSSProperties;
 
 const meta = {
   title: 'Components/Input/NumberInput',
@@ -36,15 +72,24 @@ export const Default: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          {...args}
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-        />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          입력된 값: {value || '없음'}
-        </span>
+      <div className='md-stage'>
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <NumberInput
+              {...args}
+              id='ni-default'
+              className='md-field__input'
+              value={value}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ni-default'>
+              숫자
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>입력된 값: {value || '없음'}</span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -59,16 +104,27 @@ export const WithThousandsSeparator: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          {...args}
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-        />
-        <div style={{ fontSize: '12px' }}>
-          <div style={{ color: '#666' }}>표시 값: {value || '없음'}</div>
-          <div style={{ color: '#0066cc' }}>
-            실제 값: {value ? value.replace(/,/g, '') : '없음'}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <div className='md-field'>
+            <div className='md-field__box'>
+              <NumberInput
+                {...args}
+                id='ni-amount'
+                className='md-field__input'
+                value={value}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+              />
+              <label className='md-field__label' htmlFor='ni-amount'>
+                금액
+              </label>
+            </div>
+          </div>
+          <div className='md-readout'>
+            <div className='md-caption'>표시 값: {value || '없음'}</div>
+            <div className='md-caption md-caption--accent'>
+              실제 값: {value ? value.replace(/,/g, '') : '없음'}
+            </div>
           </div>
         </div>
       </div>
@@ -85,15 +141,26 @@ export const WithMaxValue: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          {...args}
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-        />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          최대값: {args.max} (현재: {value || 0})
-        </span>
+      <div className='md-stage'>
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <NumberInput
+              {...args}
+              id='ni-max'
+              className='md-field__input'
+              value={value}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ni-max'>
+              점수
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>
+              최대값: {args.max} (현재: {value || 0})
+            </span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -112,21 +179,29 @@ export const WithMaxAndSeparator: Story = {
     const isNearMax = numericValue > (args.max || 0) * 0.9;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          {...args}
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-          style={{
-            borderColor: isNearMax ? 'orange' : undefined,
-          }}
-        />
-        <div style={{ fontSize: '12px' }}>
-          <div style={{ color: isNearMax ? 'orange' : '#666' }}>
-            {numericValue.toLocaleString()} / {args.max?.toLocaleString()}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <div className='md-field' style={isNearMax ? NEAR_MAX : undefined}>
+            <div className='md-field__box'>
+              <NumberInput
+                {...args}
+                id='ni-budget'
+                className='md-field__input'
+                value={value}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+              />
+              <label className='md-field__label' htmlFor='ni-budget'>
+                예산
+              </label>
+            </div>
+            <div className='md-field__support'>
+              <span className='md-field__supporting-text'>
+                {numericValue.toLocaleString()} / {args.max?.toLocaleString()}
+              </span>
+            </div>
           </div>
           {isNearMax && (
-            <div style={{ color: 'orange', marginTop: '4px' }}>
+            <div className='md-caption' style={NEAR_MAX}>
               ⚠️ 최대값에 가까워지고 있습니다
             </div>
           )}
@@ -143,31 +218,32 @@ export const PriceInput: Story = {
     const numericValue = value ? Number(value.replace(/,/g, '')) : 0;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <NumberInput
-            placeholder='0'
-            value={value}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-            useThousandsSeparator
-            style={{
-              textAlign: 'right',
-              fontSize: '16px',
-              padding: '8px 12px',
-            }}
-          />
-          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>원</span>
-        </div>
-        <div
-          style={{
-            fontSize: '14px',
-            color: '#666',
-            padding: '8px',
-            backgroundColor: '#f5f5f5',
-            borderRadius: '4px',
-          }}
-        >
-          {numericValue > 0 ? `총 ${value}원` : '금액을 입력해주세요'}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <div className='md-stack md-stack--row'>
+            <div className='md-field'>
+              <div className='md-field__box'>
+                <NumberInput
+                  id='ni-price'
+                  className='md-field__input'
+                  placeholder='0'
+                  value={value}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+                  useThousandsSeparator
+                  style={{ textAlign: 'right' }}
+                />
+                <label className='md-field__label' htmlFor='ni-price'>
+                  가격
+                </label>
+              </div>
+            </div>
+            <span>원</span>
+          </div>
+          <div className='md-readout'>
+            <div className='md-caption'>
+              {numericValue > 0 ? `총 ${value}원` : '금액을 입력해주세요'}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -187,48 +263,52 @@ export const CalculatorStyle: Story = {
         : '0';
 
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-          padding: '16px',
-          backgroundColor: '#f9f9f9',
-          borderRadius: '8px',
-          minWidth: '250px',
-        }}
-      >
-        <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#333' }}>
-          간단한 계산기
-        </div>
-        <NumberInput
-          placeholder='첫 번째 숫자'
-          value={num1}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setNum1(e.target.value)}
-          useThousandsSeparator
-          style={{ padding: '8px' }}
-        />
-        <div style={{ textAlign: 'center', color: '#666' }}>+</div>
-        <NumberInput
-          placeholder='두 번째 숫자'
-          value={num2}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setNum2(e.target.value)}
-          useThousandsSeparator
-          style={{ padding: '8px' }}
-        />
+      <div className='md-stage'>
         <div
+          className='md-stack'
           style={{
-            marginTop: '8px',
-            padding: '12px',
-            backgroundColor: '#fff',
-            borderRadius: '4px',
-            textAlign: 'center',
-            fontSize: '18px',
-            fontWeight: 'bold',
-            color: '#0066cc',
+            padding: 16,
+            borderRadius: 'var(--md-sys-shape-corner-medium)',
+            backgroundColor: 'var(--md-sys-color-surface-container-low)',
           }}
         >
-          = {result}
+          <strong>간단한 계산기</strong>
+          <div className='md-field' style={ON_CONTAINER}>
+            <div className='md-field__box'>
+              <NumberInput
+                id='ni-calc-1'
+                className='md-field__input'
+                placeholder='첫 번째 숫자'
+                value={num1}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setNum1(e.target.value)}
+                useThousandsSeparator
+              />
+              <label className='md-field__label' htmlFor='ni-calc-1'>
+                첫 번째 값
+              </label>
+            </div>
+          </div>
+          <div className='md-caption' style={{ textAlign: 'center' }}>
+            +
+          </div>
+          <div className='md-field' style={ON_CONTAINER}>
+            <div className='md-field__box'>
+              <NumberInput
+                id='ni-calc-2'
+                className='md-field__input'
+                placeholder='두 번째 숫자'
+                value={num2}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setNum2(e.target.value)}
+                useThousandsSeparator
+              />
+              <label className='md-field__label' htmlFor='ni-calc-2'>
+                두 번째 값
+              </label>
+            </div>
+          </div>
+          <div className='md-readout' style={{ textAlign: 'center' }}>
+            <strong>= {result}</strong>
+          </div>
         </div>
       </div>
     );
@@ -255,47 +335,41 @@ export const QuantityInput: Story = {
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button
-            onClick={decrement}
-            disabled={numericValue <= 1}
-            style={{
-              padding: '8px 16px',
-              fontSize: '16px',
-              cursor: numericValue <= 1 ? 'not-allowed' : 'pointer',
-              opacity: numericValue <= 1 ? 0.5 : 1,
-            }}
-          >
-            -
-          </button>
-          <NumberInput
-            value={quantity}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setQuantity(e.target.value)}
-            max={max}
-            style={{
-              width: '80px',
-              textAlign: 'center',
-              fontSize: '16px',
-              padding: '8px',
-            }}
-          />
-          <button
-            onClick={increment}
-            disabled={numericValue >= max}
-            style={{
-              padding: '8px 16px',
-              fontSize: '16px',
-              cursor: numericValue >= max ? 'not-allowed' : 'pointer',
-              opacity: numericValue >= max ? 0.5 : 1,
-            }}
-          >
-            +
-          </button>
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <div className='md-stack md-stack--row'>
+            <button onClick={decrement} disabled={numericValue <= 1}>
+              -
+            </button>
+            {/*
+              No placeholder text to show, but `:placeholder-shown` is what
+              floats the label, so the attribute still has to be there. A
+              single space is a placeholder; an empty string is not.
+            */}
+            <div className='md-field' style={{ '--md-field-width': '96px' } as CSSProperties}>
+              <div className='md-field__box'>
+                <NumberInput
+                  id='ni-quantity'
+                  className='md-field__input'
+                  placeholder=' '
+                  value={quantity}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setQuantity(e.target.value)}
+                  max={max}
+                  style={{ textAlign: 'center' }}
+                />
+                <label className='md-field__label' htmlFor='ni-quantity'>
+                  수량
+                </label>
+              </div>
+            </div>
+            <button onClick={increment} disabled={numericValue >= max}>
+              +
+            </button>
+          </div>
+          <div className='md-caption'>
+            수량: {quantity} (최대 {max}개)
+          </div>
         </div>
-        <span style={{ fontSize: '12px', color: '#666', textAlign: 'center' }}>
-          수량: {quantity} (최대 {max}개)
-        </span>
       </div>
     );
   },
@@ -316,26 +390,29 @@ export const LargeNumberInput: Story = {
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          placeholder='바이트 수를 입력하세요'
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
-          useThousandsSeparator
-          max={999999999999}
-          style={{ fontSize: '16px', padding: '8px' }}
-        />
-        <div
-          style={{
-            fontSize: '12px',
-            padding: '8px',
-            backgroundColor: '#f0f0f0',
-            borderRadius: '4px',
-          }}
-        >
-          <div style={{ color: '#666' }}>입력된 바이트: {value || '0'}</div>
-          <div style={{ color: '#0066cc', marginTop: '4px' }}>
-            변환된 크기: {formatBytes(numericValue)}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <div className='md-field'>
+            <div className='md-field__box'>
+              <NumberInput
+                id='ni-bytes'
+                className='md-field__input'
+                placeholder='바이트 수를 입력하세요'
+                value={value}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value)}
+                useThousandsSeparator
+                max={999999999999}
+              />
+              <label className='md-field__label' htmlFor='ni-bytes'>
+                바이트
+              </label>
+            </div>
+          </div>
+          <div className='md-readout'>
+            <div className='md-caption'>입력된 바이트: {value || '0'}</div>
+            <div className='md-caption md-caption--accent'>
+              변환된 크기: {formatBytes(numericValue)}
+            </div>
           </div>
         </div>
       </div>
@@ -356,21 +433,31 @@ export const PhoneNumberStyle: Story = {
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <NumberInput
-          placeholder='전화번호 (숫자만)'
-          value={value}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => {
-            const cleaned = e.target.value.replace(/\D/g, '');
-            if (cleaned.length <= 11) {
-              setValue(cleaned);
-            }
-          }}
-          max={99999999999}
-          style={{ fontSize: '16px', padding: '8px' }}
-        />
-        <div style={{ fontSize: '12px', color: '#666' }}>
-          포맷된 번호: {value ? formatPhoneNumber(value) : '-'}
+      <div className='md-stage'>
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <NumberInput
+              id='ni-phone'
+              className='md-field__input'
+              placeholder='전화번호 (숫자만)'
+              value={value}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                const cleaned = e.target.value.replace(/\D/g, '');
+                if (cleaned.length <= 11) {
+                  setValue(cleaned);
+                }
+              }}
+              max={99999999999}
+            />
+            <label className='md-field__label' htmlFor='ni-phone'>
+              전화번호
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>
+              포맷된 번호: {value ? formatPhoneNumber(value) : '-'}
+            </span>
+          </div>
         </div>
       </div>
     );

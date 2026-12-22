@@ -1,0 +1,11 @@
+# 셸 스크립트는 항상 LF로 체크아웃한다.
+#
+# core.autocrlf=true 인 Windows 클론에서는 .sh 가 CRLF 로 풀리고, 그 파일을
+# WSL 이나 Linux 에서 실행하면 셔뱅부터 죽는다.
+#
+#   env: 'bash\r': No such file or directory
+#
+# 이 저장소는 Windows 와 WSL 양쪽에서 같은 체크아웃을 쓴다(그래서
+# package.json 에 pnpm.supportedArchitectures 가 있다). 검증 스크립트가
+# 한쪽에서만 도는 것은 검증이 아니다.
+*.sh text eol=lf

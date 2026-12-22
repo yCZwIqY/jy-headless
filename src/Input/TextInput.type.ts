@@ -14,10 +14,18 @@ export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   /**
    * 입력값 검증 함수
    *
-   * return:
-   * - true → 유효
-   * - false → 유효하지 않음
-   * - string → 에러 메시지
+   * 반환값 세 가지가 **서로 다른 두 효과**를 낸다. "유효하지 않다"고
+   * 보고하는 것과 "이 입력을 거부한다"는 별개다.
+   *
+   * | return | onValidate | 입력 반영 |
+   * | --- | --- | --- |
+   * | `true` | `(true, undefined)` | 반영됨 |
+   * | `false` | `(false, undefined)` | **거부됨** (`onChange` 미호출) |
+   * | `string` | `(false, string)` | 반영됨 |
+   *
+   * 입력을 막는 것은 `false`뿐이다. 문자열은 "유효하지 않고 이유는 이것"이라는
+   * 뜻이며, 입력 자체는 통과시킨다 — 막아버리면 메시지가 뜬 순간부터 사용자가
+   * 값을 고치지도 지우지도 못하고 입력란이 얼어붙는다.
    *
    * @example
    * validator={(v) => v.length > 3 || "최소 3자 이상"}
@@ -26,6 +34,10 @@ export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
 
   /**
    * 검증 결과 콜백
+   *
+   * `isValid`는 validator가 `true`를 돌려줬을 때만 `true`다. 문자열 반환은
+   * `(false, 그 문자열)`로 도착하므로 `!isValid && error`로 에러 UI를 그릴 수
+   * 있다. 입력이 거부됐는지와는 무관하다 — 위 `validator` 표를 본다.
    */
   onValidate?: (isValid: boolean, error?: string) => void;
 
