@@ -29,6 +29,8 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
       switchInactiveColor = DEFAULT_SWITCH_INACTIVE_COLOR,
       switchThumbColor = DEFAULT_SWITCH_THUMB_COLOR,
       switchThumb,
+      trackClassName,
+      thumbClassName,
       label,
       checkboxInput,
       checked,
@@ -190,7 +192,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
           cursor: disabled ? 'not-allowed' : 'pointer',
         }}
       >
-        <span style={switchStyle.root}>
+        <span className={trackClassName} style={switchStyle.root}>
           <input
             ref={ref}
             type='checkbox'
@@ -205,7 +207,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
             }}
             {...props}
           />
-          <span aria-hidden style={switchStyle.thumb}>
+          <span aria-hidden className={thumbClassName} style={switchStyle.thumb}>
             {customSwitchThumbNode ? (
               <span
                 style={{

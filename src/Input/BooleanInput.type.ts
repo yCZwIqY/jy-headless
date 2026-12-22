@@ -86,4 +86,21 @@ export interface BooleanInputProps extends Omit<InputHTMLAttributes<HTMLInputEle
         checked: boolean;
         disabled: boolean;
       }) => ReactNode);
+
+  /**
+   * 스위치 트랙에 붙는 class
+   *
+   * `variant='switch'`에서만 사용됩니다.
+   *
+   * `className`은 숨겨진 `<input>`으로 가기 때문에, 눈에 보이는 트랙을
+   * CSS 클래스로 꾸미려면 이 prop이 필요합니다.
+   */
+  trackClassName?: string;
+
+  /**
+   * 스위치 thumb에 붙는 class
+   *
+   * `variant='switch'`에서만 사용됩니다.
+   */
+  thumbClassName?: string;
 }
