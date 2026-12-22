@@ -7,6 +7,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Autocomplete } from '../../src/Autocomplete';
 import type { AutocompleteItem } from '../../src/Autocomplete';
 
@@ -36,6 +37,26 @@ function ItemsHarness() {
     <Autocomplete value={value} onChange={setValue}>
       <Autocomplete.Input placeholder="search" />
       <Autocomplete.Options items={ITEMS} renderItem={(item) => <span>{item.label}</span>} />
+    </Autocomplete>
+  );
+}
+
+/** children 모드 Option에 호출자 핸들러를 하나 얹어 본다. */
+type OptionHandlers = Pick<
+  ComponentProps<typeof Autocomplete.Option>,
+  'onMouseEnter' | 'onMouseDown'
+>;
+
+function HandlerHarness(props: OptionHandlers) {
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <Autocomplete value={value} onChange={setValue}>
+      <Autocomplete.Input placeholder="search" />
+      <Autocomplete.Options>
+        {ITEMS.map((item) => (
+          <Autocomplete.Option key={item.value} {...props} value={item.value} label={item.label} />
+        ))}
+      </Autocomplete.Options>
     </Autocomplete>
   );
 }
@@ -287,6 +308,29 @@ describe('Autocomplete — caller props compose with internal behaviour', () => 
     const popover = screen.getByRole('listbox').parentElement as HTMLElement;
     expect(popover.style.background).toBe('rgb(1, 2, 3)');
     expect(popover.style.width).not.toBe('');
+  });
+
+  test('a caller onMouseEnter on Option runs AND the option still becomes active', () => {
+    const seen: string[] = [];
+    render(<HandlerHarness onMouseEnter={() => seen.push('caller')} />);
+    fireEvent.focus(input());
+
+    fireEvent.mouseEnter(screen.getByText('Orange'));
+
+    expect(seen).toEqual(['caller']);
+    expect(screen.getByText('Orange')).toHaveAttribute('data-active', 'true');
+  });
+
+  test('a caller onMouseDown on Option runs AND the input still keeps focus', () => {
+    const seen: string[] = [];
+    render(<HandlerHarness onMouseDown={() => seen.push('caller')} />);
+    fireEvent.focus(input());
+
+    const cancelled = fireEvent.mouseDown(screen.getByText('Orange'));
+
+    expect(seen).toEqual(['caller']);
+    // Still default-prevented, so the click does not blur the input.
+    expect(cancelled).toBe(false);
   });
 });
 

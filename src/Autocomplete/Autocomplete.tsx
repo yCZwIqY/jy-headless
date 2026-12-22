@@ -489,6 +489,8 @@ const Option = ({
   disabled,
   children,
   onClick,
+  onMouseEnter,
+  onMouseDown,
   ...props
 }: AutocompleteOptionProps) => {
   const {
@@ -522,8 +524,15 @@ const Option = ({
       aria-selected={value === selectedValue}
       data-active={index === activeIndex}
       tabIndex={-1}
-      onMouseEnter={() => setActiveIndex(index)}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseEnter={(e) => {
+        setActiveIndex(index);
+        onMouseEnter?.(e);
+      }}
+      onMouseDown={(e) => {
+        // 클릭 시 input blur 방지(중요)
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
       onClick={(e) => {
         commitByIndex(index);
         onClick?.(e);
