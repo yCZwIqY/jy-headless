@@ -9,38 +9,7 @@ import * as TooltipStories from './Tooltip.stories';
 import './material/index.css';
 import './material/intro.css';
 
-{/*
-  `//` 주석을 import 사이에 끼우지 않는다. MDX는 그 줄에서 ESM 블록을 끊고
-  나머지 import를 그냥 문단으로 렌더해 버린다. 스타일시트가 통째로 사라지고도
-  페이지는 멀쩡히 뜨므로, 눈으로 보기 전에는 알아채지 못한다.
-*/}
-
-{/*
-  프로즈 전용 docs 페이지. 스토리를 직접 선언하지 않으므로 `*.stories.*`가
-  아니라 standalone `.mdx`이고, `.storybook/main.ts`의 두 번째 glob이 이 파일을
-  집는다. 사이드바 맨 위 자리는 `.storybook/preview.ts`의 `options.storySort`가
-  정한다.
-
-  목록에 개수를 쓰지 않는다. 컴포넌트나 훅이 하나 늘면 그 숫자부터 거짓이 된다.
-  갤러리는 `<Tile>` 하나, 훅은 `<li>` 하나, 주의할 점은 `<li>` 하나를 더하면
-  끝나도록 짜 뒀다.
-
-  스토리는 설명하지 않고 그대로 띄운다. 이 파일은 attached docs가 아니라
-  `<Meta title>`만 가진 unattached 페이지이므로, `<Story>`에 `of`와 함께
-  **`meta`까지** 넘겨야 Storybook이 어느 CSF 파일의 스토리인지 찾는다.
-  `meta`를 빼면 블록이 조용히 빈 자리로 렌더된다.
-
-  레이아웃은 전부 `<Unstyled>` 안에서 `.jyh-*` 클래스로 그린다. docs 테마의
-  타이포그래피가 섞이면 코드 조각 옆의 한글 조사 앞에 빈칸이 생겨 보인다.
-*/}
-
 <Meta title="Introduction" />
-
-{/*
-  코드 문자열은 반드시 이 파일 맨 바깥에 둔다. 템플릿 리터럴을 JSX 트리 안쪽에
-  들여쓴 채로 쓰면 MDX가 그 블록의 기본 들여쓰기만큼을 각 줄에서 깎아내서,
-  예제가 두 칸씩 어긋난 채로 렌더된다.
-*/}
 
 export const USAGE_SOURCE = `import { useState } from 'react';
 import { Select } from 'jy-headless';
@@ -51,10 +20,10 @@ export const FruitPicker = () => {
   return (
     <div className="fruit-picker">
       <Select value={value} onChange={setValue}>
-        <Select.Trigger aria-label="과일">{value ?? '고르세요'}</Select.Trigger>
+        <Select.Trigger aria-label="과일">{value ?? '과일을 선택하세요'}</Select.Trigger>
         <Select.Options>
-          <Select.Option value="apple">사과</Select.Option>
-          <Select.Option value="banana">바나나</Select.Option>
+          <Select.Option value="사과">사과</Select.Option>
+          <Select.Option value="바나나">바나나</Select.Option>
         </Select.Options>
       </Select>
     </div>
@@ -74,173 +43,55 @@ export const Chevron = () => (
 );
 
 export const Tile = ({ name, note, href, children }) => (
-  <div className="jyh-tile">
-    <div className="jyh-tile__head">
-      <span className="jyh-tile__name">{name}</span>
-      <div className="jyh-tile__note">{note}</div>
-    </div>
-    <div className="jyh-tile__stage">{children}</div>
-    <div className="jyh-tile__foot">
-      <AnchorMdx className="jyh-link" href={href}>
-        문서 보기
-        <Chevron />
-      </AnchorMdx>
-    </div>
-  </div>
+  <article className="jyh-tile">
+    <h3><AnchorMdx href={href}>{name}<Chevron /></AnchorMdx></h3>
+    <div>{note}</div>
+    <div className="jyh-stage">{children}</div>
+  </article>
+);
+
+export const Illustration = () => (
+  <svg className="jyh-art" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+    <g transform="rotate(-10 160 130)">
+      <rect x="54" y="72" width="204" height="142" rx="22" fill="#49288d" />
+      <rect x="54" y="62" width="204" height="142" rx="22" fill="#9067ee" stroke="#49288d" strokeWidth="2"/>
+      <path d="M55 99H257" stroke="#49288d" strokeWidth="2"/>
+      <path d="M76 81h36" stroke="white" strokeWidth="8" strokeLinecap="round" strokeDasharray="0 14"/>
+      <path d="M105 128l-21 19 21 19m88-38 21 19-21 19m-34-43-19 48" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+    </g>
+    <g transform="rotate(12 232 58)">
+      <rect x="180" y="32" width="108" height="56" rx="28" fill="#49288d"/>
+      <rect x="180" y="27" width="108" height="56" rx="28" fill="#c4fa98" stroke="#30204e" strokeWidth="2.5"/>
+      <circle cx="260" cy="55" r="20" fill="white" stroke="#30204e" strokeWidth="2.5"/>
+      <path d="m199 55 6 6 12-13" stroke="#30204e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+    </g>
+    <path d="m212 153 70 38-30 6 15 28-16 8-15-29-18 23z" fill="white" stroke="#30204e" strokeWidth="4" strokeLinejoin="round"/>
+    <path d="M35 41q0 23 22 23-22 0-22 23 0-23-22-23 22 0 22-23M288 111q0 16 16 16-16 0-16 16 0-16-16-16 16 0 16-16" fill="#7943de"/>
+  </svg>
 );
 
 <Unstyled>
   <div className="jyh">
     <header className="jyh-hero">
       <div>
-        <span className="jyh-eyebrow">React 18 · 19 · MIT</span>
-        <h1 className="jyh-title">jy-headless</h1>
-        <div className="jyh-lead">
-          드롭다운이 언제 열리고 닫히는지, 방향키가 어느 항목으로 가는지, 어떤 ARIA 속성이
-          붙는지. <strong>jy-headless는 그 동작만 들고 옵니다.</strong> 색과 여백과 글꼴은
-          여러분의 CSS가 정합니다.
-        </div>
-        <div className="jyh-cmd">
-          <span className="jyh-cmd__prompt">$</span>
-          pnpm add jy-headless
-        </div>
-        <div className="jyh-cta">
-          <AnchorMdx className="jyh-btn jyh-btn--filled" href="?path=/docs/components-select--docs">
-            Select 문서 보기
-          </AnchorMdx>
-          <AnchorMdx
-            className="jyh-btn jyh-btn--tonal"
-            href="https://github.com/yCZwIqY/jy-headless"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub 저장소
-          </AnchorMdx>
+        <div className="jyh-meta">React 18 / 19　·　MIT</div>
+        <h1>jy-headless</h1>
+        <div className="jyh-lead">기본 스타일 없이 동작만 제공하는 React 컴포넌트 라이브러리입니다. 키보드 탐색과 포커스 처리는 컴포넌트에 맡기고, 디자인은 프로젝트에 맞게 적용하세요.</div>
+        <div className="jyh-actions">
+          <code>pnpm add jy-headless</code>
+          <AnchorMdx href="https://github.com/yCZwIqY/jy-headless" target="_blank" rel="noreferrer">GitHub ↗</AnchorMdx>
         </div>
       </div>
-
-      <div className="jyh-demo">
-        <div className="jyh-demo__tag">
-          <span className="jyh-demo__dot" />
-          지금 눌러볼 수 있습니다
-        </div>
-        <div className="jyh-demo__stage">
-          <Story of={SelectStories.Single} meta={SelectStories} />
-        </div>
-        <div className="jyh-demo__note">
-          그림이 아니라 Select의 Single 스토리를 그대로 올린 것입니다. 열고, 방향키로
-          움직이고, Escape로 닫아보세요.
-        </div>
-      </div>
+      <Illustration />
     </header>
 
-    <section className="jyh-section">
-      <div className="jyh-kicker">쓰는 이유</div>
-      <h2 className="jyh-h2">직접 짜면 하루가 가는 부분만 들어 있습니다</h2>
-      <div className="jyh-sub">
-        드롭다운을 그리는 일은 금방 끝납니다. 오래 걸리는 쪽은 방향키와 포커스, ARIA 속성,
-        그리고 한글 조합 중에 가드가 끼어들지 않게 만드는 일입니다. 이 라이브러리가 들고 있는
-        게 딱 그 부분입니다.
-      </div>
-
-      <div className="jyh-cards">
-        <div className="jyh-card">
-          <div className="jyh-card__icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
-              <rect
-                x="2"
-                y="5"
-                width="20"
-                height="14"
-                rx="3"
-                stroke="currentColor"
-                strokeWidth="1.8"
-              />
-              <path
-                d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15h6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <h3 className="jyh-card__title">키보드가 먼저 동작합니다</h3>
-          <div className="jyh-card__body">
-            <code>Select</code>의 트리거는 <code>role="combobox"</code>로 탭 순서에 들어갑니다.
-            닫혀 있을 때 아래 방향키는 첫 항목을, 위 방향키는 마지막 항목을 가리키며 엽니다.
-            열린 뒤에는 Home과 End가 양 끝으로 갑니다.
-          </div>
-        </div>
-
-        <div className="jyh-card">
-          <div className="jyh-card__icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
-              <path
-                d="M12 3a9 9 0 100 18h1.8a2.2 2.2 0 001.6-3.7 2.2 2.2 0 011.6-3.7H19a2 2 0 002-2A9 9 0 0012 3z"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <circle cx="8" cy="10" r="1.2" fill="currentColor" />
-              <circle cx="12" cy="7.5" r="1.2" fill="currentColor" />
-              <circle cx="16" cy="10" r="1.2" fill="currentColor" />
-            </svg>
-          </div>
-          <h3 className="jyh-card__title">스타일 자리는 비워 둡니다</h3>
-          <div className="jyh-card__body">
-            컴포넌트가 쓰지 않는 prop은 그대로 DOM으로 내려갑니다. 거기에 더해 자기 상태를
-            <code>aria-selected</code>와 <code>data-focused</code>로 내보내니, 선택자 하나로
-            열린 항목과 포커스된 항목을 잡을 수 있습니다.
-          </div>
-        </div>
-
-        <div className="jyh-card">
-          <div className="jyh-card__icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
-              <path
-                d="M4 7h9M8.5 5v2M11 7c0 4.5-2.6 7.7-7 9"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M7 12.5c1.8 2.3 4 3.8 6.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M14 20l3.6-9 3.6 9M15.6 17h4"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <h3 className="jyh-card__title">한글을 치는 중에 끼어들지 않습니다</h3>
-          <div className="jyh-card__body">
-            <code>maxLength</code>는 IME 조합 중에는 글자를 세지 않습니다. 10자 제한에 닿은
-            채로 조합하다가 음절이 잘려 나가는 일이 없습니다. <code>Autocomplete</code>도 조합
-            중에는 방향키와 Enter를 가로채지 않습니다.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section className="jyh-section">
-      <div className="jyh-kicker">컴포넌트</div>
-      <h2 className="jyh-h2">전부 이 페이지 위에서 돌아갑니다</h2>
-      <div className="jyh-sub">
-        아래 상자 안의 것들은 그림이 아니라 진짜 컴포넌트입니다. 입력하고, 열고, 마우스를
-        올려보세요. Material Design 3 생김새는 각 스토리가 <code>className</code>으로 입힌
-        것이고 라이브러리에서 온 CSS는 한 줄도 없습니다.
-      </div>
-
+    <section>
+      <h2>컴포넌트</h2>
+      <div>예제를 직접 사용해 보세요. 컴포넌트 이름을 클릭하면 상세 문서가 열립니다.</div>
       <div className="jyh-gallery">
         <Tile
           name="TextInput"
-          note="길이와 패턴 가드, validator, blur 공백 정리, debounce와 throttle 콜백을 붙인 input"
+          note="글자 수를 제한하거나 입력값이 지정한 패턴에 맞는지 확인합니다."
           href="?path=/docs/components-input-textinput--docs"
         >
           <Story of={TextInputStories.WithMaxLength} meta={TextInputStories} />
@@ -248,7 +99,7 @@ export const Tile = ({ name, note, href, children }) => (
 
         <Tile
           name="NumberInput"
-          note="숫자만 받고, max를 넘기면 max로 되돌리고, 천 단위 콤마를 붙입니다"
+          note="숫자를 입력하면 천 단위로 쉼표가 붙습니다."
           href="?path=/docs/components-input-numberinput--docs"
         >
           <Story
@@ -259,7 +110,7 @@ export const Tile = ({ name, note, href, children }) => (
 
         <Tile
           name="BooleanInput"
-          note="checkbox와 switch 두 가지 variant. 제어와 비제어를 모두 받습니다"
+          note="체크박스나 스위치로 설정을 켜고 끌 수 있습니다."
           href="?path=/docs/components-input-booleaninput--docs"
         >
           <Story of={BooleanInputStories.ControlledSwitch} meta={BooleanInputStories} />
@@ -267,7 +118,7 @@ export const Tile = ({ name, note, href, children }) => (
 
         <Tile
           name="Select"
-          note="트리거와 목록으로 짜인 compound 컴포넌트. 다중 선택을 지원하고 목록은 portal로 띄웁니다"
+          note="목록에서 하나 이상의 항목을 선택할 수 있습니다."
           href="?path=/docs/components-select--docs"
         >
           <Story of={SelectStories.Multiple} meta={SelectStories} />
@@ -275,7 +126,7 @@ export const Tile = ({ name, note, href, children }) => (
 
         <Tile
           name="Autocomplete"
-          note="입력으로 목록을 거르는 combobox. items 모드에서는 목록을 가상화합니다"
+          note="입력한 검색어에 맞춰 추천 목록을 보여 줍니다."
           href="?path=/docs/components-autocomplete--docs"
         >
           <Story of={AutocompleteStories.Basic} meta={AutocompleteStories} />
@@ -283,226 +134,70 @@ export const Tile = ({ name, note, href, children }) => (
 
         <Tile
           name="Tooltip"
-          note="hover하면 뜨는 portal popover. 화면 밖으로 나갈 위치면 반대편으로 뒤집습니다"
+          note="요소에 마우스를 올리면 추가 설명이 나타납니다."
           href="?path=/docs/components-tooltip--docs"
         >
           <Story of={TooltipStories.Rich} meta={TooltipStories} />
         </Tile>
       </div>
 
-      <ul className="jyh-hooks">
-        <li className="jyh-hook">
-          <span className="jyh-hook__name">usePortal</span>
-          <div className="jyh-hook__body">
-            기준 요소 옆에 뜨는 레이어를 portal로 올리고 위치를 계산합니다. Select와
-            Autocomplete과 Tooltip이 모두 이것을 씁니다.
-          </div>
-        </li>
-        <li className="jyh-hook">
-          <span className="jyh-hook__name">useDebounce</span>
-          <div className="jyh-hook__body">
-            <code>(callback, delay)</code>를 받아 디바운스된 함수를 돌려줍니다.
-          </div>
-        </li>
-        <li className="jyh-hook">
-          <span className="jyh-hook__name">useThrottle</span>
-          <div className="jyh-hook__body">
-            <code>(callback, delay)</code>를 받아 스로틀된 함수를 돌려줍니다.
-          </div>
-        </li>
-      </ul>
     </section>
 
-    <section className="jyh-section">
-      <div className="jyh-kicker">시작하기</div>
-      <h2 className="jyh-h2">설치하고 하나 띄우기</h2>
-      <div className="jyh-sub">
-        React 18 또는 19가 필요합니다. 둘 다 peer dependency라서 프로젝트에 이미 있는 React를
-        그대로 씁니다.
-      </div>
-
-      <div className="jyh-code">
-        <Source language="bash" code="pnpm add jy-headless" />
-      </div>
-
-      <div className="jyh-sub">
-        <code>Select</code>의 루트는 DOM 요소를 하나도 그리지 않고 context만 내려보냅니다.
-        감쌀 상자가 필요하면 아래 <code>div</code>처럼 직접 둡니다.
-      </div>
-
-      <div className="jyh-code">
-        <Source language="tsx" code={USAGE_SOURCE} />
+    <section>
+      <h2>시작하기</h2>
+      <div>React 18 또는 19 프로젝트에 패키지를 설치하세요.</div>
+      <Source language="bash" code="pnpm add jy-headless" />
+      <h3>과일 선택 메뉴 만들기</h3>
+      <div>선택한 값을 React 상태에 저장하고 버튼에 표시합니다. <code>Select</code>와 <code>Autocomplete</code>는 별도의 HTML 요소를 만들지 않으므로, 메뉴 전체에 스타일을 적용하려면 예제처럼 div로 감싸세요.</div>
+      <Source language="tsx" code={USAGE_SOURCE} />
+      <div className="jyh-stage">
+        <Story of={SelectStories.Single} meta={SelectStories} />
+        <div>스타일을 적용한 예제입니다. 방향키로 이동하고 Enter로 선택해 보세요.</div>
       </div>
     </section>
 
-    <section className="jyh-section">
-      <div className="jyh-kicker">스타일</div>
-      <h2 className="jyh-h2">모양을 바꾸려고 라이브러리를 건드릴 일은 없습니다</h2>
-      <div className="jyh-sub">
-        이 Storybook의 스토리는 Material Design 3 스킨을 입고 있습니다. 그 스킨은{' '}
-        <code>src/stories/material/</code>의 CSS와 스토리가 넘기는 <code>className</code>이
-        전부입니다. 라이브러리 코드는 한 줄도 쓰지 않았습니다. 들어가는 길은 세 갈래입니다.
-      </div>
-
-      <ol className="jyh-steps">
-        <li>
-          컴포넌트가 쓰지 않는 prop은 그대로 DOM 요소로 내려갑니다. <code>className</code>과{' '}
-          <code>style</code>과 <code>data-*</code>를 넘기면 그 자리에 붙습니다.
-        </li>
-        <li>
-          컴포넌트가 자기 상태를 속성으로 내보냅니다. <code>Select.Option</code>은{' '}
-          <code>aria-selected</code>와 <code>data-focused</code>를, <code>Autocomplete</code>의 옵션은{' '}
-          <code>aria-selected</code>와 <code>data-active</code>를 붙입니다. CSS 선택자로 바로
-          잡습니다.
-        </li>
-        <li>
-          <code>BooleanInput</code>과 <code>Tooltip</code>은 노드 자체를 받습니다. <code>checkboxInput</code>과{' '}
-          <code>switchThumb</code>과 <code>popover</code>에 원하는 JSX를 넘깁니다.
-        </li>
-      </ol>
-
-      <div className="jyh-compare">
-        <div className="jyh-compare__cell">
-          <div className="jyh-compare__stage">
-            <Story of={BooleanInputStories.Switch} meta={BooleanInputStories} />
-          </div>
-          <div className="jyh-compare__caption">
-            트랙과 thumb에 <code>trackClassName</code>과 <code>thumbClassName</code>으로
-            Material 클래스를 준 것입니다.
-          </div>
+    <section>
+      <h2>스타일 적용하기</h2>
+      <div>이 페이지의 예제에는 Material Design 3 스타일을 적용했습니다. 같은 스위치라도 CSS를 바꾸거나 손잡이에 원하는 JSX를 넣어 다르게 표현할 수 있습니다.</div>
+      <div className="jyh-gallery">
+        <div className="jyh-stage">
+          <Story of={BooleanInputStories.Switch} meta={BooleanInputStories} />
+          <div><code>trackClassName</code>과 <code>thumbClassName</code>으로 배경과 손잡이를 꾸몄습니다.</div>
         </div>
-        <div className="jyh-compare__cell">
-          <div className="jyh-compare__stage">
-            <Story of={BooleanInputStories.CustomSwitchThumb} meta={BooleanInputStories} />
-          </div>
-          <div className="jyh-compare__caption">
-            같은 컴포넌트에 <code>switchThumb</code>으로 ON과 OFF를 쓴 노드를 넘긴 것입니다.
-            클래스는 하나도 주지 않았습니다.
-          </div>
+        <div className="jyh-stage">
+          <Story of={BooleanInputStories.CustomSwitchThumb} meta={BooleanInputStories} />
+          <div><code>switchThumb</code>으로 손잡이에 ON과 OFF를 표시했습니다.</div>
         </div>
       </div>
+      <details>
+        <summary>상태별 CSS 선택자</summary>
+        <p>선택한 항목은 <code>[aria-selected="true"]</code>로 구분합니다. 키보드로 이동 중인 항목에는 Select의 <code>data-focused</code>와 Autocomplete의 <code>data-active</code>를 활용하세요.</p>
+        <p>BooleanInput 스위치의 <code>className</code>은 숨겨진 입력 요소에 적용됩니다. Tooltip은 <code>popover</code>에 전달하는 요소에 직접 스타일을 지정하세요.</p>
+      </details>
     </section>
 
-    <section className="jyh-section">
-      <div className="jyh-kicker">접근성</div>
-      <h2 className="jyh-h2">키보드와 ARIA는 이미 붙어 있습니다</h2>
-
-      <ul className="jyh-spec">
-        <li>
-          <span className="jyh-spec__key">Select</span>
-          <div className="jyh-spec__value">
-            트리거는 <code>role="combobox"</code>이고 <code>aria-haspopup="listbox"</code>와{' '}
-            <code>aria-expanded</code>와 <code>aria-controls</code>와{' '}
-            <code>aria-activedescendant</code>를 내보냅니다. 목록은 <code>role="listbox"</code>,
-            항목은 <code>role="option"</code>입니다. Enter와 Space로 열고 닫습니다. 닫힌
-            상태에서 아래 방향키는 첫 항목을, 위 방향키는 마지막 항목을 가리키며 엽니다. 열린
-            뒤에는 위아래로 이동하고, Home과 End로 양 끝에 가고, Enter로 확정하고, Escape로
-            닫고, Tab으로 닫으면서 빠져나갑니다. 열려 있는 동안에도 DOM 포커스는 트리거에
-            남습니다.
-          </div>
-        </li>
-        <li>
-          <span className="jyh-spec__key">Autocomplete</span>
-          <div className="jyh-spec__value">
-            입력란은 <code>role="combobox"</code>에 <code>aria-autocomplete="list"</code>이고,
-            거른 결과 수를 <code>aria-live="polite"</code> 영역에 적습니다. 위아래 방향키로
-            이동하고, Enter로 선택하고, Escape와 Tab으로 닫습니다. Home과 End는 입력이 비었을
-            때만 목록이 가져가고, 글자가 있으면 캐럿을 움직입니다.
-          </div>
-        </li>
-        <li>
-          <span className="jyh-spec__key">BooleanInput</span>
-          <div className="jyh-spec__value">
-            switch는 진짜 <code>input type="checkbox" role="switch"</code>라서 탭 순서와
-            Space가 그대로 동작합니다.
-          </div>
-        </li>
-        <li>
-          <span className="jyh-spec__key jyh-spec__key--prose">직접 채울 자리</span>
-          <div className="jyh-spec__value">
-            <code>Select.Trigger</code>와 <code>Autocomplete.Input</code>의 접근 가능한 이름은
-            내용에서 나오지 않습니다. <code>aria-label</code>이나{' '}
-            <code>aria-labelledby</code>를 직접 답니다. 그리고 어떤 컴포넌트도{' '}
-            <code>aria-invalid</code>를 내보내지 않으니 오류 표시는 직접 만듭니다.
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section className="jyh-section">
-      <div className="jyh-kicker">다음</div>
-      <h2 className="jyh-h2">어디부터 열어보면 좋은가</h2>
-
-      <div className="jyh-next">
-        <AnchorMdx className="jyh-next__item" href="?path=/docs/components-input-textinput--docs">
-          <div className="jyh-next__title">
-            TextInput 문서
-            <Chevron />
-          </div>
-          <div className="jyh-next__body">
-            가드와 validator와 debounce를 하나씩 켜 본 스토리가 모여 있습니다.
-          </div>
-        </AnchorMdx>
-        <AnchorMdx className="jyh-next__item" href="?path=/docs/components-autocomplete--docs">
-          <div className="jyh-next__title">
-            Autocomplete 문서
-            <Chevron />
-          </div>
-          <div className="jyh-next__body">
-            items 모드와 가상화를 도시 60개로 돌려보는 스토리가 있습니다.
-          </div>
-        </AnchorMdx>
-        <AnchorMdx
-          className="jyh-next__item"
-          href="https://github.com/yCZwIqY/jy-headless"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <div className="jyh-next__title">
-            GitHub
-            <Chevron />
-          </div>
-          <div className="jyh-next__body">소스와 이슈. MIT 라이선스입니다.</div>
-        </AnchorMdx>
-      </div>
-    </section>
-
-    <section className="jyh-section">
-      <div className="jyh-kicker">참고</div>
-      <h2 className="jyh-h2">알아두고 시작하면 덜 헤매는 것</h2>
-      <div className="jyh-sub">
-        쓰다 보면 한 번은 걸리는 자리들입니다. 그중 둘은 이름과 실제 동작이 어긋나 있어서
-        그대로 적어 둡니다.
-      </div>
-
-      <ul className="jyh-notes">
-        <li>
-          <code>Select</code>와 <code>Autocomplete</code>의 루트는 DOM 요소를 하나도 그리지
-          않고 context만 내려보냅니다. 감쌀 상자가 필요하면 직접 둡니다.
-        </li>
-        <li>
-          <code>Tooltip</code>은 <code>className</code>도 <code>style</code>도 받지 않습니다.
-          꾸밀 수 있는 자리는 <code>popover</code>로 넘긴 노드 하나뿐입니다.
-        </li>
-        <li>
-          <code>BooleanInput</code>의 switch에서 <code>className</code>은 숨겨진 <code>input</code>으로
-          갑니다. 눈에 보이는 트랙과 thumb는 <code>trackClassName</code>과{' '}
-          <code>thumbClassName</code>이 받습니다. 스타일 prop이 다른 컴포넌트와 어긋나는 유일한
-          자리입니다.
-        </li>
-        <li className="jyh-note--quirk">
-          <code>disallowPattern</code>은 이름과 반대로 "허용" 패턴입니다.{' '}
-          <code>test</code>가 <code>false</code>인 값을 버립니다.
-        </li>
-        <li className="jyh-note--quirk">
-          <code>trimWhitespace</code>는 <code>'leading'</code>과 <code>'trailing'</code>을
-          타입으로 받지만, 구현은 값과 상관없이 blur에서 앞뒤 공백을 모두 지웁니다.
-        </li>
-        <li>
-          <code>Tooltip</code>은 마우스 hover로만 열립니다. 키보드 포커스로는 열리지 않고{' '}
-          <code>role="tooltip"</code>이나 <code>aria-describedby</code>도 붙이지 않습니다.
-        </li>
-      </ul>
+    <section>
+      <h2>개발 가이드</h2>
+      <details>
+        <summary>키보드 탐색과 접근성</summary>
+        <p><strong>Select</strong>에서 방향키로 항목을 탐색하고 Home과 End로 처음과 끝으로 이동합니다. Enter로 선택하고 Esc로 닫을 수 있습니다. 포커스는 버튼에 유지되며 <code>aria-activedescendant</code>가 현재 항목을 가리킵니다.</p>
+        <p><strong>Autocomplete</strong>는 검색 결과 수를 스크린 리더에 알립니다. 입력한 글자가 있으면 Home과 End는 입력란 안에서 커서를 이동합니다. 한글을 조합하는 동안에는 방향키와 Enter로 항목을 선택하지 않습니다.</p>
+        <p><strong>BooleanInput</strong> 스위치는 Tab으로 포커스를 옮기고 스페이스바로 켜거나 끌 수 있습니다.</p>
+        <p><code>Select.Trigger</code>와 <code>Autocomplete.Input</code>에는 <code>aria-label</code> 또는 <code>aria-labelledby</code>로 이름을 지정하세요. 입력 오류가 있으면 <code>aria-invalid</code>를 직접 설정하세요.</p>
+        <p><strong>Tooltip</strong>은 마우스를 올릴 때만 열립니다. 키보드 포커스나 <code>aria-describedby</code> 연결을 기본으로 지원하지 않으므로 필수 안내는 화면에도 표시하세요.</p>
+      </details>
+      <details>
+        <summary>입력값 검증과 공백 처리</summary>
+        <p><code>maxLength</code>는 한글 조합이 끝난 뒤에 글자 수를 제한합니다.</p>
+        <p><code>disallowPattern</code>에는 허용할 패턴을 지정하세요. 정규식과 일치하지 않는 입력은 무시합니다.</p>
+        <p><code>trimWhitespace</code>는 현재 leading 또는 trailing을 지정해도 포커스가 사라질 때 양쪽 공백을 모두 제거합니다.</p>
+      </details>
+      <details>
+        <summary>유틸리티 훅</summary>
+        <p><code>usePortal</code>은 기준 요소의 위치에 맞춰 메뉴나 툴팁을 포털에 표시합니다.</p>
+        <p><code>useDebounce</code>는 마지막 호출 후 지정한 시간이 지나면 콜백을 실행합니다.</p>
+        <p><code>useThrottle</code>은 지정한 시간 동안 콜백의 실행 횟수를 제한합니다.</p>
+      </details>
     </section>
   </div>
 </Unstyled>
