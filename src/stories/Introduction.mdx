@@ -66,7 +66,7 @@ export const FruitPicker = () => {
 
 붙잡을 표면은 세 가지다.
 
-- 나머지 prop은 그대로 DOM 요소로 간다. `className`, `style`, `data-*`를 넘기면 그 자리에 붙는다.
+- 컴포넌트가 쓰지 않는 prop은 그대로 DOM 요소로 내려간다. `className`, `style`, `data-*`를 넘기면 그 자리에 붙는다.
 - 컴포넌트가 상태를 속성으로 내보낸다. `Select.Option`은 `aria-selected`와 `data-focused`를, `Autocomplete`의 옵션은 `aria-selected`와 `data-active`를 붙이므로 CSS 선택자로 잡을 수 있다.
 - `BooleanInput`과 `Tooltip`은 노드 자체를 받는다. `checkboxInput`, `switchThumb`, `popover`에 원하는 JSX를 넘긴다.
 
