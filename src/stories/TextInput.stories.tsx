@@ -1,6 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { TextInput } from '../Input';
+import { MaterialField } from './material';
+
+/*
+ * Dressed in the Material Design 3 layer under `./material`. Nothing in
+ * src/Input changed: MaterialField reaches TextInput through className, the
+ * props it already spreads, and story-held state for everything the component
+ * does not expose (no component emits aria-invalid, so the error tone is the
+ * story's to decide).
+ *
+ * Every export name, and every readout string the verification map in
+ * .claude/skills/verify-jy-headless/features/text-input.md quotes, is kept.
+ */
 
 const meta = {
   title: 'Components/Input/TextInput',
@@ -49,6 +61,11 @@ export const Default: Story = {
   args: {
     placeholder: '텍스트를 입력하세요',
   },
+  render: (args) => (
+    <div className='md-stage'>
+      <MaterialField {...args} label='텍스트' />
+    </div>
+  ),
 };
 
 // 최대 길이 제한
@@ -60,15 +77,14 @@ export const WithMaxLength: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
+      <div className='md-stage'>
+        <MaterialField
           {...args}
+          label='닉네임'
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          counter={{ value: value.length, max: args.maxLength ?? 0 }}
         />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          {value.length} / {args.maxLength}
-        </span>
       </div>
     );
   },
@@ -83,15 +99,15 @@ export const NumbersOnly: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
+      <div className='md-stage'>
+        <MaterialField
           {...args}
+          label='숫자'
+          inputMode='numeric'
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          message={{ text: `입력된 값: ${value || '없음'}` }}
         />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          입력된 값: {value || '없음'}
-        </span>
       </div>
     );
   },
@@ -106,15 +122,14 @@ export const DisallowSpecialCharacters: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
+      <div className='md-stage'>
+        <MaterialField
           {...args}
+          label='아이디'
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          message={{ text: '특수문자는 입력할 수 없습니다' }}
         />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          특수문자는 입력할 수 없습니다
-        </span>
       </div>
     );
   },
@@ -129,15 +144,14 @@ export const TrimWhitespace: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
+      <div className='md-stage'>
+        <MaterialField
           {...args}
+          label='공백 정리'
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          message={{ text: '입력 후 포커스를 해제하면 공백이 제거됩니다' }}
         />
-        <span style={{ fontSize: '12px', color: '#666' }}>
-          입력 후 포커스를 해제하면 공백이 제거됩니다
-        </span>
       </div>
     );
   },
@@ -154,17 +168,20 @@ export const WithDebounce: Story = {
     const [debouncedValue, setDebouncedValue] = useState('');
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
-          {...args}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onDebouncedChange={setDebouncedValue}
-        />
-        <div style={{ fontSize: '12px' }}>
-          <div style={{ color: '#666' }}>즉시 반영: {value}</div>
-          <div style={{ color: '#0066cc' }}>
-            Debounced (300ms): {debouncedValue}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <MaterialField
+            {...args}
+            label='검색어'
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onDebouncedChange={setDebouncedValue}
+          />
+          <div className='md-readout'>
+            <div className='md-caption'>즉시 반영: {value}</div>
+            <div className='md-caption md-caption--accent'>
+              Debounced (300ms): {debouncedValue}
+            </div>
           </div>
         </div>
       </div>
@@ -183,17 +200,20 @@ export const WithThrottle: Story = {
     const [throttledValue, setThrottledValue] = useState('');
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
-          {...args}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onThrottledChange={setThrottledValue}
-        />
-        <div style={{ fontSize: '12px' }}>
-          <div style={{ color: '#666' }}>즉시 반영: {value}</div>
-          <div style={{ color: '#0066cc' }}>
-            Throttled (500ms): {throttledValue}
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <MaterialField
+            {...args}
+            label='검색어'
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onThrottledChange={setThrottledValue}
+          />
+          <div className='md-readout'>
+            <div className='md-caption'>즉시 반영: {value}</div>
+            <div className='md-caption md-caption--accent'>
+              Throttled (500ms): {throttledValue}
+            </div>
           </div>
         </div>
       </div>
@@ -225,34 +245,37 @@ export const PasswordInput: Story = {
       return true;
     };
 
+    // No component emits aria-invalid or data-invalid, so the tone is decided
+    // here and handed to MaterialField as a class it swaps.
+    const message =
+      !isValid && error
+        ? ({ tone: 'error', text: error } as const)
+        : isValid && value
+          ? ({ tone: 'success', text: '유효한 비밀번호입니다' } as const)
+          : undefined;
+
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
-          type='password'
-          placeholder='비밀번호를 입력하세요'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          validator={passwordValidator}
-          onValidate={(valid, err) => {
-            setIsValid(valid);
-            setError(err);
-          }}
-          maxLength={20}
-          style={{
-            borderColor: !isValid ? 'red' : isValid && value ? 'green' : undefined,
-          }}
-        />
-        {!isValid && error && (
-          <span style={{ fontSize: '12px', color: 'red' }}>{error}</span>
-        )}
-        {isValid && value && (
-          <span style={{ fontSize: '12px', color: 'green' }}>
-            유효한 비밀번호입니다
-          </span>
-        )}
-        <div style={{ fontSize: '11px', color: '#999' }}>
-          <div>• 8자 이상 20자 이하</div>
-          <div>• 대문자, 소문자, 숫자 각 1개 이상 포함</div>
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <MaterialField
+            label='비밀번호'
+            type='password'
+            placeholder='비밀번호를 입력하세요'
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            validator={passwordValidator}
+            onValidate={(valid, err) => {
+              setIsValid(valid);
+              setError(err);
+            }}
+            maxLength={20}
+            message={message}
+            counter={{ value: value.length, max: 20 }}
+          />
+          <ul className='md-hint'>
+            <li>• 8자 이상 20자 이하</li>
+            <li>• 대문자, 소문자, 숫자 각 1개 이상 포함</li>
+          </ul>
         </div>
       </div>
     );
@@ -266,18 +289,21 @@ export const KoreanInput: Story = {
     const [isComposing, setIsComposing] = useState(false);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <TextInput
-          placeholder='한글을 입력해보세요'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onCompositionStart={() => setIsComposing(true)}
-          onCompositionEnd={() => setIsComposing(false)}
-          maxLength={20}
-        />
-        <div style={{ fontSize: '12px' }}>
-          <div style={{ color: '#666' }}>입력 중: {isComposing ? '예' : '아니오'}</div>
-          <div style={{ color: '#666' }}>문자 수: {value.length} / 20</div>
+      <div className='md-stage'>
+        <div className='md-stack'>
+          <MaterialField
+            label='이름'
+            placeholder='한글을 입력해보세요'
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onCompositionStart={() => setIsComposing(true)}
+            onCompositionEnd={() => setIsComposing(false)}
+            maxLength={20}
+          />
+          <div className='md-readout'>
+            <div className='md-caption'>입력 중: {isComposing ? '예' : '아니오'}</div>
+            <div className='md-caption'>문자 수: {value.length} / 20</div>
+          </div>
         </div>
       </div>
     );
