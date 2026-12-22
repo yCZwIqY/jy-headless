@@ -17,7 +17,11 @@ description: Formally check the TextInput guard chain (maxLength / pattern / dis
 
 ## 현재 결과
 
-**P1은 현재 코드에서 깨진다.** 반례 (검사기가 출력한 그대로, 최단 경로):
+**P1은 현재 코드에서 성립한다.** `known-findings.ts`의 두 목록이 모두 비어 있고, 검사기가 `no trapped states`로 끝난다.
+
+아래는 **고쳐지기 전** 기록이다. 지우지 않는 이유는 이 검증이 무엇을 잡아낼 수 있는지를 보여주는 유일한 증거이기 때문이다. 회귀가 나면 이 모양으로 다시 나타난다.
+
+반례 (검사기가 출력했던 그대로, 최단 경로):
 
 ```
 starting from an empty field:
@@ -30,13 +34,15 @@ starting from an empty field:
   => the field now holds "aaaa", and no amount of typing or backspacing can empty it again.
 ```
 
-`maxLength=2`인데 조합 중에는 길이 제한이 적용되지 않아(`TextInput.tsx:158`의 `!isComposing`) 4글자가 들어간다. 조합이 끝난 뒤 백스페이스를 누르면 결과 값이 3글자이고 `3 > 2`라서 가드가 **삭제를 거부한다.** 길이가 `maxLength + 2` 이상이면 한 글자 지우기로는 절대 제한 아래로 못 내려가므로 영구히 갇힌다 (`maxLength + 1`에서는 한 번에 제한까지 내려가므로 갇히지 않는다).
+`maxLength=2`인데 조합 중에는 길이 제한이 적용되지 않아(`TextInput.tsx:220`의 `!isComposing`) 4글자가 들어간다. 조합이 끝난 뒤 백스페이스를 누르면 결과 값이 3글자이고 `3 > 2`라서 가드가 **삭제를 거부한다.** 길이가 `maxLength + 2` 이상이면 한 글자 지우기로는 절대 제한 아래로 못 내려가므로 영구히 갇힌다 (`maxLength + 1`에서는 한 번에 제한까지 내려가므로 갇히지 않는다).
 
 같은 뿌리에서 나온 두 번째 발견: `pattern="^[0-9]*$"`인 입력란에 부모가 `"aa"`를 미리 채워두면(서버에서 받은 폼 값) 타이핑도 삭제도 전부 거부되어 처음부터 갇혀 있다.
 
 뿌리 원인 하나: **가드가 "이 편집이 상황을 개선하는가"가 아니라 "편집 결과가 유효한가"로만 판단한다.** 그래서 값을 줄이는 편집까지 같이 막는다.
 
-이 발견들은 `verification/textinput-guards/known-findings.ts`에 열린 버그로 기록되어 있다. **받아들여진 동작이 아니다.** 검사기는 이 목록과 대조해서 새 회귀와 이미 보고된 것을 구분한다.
+고친 방법은 `c862eba`다. 가드가 "편집 결과가 유효한가"만 보지 않고 **값을 줄이는 편집은 언제나 통과시킨다** (`TextInput.tsx:219`의 `isShrinking`). 그래서 어떤 값에서 출발하든 지워서 빠져나올 수 있다.
+
+`verification/textinput-guards/known-findings.ts`는 두 목록을 빈 채로 유지한다. 비어 있는 것이 정상이고, 항목이 다시 생기면 그게 회귀다. 검사기는 이 목록과 대조해서 새 회귀와 이미 보고된 것을 구분한다.
 
 ## 실행
 
@@ -81,7 +87,7 @@ TLA+ 모델이 아니므로 `/statechart`는 이 검사에 해당하지 않는�
 
 ## Assumptions
 
-- **컴포넌트의 내부 상태는 `isComposing` 하나뿐이다** (`TextInput.tsx:132`). 조합 핸들러(`:147-155`)만 그것을 바꾼다. `innerRef`는 상태가 아니고, debounce/throttle 타이머는 `debounceMs`/`throttleMs`를 넘기지 않으면 작동하지 않으며 이 탐색은 넘기지 않는다. 그래서 `(값, 조합중)` 쌍이 상태 전부이고, 상태 복원은 "그 값으로 mount + 필요하면 `compositionstart` 한 번"으로 충분하다. **이 전제가 깨지면(예: 새 `useState` 추가) 탐색이 더 이상 완전하지 않다.**
+- **컴포넌트의 내부 상태는 `isComposing` 하나뿐이다** (`TextInput.tsx:174`). 조합 핸들러(`:197-205`)만 그것을 바꾼다. `innerRef`는 상태가 아니고, debounce/throttle 타이머는 `debounceMs`/`throttleMs`를 넘기지 않으면 작동하지 않으며 이 탐색은 넘기지 않는다. 그래서 `(값, 조합중)` 쌍이 상태 전부이고, 상태 복원은 "그 값으로 mount + 필요하면 `compositionstart` 한 번"으로 충분하다. **이 전제가 깨지면(예: 새 `useState` 추가) 탐색이 더 이상 완전하지 않다.**
 - 제어 컴포넌트(controlled)로 쓰인다고 본다. 가드가 거부하면 부모 state가 안 바뀌고 React가 DOM 값을 되돌리므로, `input.value`를 읽으면 커밋된 값이다.
 - P1의 "탈출 수단"은 **조합 중이 아닐 때의 평범한 키 입력(한 글자 입력 / 한 글자 삭제)**로 한정한다. 조합 중 삭제는 제외했다 — 실제 브라우저에서 그건 커밋된 텍스트가 아니라 조합 버퍼를 지우는 동작이고, jsdom은 그 차이를 재현하지 못한다.
 - jsdom에서 `fireEvent`는 각 이벤트를 즉시 flush 한다. 실제 브라우저에서 `compositionstart`와 그 직후 `change`가 **같은 배치**로 도착해 `isComposing`이 아직 `false`인 경우는 이 탐색이 다루지 못한다.
@@ -98,9 +104,9 @@ TLA+ 모델이 아니므로 `/statechart`는 이 검사에 해당하지 않는�
 
 한 번도 실패하는 걸 본 적 없는 검사는 아무것도 증명하지 못한다. 두 성질 모두 실제 코드를 고의로 망가뜨려 실패를 확인했다. 의심되면 직접 재현한다 — 끝나면 반드시 `git checkout -- src/Input/TextInput.tsx`.
 
-**P2가 잡는 것.** `TextInput.tsx:158`의 maxLength 가드 줄을 지우고 돌린다. P2가 조합 없이 도달한 위반 값 26개를 길이와 함께 나열하며 실패한다 (`"aaa" — length 3 exceeds maxLength 2` …).
+**P2가 잡는 것.** `TextInput.tsx:220`의 maxLength 가드 줄을 지우고 돌린다. P2가 조합 없이 도달한 위반 값 26개를 길이와 함께 나열하며 실패한다 (`"aaa" — length 3 exceeds maxLength 2` …).
 
-**P1이 공허하지 않다는 것.** `:158`을 "값을 줄이는 편집은 통과"로 바꾼다:
+**P1이 공허하지 않다는 것.** `:220`을 "값을 줄이는 편집은 통과"로 바꾼다:
 
 ```ts
 const currentValue = typeof (props as any).value === 'string' ? ((props as any).value as string) : '';
@@ -113,14 +119,19 @@ if (maxLength && !isComposing && e.target.value.length > maxLength && e.target.v
 
 | 덮는 대상 | 파일 |
 | --- | --- |
-| `handleChange`의 maxLength / pattern / disallowPattern 가드 | `src/Input/TextInput.tsx:157-179` |
-| `isComposing` 상태와 조합 핸들러 | `src/Input/TextInput.tsx:132, 147-155` |
+| `handleChange`의 maxLength / pattern / disallowPattern 가드 | `src/Input/TextInput.tsx:207-227` |
+| `isComposing` 상태와 조합 핸들러 | `src/Input/TextInput.tsx:174, 197-205` |
 | 위를 그대로 물려받는 컴포넌트 | `src/Input/NumberInput.tsx` (TextInput 위에 얹혀 있다) |
 
 검사기 자체: `verification/textinput-guards/` (`explore.tsx`, `guards.verify.test.tsx`, `findings-report.test.tsx`, `known-findings.ts`).
 
-**Sync commit: `1415af8`** — 이 커밋에서 위 코드가 이 검증이 설명하는 그대로임을 확인했다. (`e5fd891..1415af8`의 usePortal 리팩토링 7커밋은 `TextInput.tsx`를 건드리지 않았고, 검사기는 `1415af8`에서 그대로 통과한다.)
+**Sync commit: `7f8f947`** — 이 커밋에서 위 코드가 이 검증이 설명하는 그대로임을 확인했다.
 
-위 파일들이 이 커밋 이후에 바뀌었다면 (`git log 1415af8..HEAD -- src/Input/TextInput.tsx`), 검증이 아직 코드를 제대로 설명하는지 다시 봐야 한다. 특히 `TextInput`에 `useState`가 추가되었다면 Assumptions의 첫 항목이 깨진 것이므로 `explore.tsx`의 상태 표현부터 고친다. 확인을 마친 뒤에만 이 줄의 커밋을 앞으로 옮긴다. 검사가 통과했다는 이유만으로 옮기지 않는다.
+직전 sync는 `1415af8`이었다. 그 사이 `TextInput.tsx`를 바꾼 커밋은 둘이고, 둘 다 확인했다.
+
+- `c862eba` — 값을 줄이는 편집을 언제나 통과시킨다. 이것이 P1을 고쳤고 `known-findings.ts`의 두 목록을 비웠다. 성질도 경계도 바꾸지 않았다.
+- `7f8f947` — `validator`의 문자열 반환이 `onValidate(true, …)`를 보내던 것을 고쳤다. **다루지 않는 것**에 `validator` 경로가 명시되어 있어 이 검증의 범위 밖이고, `useState`를 추가하지 않으므로 Assumptions 첫 항목도 그대로다.
+
+위 파일들이 이 커밋 이후에 바뀌었다면 (`git log 7f8f947..HEAD -- src/Input/TextInput.tsx`), 검증이 아직 코드를 제대로 설명하는지 다시 봐야 한다. 특히 `TextInput`에 `useState`가 추가되었다면 Assumptions의 첫 항목이 깨진 것이므로 `explore.tsx`의 상태 표현부터 고친다. 확인을 마친 뒤에만 이 줄의 커밋을 앞으로 옮긴다. 검사가 통과했다는 이유만으로 옮기지 않는다.
 
 변경이 의도된 것이라면: 성질이나 경계를 바꾸지 말고, `known-findings.ts`를 실제 결과에 맞춰 갱신하고, 무엇이 왜 바뀌었는지 그 파일 주석에 남긴 뒤 sync commit을 옮긴다.

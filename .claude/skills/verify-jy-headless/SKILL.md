@@ -87,7 +87,7 @@ curl -s http://localhost:6007/index.json | node -e "let s='';process.stdin.on('d
   `usePortal`은 `rootId`를 받으면 그 id의 요소에 mount 하고, 없거나 못 찾으면 `document.body`로 떨어진다 (`src/hooks/usePortal.tsx:83-92`). **현재 Select·Autocomplete·Tooltip 중 `rootId`를 넘기는 곳은 없으므로 전부 body다.** 어느 컴포넌트든 `rootId`를 넘기기 시작하면 이 규칙을 다시 확인한다.
   portal root는 `useEffect`에서 해석된다 (`usePortal.tsx:97-99`). 첫 렌더에서는 `rootDom`이 null이라 **열림 직후 한 틱 뒤에 portal이 나타난다.** 좌표나 내용을 읽기 전에 요소가 body에 나타난 것을 먼저 확인한다.
 - 안정적인 핸들 우선순위: ARIA role/name (`role="combobox"`, `role="option"`, `role="switch"`, `role="button"`) → `#storybook-root` 기준 구조 선택자 → 좌표(쓰지 않는다).
-- **입력은 한 글자씩 보낸다.** `slowly: true` (= `pressSequentially`). 이 라이브러리의 가드는 전부 `onChange` 안에 있어서(`src/Input/TextInput.tsx:157`), 값을 한 번에 채우면 한 번의 change 이벤트만 발생해 글자 단위 가드가 실제로 어떻게 동작하는지 증명하지 못한다.
+- **입력은 한 글자씩 보낸다.** `slowly: true` (= `pressSequentially`). 이 라이브러리의 가드는 전부 `onChange` 안에 있어서(`src/Input/TextInput.tsx:207`), 값을 한 번에 채우면 한 번의 change 이벤트만 발생해 글자 단위 가드가 실제로 어떻게 동작하는지 증명하지 못한다.
 
 ### 상태 읽기
 
@@ -129,7 +129,7 @@ bash .claude/skills/verify-jy-headless/scripts/storybook-down.sh
 - 포트가 실제로 비워진 것을 확인한 뒤에만 런타임 파일(`storybook.pid`, `storybook.listen.pid`, `storybook.port`, `storybook.log`)을 지운다. 포트가 아직 잡혀 있으면 상태 파일을 **남긴 채** 경고하고 exit 1 한다. 그래야 다시 실행해서 마저 정리할 수 있다.
 - **`.verify/evidence/`는 건드리지 않는다.**
 - Playwright 브라우저는 `browser_close`로 따로 닫는다.
-- 정리 후 `git status`는 검증 전과 같아야 한다. `.verify/`는 `.gitignore`에 있고, 이 스킬 자체(`.claude/skills/`)는 기존 `skills` 규칙에 걸려 git에 보이지 않는다 — 비어 보인다고 해서 파일이 없는 게 아니다.
+- 정리 후 `git status`는 검증 전과 같아야 한다. `.verify/`는 `.gitignore`에 있다. **이 스킬 자체(`.claude/skills/`)는 이제 git에 추적된다** — 예전에는 `.gitignore`의 맨몸 `skills` 패턴이 어느 깊이의 skills든 잡아서 통째로 안 보였다. `/skills`로 좁혔으니(`b8c9b37`) 스킬을 고치면 diff에 나타나고, 나타나야 맞다.
 - 실패한 시도 뒤에도 반드시 돌린다. 안 그러면 6007이 점유된 채 남아 다음 `storybook-up.sh`가 거부된다.
 
 ## Helpers
