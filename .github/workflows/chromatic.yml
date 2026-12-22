@@ -20,10 +20,11 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
+      # Storybook 11이 끌고 오는 vite 8은 node ^20.19 || >=22.12를 요구한다.
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
