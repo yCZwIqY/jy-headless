@@ -3,52 +3,16 @@ import { useState, type CSSProperties } from 'react';
 import { BooleanInput } from '../Input';
 import type { BooleanInputCheckboxProps, BooleanInputSwitchProps } from '../Input';
 
-// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
 
-/*
- * Dressed in Material Design 3 with no wrapper component. Every story below
- * renders BooleanInput itself and reaches the look through the props the
- * library already has: `className`, `trackClassName`, `thumbClassName`,
- * `style` and `checkboxInput`. The rest is in ./material/selection.css.
- *
- * The four Custom* stories at the bottom are deliberately left plain: their
- * whole job is to demonstrate `switchWidth`, `switchActiveColor`,
- * `switchThumbColor`, `switchThumb` and `checkboxInput`, and an M3 skin would
- * override the very props they exist to show.
- *
- * Every export name, every Korean string and every selector the verification
- * map in .claude/skills/verify-jy-headless/features/boolean-input.md pins is
- * kept.
- */
-
-/*
- * The whole inline cost of an M3 switch, and it is static, so it lives here
- * rather than being rebuilt per render.
- *
- * BooleanInput writes background-color, opacity and transition onto the track
- * inline, and an inline style beats a stylesheet rule, so these three are the
- * only ones a class cannot win. Pointing background-color at a custom property
- * hands the checked x disabled colour matrix back to selection.css, which is
- * the only place that can express all four cells. `opacity: 1` drops
- * BooleanInput's blanket 0.55 dimming so the disabled look is M3's, not a
- * wash over the enabled one.
- */
-const M3_TRACK: CSSProperties = {
+const TRACK_STYLE: CSSProperties = {
   backgroundColor: 'var(--md-switch-track-bg)',
   opacity: 1,
-  transition:
-    'background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard)',
+  transition: 'background-color 160ms ease',
 };
 
-/*
- * The M3 checkbox visual. `checkboxInput` takes a plain node as well as a
- * function, and nothing here depends on checked or disabled -- selection.css
- * reads those off the hidden input -- so it is a constant, not a render prop.
- */
-const M3_CHECKBOX = (
+const CHECKBOX_ICON = (
   <span className='md-checkbox__target'>
-    <span className='md-checkbox__state-layer' />
     <span className='md-checkbox__box'>
       <svg className='md-checkbox__check' viewBox='0 0 18 18' aria-hidden focusable='false'>
         <path d='M6.9 13.4 2.7 9.2l1.5-1.5 2.7 2.7 7.1-7.1 1.5 1.5z' />
@@ -62,6 +26,15 @@ const meta = {
   component: BooleanInput,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component: `동의 여부를 표시할 때는 체크박스를, 설정을 바로 켜거나 끌 때는 스위치를 사용하세요.
+
+**상태 관리** — 초기 상태만 지정하려면 \`defaultChecked\`를 사용합니다. 다른 UI와 상태를 공유하려면 \`checked\`를 전달하고 \`onChange\`에서 \`event.target.checked\`를 읽으세요.
+
+**키보드 조작** — Tab으로 이동하고 스페이스바로 상태를 바꿀 수 있습니다. \`label\`에는 무엇을 선택하는지 알 수 있는 이름을 적어 주세요.`,
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -84,19 +57,19 @@ const meta = {
     },
     thumbSize: {
       control: 'number',
-      description: 'thumb 크기(px)',
+      description: '손잡이 크기(px)',
     },
     switchActiveColor: {
       control: 'color',
-      description: '스위치 활성 배경색',
+      description: '스위치가 켜져 있을 때의 배경색',
     },
     switchInactiveColor: {
       control: 'color',
-      description: '스위치 비활성 배경색',
+      description: '스위치가 꺼져 있을 때의 배경색',
     },
     switchThumbColor: {
       control: 'color',
-      description: '스위치 기본 thumb 색상',
+      description: '기본 손잡이 색상',
     },
     disabled: {
       control: 'boolean',
@@ -119,23 +92,25 @@ type CheckboxStory = StoryObj<BooleanInputCheckboxProps>;
 type SwitchStory = StoryObj<BooleanInputSwitchProps>;
 
 export const Checkbox: CheckboxStory = {
+  name: '체크박스',
   args: {
     variant: 'checkbox',
     label: '약관에 동의합니다',
   },
   render: (args) => (
     <span className='md-checkbox'>
-      <BooleanInput {...args} className='md-checkbox__input' checkboxInput={M3_CHECKBOX} />
+      <BooleanInput {...args} className='md-checkbox__input' checkboxInput={CHECKBOX_ICON} />
     </span>
   ),
 };
 
-/*
- * 52x32 track, 28x28 thumb box inset 2px: BooleanInput derives a 20px travel
- * from those, which lands the visible circle on x=16 and x=36, the M3
- * centres. Change one of the three and the circle slides off them.
- */
 export const Switch: SwitchStory = {
+  name: '스위치',
+  parameters: {
+    docs: {
+      description: { story: '`variant="switch"`로 설정하면 켜짐과 꺼짐을 전환할 수 있습니다.' },
+    },
+  },
   args: {
     variant: 'switch',
     label: '알림 받기',
@@ -147,16 +122,20 @@ export const Switch: SwitchStory = {
         className='md-switch__input'
         trackClassName='md-switch__track'
         thumbClassName='md-switch__thumb'
-        style={M3_TRACK}
-        switchWidth={52}
-        switchHeight={32}
-        thumbSize={28}
+        style={TRACK_STYLE}
+        switchWidth={40}
+        switchHeight={24}
+        thumbSize={18}
       />
     </span>
   ),
 };
 
 export const ControlledSwitch: SwitchStory = {
+  name: '상태를 직접 관리하는 스위치',
+  parameters: {
+    docs: { description: { story: '스위치를 누르면 `checked`와 아래 상태 표시가 함께 바뀝니다.' } },
+  },
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
@@ -173,10 +152,10 @@ export const ControlledSwitch: SwitchStory = {
               className='md-switch__input'
               trackClassName='md-switch__track'
               thumbClassName='md-switch__thumb'
-              style={M3_TRACK}
-              switchWidth={52}
-              switchHeight={32}
-              thumbSize={28}
+              style={TRACK_STYLE}
+              switchWidth={40}
+              switchHeight={24}
+              thumbSize={18}
             />
           </span>
           <span className='md-caption'>현재 상태: {checked ? 'ON' : 'OFF'}</span>
@@ -187,6 +166,10 @@ export const ControlledSwitch: SwitchStory = {
 };
 
 export const Disabled: SwitchStory = {
+  name: '비활성 상태',
+  parameters: {
+    docs: { description: { story: '`disabled`를 적용하면 사용자가 값을 변경할 수 없습니다.' } },
+  },
   args: {
     variant: 'switch',
     label: '비활성 스위치',
@@ -200,16 +183,20 @@ export const Disabled: SwitchStory = {
         className='md-switch__input'
         trackClassName='md-switch__track'
         thumbClassName='md-switch__thumb'
-        style={M3_TRACK}
-        switchWidth={52}
-        switchHeight={32}
-        thumbSize={28}
+        style={TRACK_STYLE}
+        switchWidth={40}
+        switchHeight={24}
+        thumbSize={18}
       />
     </span>
   ),
 };
 
 export const CustomSizeSwitch: SwitchStory = {
+  name: '스위치 크기 조절',
+  parameters: {
+    docs: { description: { story: '배경의 너비와 높이, 손잡이 크기를 픽셀 단위로 지정합니다.' } },
+  },
   args: {
     variant: 'switch',
     label: '커스텀 크기',
@@ -220,23 +207,37 @@ export const CustomSizeSwitch: SwitchStory = {
 };
 
 export const CustomSwitchColors: SwitchStory = {
+  name: '상태별 배경색',
+  parameters: {
+    docs: { description: { story: '스위치를 켜고 끄면서 두 상태의 배경색을 비교하세요.' } },
+  },
   args: {
     variant: 'switch',
-    label: '색상 커스텀',
-    switchActiveColor: '#4a4a4a',
-    switchInactiveColor: '#d6d6d6',
+    label: '배경색 변경',
+    switchActiveColor: '#08775b',
+    switchInactiveColor: '#cbd0dd',
   },
 };
 
 export const CustomSwitchThumbColor: SwitchStory = {
+  name: '손잡이 색상',
+  parameters: {
+    docs: { description: { story: '`switchThumbColor`로 기본 손잡이의 색상을 지정합니다.' } },
+  },
   args: {
     variant: 'switch',
-    label: 'thumb 색상 커스텀',
-    switchThumbColor: '#1f1f1f',
+    label: '손잡이 색상',
+    switchThumbColor: '#5229bd',
   },
 };
 
 export const CustomSwitchThumb: SwitchStory = {
+  name: '손잡이에 문구 표시',
+  parameters: {
+    docs: {
+      description: { story: '`switchThumb`으로 현재 상태에 따라 ON 또는 OFF를 표시합니다.' },
+    },
+  },
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
@@ -244,7 +245,9 @@ export const CustomSwitchThumb: SwitchStory = {
       <BooleanInput
         {...args}
         variant='switch'
-        label='thumb 대체'
+        label='상태 표시'
+        switchActiveColor='#cbbafb'
+        switchInactiveColor='#d6d9e3'
         checked={checked}
         onChange={(e) => setChecked(e.target.checked)}
         switchWidth={56}
@@ -256,7 +259,7 @@ export const CustomSwitchThumb: SwitchStory = {
               width: '100%',
               height: '100%',
               borderRadius: '50%',
-              backgroundColor: isChecked ? '#151515' : '#f5f5f5',
+              backgroundColor: isChecked ? '#5229bd' : '#f5f5f5',
               color: isChecked ? '#ffffff' : '#5f5f5f',
               border: '1px solid #c9c9c9',
               display: 'inline-flex',
@@ -276,6 +279,12 @@ export const CustomSwitchThumb: SwitchStory = {
 };
 
 export const CustomCheckboxInput: CheckboxStory = {
+  name: '체크 표시 바꾸기',
+  parameters: {
+    docs: {
+      description: { story: '`checkboxInput`에 직접 만든 요소를 전달해 선택 상태를 표현합니다.' },
+    },
+  },
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
@@ -293,7 +302,7 @@ export const CustomCheckboxInput: CheckboxStory = {
               height: 18,
               borderRadius: 4,
               border: `1px solid ${disabled ? '#bababa' : '#777'}`,
-              backgroundColor: isChecked ? '#585858' : '#ffffff',
+              backgroundColor: isChecked ? '#6941d9' : '#ffffff',
               color: '#ffffff',
               display: 'inline-flex',
               alignItems: 'center',

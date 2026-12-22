@@ -125,9 +125,6 @@
   margin-bottom: 20px;
 }
 .jyh-stage {
-  --md-field-width: min(280px, 100%);
-  --md-menu-width: min(280px, 100%);
-  --md-combobox-width: min(280px, 100%);
   flex: 1 0 auto;
   display: grid;
   align-content: center;

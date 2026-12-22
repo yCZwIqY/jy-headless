@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Autocomplete } from '../Autocomplete';
 
-// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
 
 const meta: Meta<typeof Autocomplete> = {
@@ -10,6 +9,15 @@ const meta: Meta<typeof Autocomplete> = {
   component: Autocomplete,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component: `검색어에 맞는 항목을 보여 주고, 사용자가 고른 값을 저장합니다.
+
+**검색어와 선택값** — \`value\`는 선택한 항목의 값이며 처음에는 \`null\`로 둡니다. 입력 중인 문자열은 \`inputValue\`와 \`onInputChange\`로 별도 관리할 수 있습니다.
+
+**키보드 조작** — \`Autocomplete.Input\`에 접근 가능한 이름을 지정하세요. 방향키로 결과를 탐색하고 Enter로 선택하거나 Esc로 닫습니다. 한글을 조합하는 동안에는 Enter로 항목을 선택하지 않습니다.`,
+      },
+    },
   },
 };
 
@@ -24,18 +32,8 @@ const OPTIONS = [
   { value: 'peach', label: 'Peach' },
 ];
 
-/*
- * The outlined box is field.css's `.md-field` / `.md-field__box`, the same
- * markup TextInput's stories write. Two combobox-only quirks are handled by
- * `.md-combobox` in menu.css rather than by anything here:
- *
- *   - the popover measures the <input>, not the box, so the box's padding has
- *     to move onto the input or the menu lands 16px inset;
- *   - Autocomplete.Input renders a Fragment (input + a hidden aria-live span),
- *     so the <label> below is the input's SECOND sibling and field.css's
- *     `input + label` float selector cannot reach it.
- */
 export const Basic: Story = {
+  name: '과일 검색',
   render: () => {
     const [value, setValue] = useState<string | null>(null);
 
@@ -44,7 +42,11 @@ export const Basic: Story = {
         <Autocomplete value={value} onChange={setValue}>
           <div className="md-field">
             <div className="md-field__box">
-              <Autocomplete.Input className="md-field__input" placeholder="과일 검색..." />
+              <Autocomplete.Input
+                aria-label="과일"
+                className="md-field__input"
+                placeholder="과일 검색..."
+              />
               <label className="md-field__label">과일</label>
             </div>
           </div>
@@ -65,6 +67,15 @@ export const Basic: Story = {
 };
 
 export const ControlledInput: Story = {
+  name: '검색어를 직접 관리하기',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '글자를 입력하거나 항목을 선택하면 입력란 아래에서 현재 검색어를 확인할 수 있습니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string | null>(null);
     const [input, setInput] = useState('');
@@ -74,7 +85,11 @@ export const ControlledInput: Story = {
         <Autocomplete value={value} onChange={setValue} inputValue={input} onInputChange={setInput}>
           <div className="md-field">
             <div className="md-field__box">
-              <Autocomplete.Input className="md-field__input" placeholder="controlled input..." />
+              <Autocomplete.Input
+                aria-label="과일"
+                className="md-field__input"
+                placeholder="과일 이름을 입력하세요"
+              />
               <label className="md-field__label">검색어 제어</label>
             </div>
           </div>
@@ -95,8 +110,16 @@ export const ControlledInput: Story = {
   },
 };
 
-/* Arbitrary children inside an option row, still on the Material item box. */
 export const CustomStyled: Story = {
+  name: '검색 결과 꾸미기',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '검색에 사용할 `label`과 화면에 표시할 내용을 분리하면 항목에 아이콘을 넣을 수 있습니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string | null>(null);
 
@@ -105,7 +128,11 @@ export const CustomStyled: Story = {
         <Autocomplete value={value} onChange={setValue}>
           <div className="md-field">
             <div className="md-field__box">
-              <Autocomplete.Input className="md-field__input" placeholder="🍓 과일을 골라보세요" />
+              <Autocomplete.Input
+                aria-label="과일"
+                className="md-field__input"
+                placeholder="🍓 과일을 골라보세요"
+              />
               <label className="md-field__label">과일</label>
             </div>
           </div>
@@ -129,6 +156,15 @@ export const CustomStyled: Story = {
 
 /* items 모드 (JSDoc이 권장하는 모드) */
 export const ItemsMode: Story = {
+  name: '배열로 목록 만들기',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Autocomplete.Options`에 `items`와 `renderItem`을 전달합니다. 각 항목의 `value`는 저장할 값이고 `label`은 검색에 사용할 이름입니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string | null>(null);
 
@@ -137,7 +173,11 @@ export const ItemsMode: Story = {
         <Autocomplete value={value} onChange={setValue}>
           <div className="md-field">
             <div className="md-field__box">
-              <Autocomplete.Input className="md-field__input" placeholder="items 모드 검색..." />
+              <Autocomplete.Input
+                aria-label="과일"
+                className="md-field__input"
+                placeholder="과일 검색..."
+              />
               <label className="md-field__label">과일</label>
             </div>
           </div>
@@ -154,14 +194,6 @@ export const ItemsMode: Story = {
   },
 };
 
-/*
- * 60개 도시. items 모드의 가상화가 실제로 도는 유일한 스토리다.
- *
- * `renderItem`이 그리는 `.md-menu__item-inner`가 유일하게 칠할 수 있는 상자다.
- * 행 자체는 position/top/left/right/height/display/align-items를 인라인으로
- * 달고 나오고 className을 받지 않는다. 그래서 행의 height가 늘 이기고,
- * `itemHeight={48}`이 M3 메뉴 항목 높이를 정하는 자리가 된다.
- */
 const CITIES = (
   'Seoul, Busan, Incheon, Daegu, Daejeon, Gwangju, Suwon, Ulsan, Jeonju, Jeju, ' +
   'Tokyo, Osaka, Kyoto, Sapporo, Fukuoka, Nagoya, Beijing, Shanghai, Shenzhen, ' +
@@ -177,6 +209,15 @@ const CITIES = (
   .map((name) => ({ value: name.toLowerCase().replace(/\s+/g, '-'), label: name }));
 
 export const Virtualized: Story = {
+  name: '긴 목록 가상화',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '도시 목록을 스크롤해 보세요. `itemHeight`를 실제 행 높이인 48px에 맞추고 `maxVisibleItems`로 한 번에 보이는 항목을 6개로 제한했습니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string | null>(null);
 
@@ -185,7 +226,11 @@ export const Virtualized: Story = {
         <Autocomplete value={value} onChange={setValue}>
           <div className="md-field">
             <div className="md-field__box">
-              <Autocomplete.Input className="md-field__input" placeholder="도시 검색..." />
+              <Autocomplete.Input
+                aria-label="도시"
+                className="md-field__input"
+                placeholder="도시 검색..."
+              />
               <label className="md-field__label">도시</label>
             </div>
           </div>

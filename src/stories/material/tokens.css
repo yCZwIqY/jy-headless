@@ -1,154 +1,20 @@
-/*
- * Material Design 3 design tokens, light scheme.
- *
- * Everything downstream reads `--md-sys-*`. A dark scheme would be a swap of
- * the `--md-sys-color-*` block alone (same names, different values, under
- * `[data-md-scheme='dark']`), so no rule below hardcodes a colour.
- *
- * No web font on purpose: Chromatic snapshots have to be deterministic and a
- * network font makes them flaky. Material reads as Material from shape,
- * colour, elevation and motion, not from Roboto.
- */
-
 :root {
-  /* ---- reference: typeface ---------------------------------------- */
-  --md-ref-typeface-plain:
-    'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', 'Apple SD Gothic Neo',
-    'Malgun Gothic', 'Noto Sans KR', sans-serif;
-  --md-ref-typeface-brand: var(--md-ref-typeface-plain);
-
-  /* ---- system: colour (M3 baseline light) -------------------------- */
-  --md-sys-color-primary: #6750a4;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #eaddff;
-  --md-sys-color-on-primary-container: #21005d;
-
-  --md-sys-color-secondary: #625b71;
-  --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #e8def8;
-  --md-sys-color-on-secondary-container: #1d192b;
-
-  --md-sys-color-tertiary: #7d5260;
-  --md-sys-color-on-tertiary: #ffffff;
-
-  --md-sys-color-error: #b3261e;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #f9dedc;
-  --md-sys-color-on-error-container: #410e0b;
-
-  --md-sys-color-surface: #fef7ff;
-  --md-sys-color-on-surface: #1d1b20;
-  --md-sys-color-surface-variant: #e7e0ec;
-  --md-sys-color-on-surface-variant: #49454f;
-
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f7f2fa;
-  --md-sys-color-surface-container: #f3edf7;
-  --md-sys-color-surface-container-high: #ece6f0;
-  --md-sys-color-surface-container-highest: #e6e0e9;
-
-  --md-sys-color-outline: #79747e;
-  --md-sys-color-outline-variant: #cac4d0;
-
-  --md-sys-color-inverse-surface: #322f35;
-  --md-sys-color-inverse-on-surface: #f5eff7;
-
-  --md-sys-color-shadow: #000000;
-  --md-sys-color-scrim: #000000;
-
-  /*
-   * Not in the M3 spec. The password story has to show a "valid" affirmation
-   * in green, so the extension lives here as a token rather than as a literal
-   * buried in a rule.
-   */
-  --md-sys-color-success: #146c2e;
-
-  /* ---- system: shape ----------------------------------------------- */
-  --md-sys-shape-corner-none: 0px;
-  --md-sys-shape-corner-extra-small: 4px;
-  --md-sys-shape-corner-small: 8px;
+  --md-ref-typeface-plain: 'Pretendard', 'Segoe UI', system-ui, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+  --md-sys-color-primary: #6941d9;
+  --md-sys-color-on-primary: #fff;
+  --md-sys-color-on-primary-container: #5229bd;
+  --md-sys-color-primary-container: #f3efff;
+  --md-sys-color-secondary: #60667a;
+  --md-sys-color-tertiary: #a35308;
+  --md-sys-color-surface: #fff;
+  --md-sys-color-on-surface: #222437;
+  --md-sys-color-surface-container-low: #f7f8fb;
+  --md-sys-color-error: #bd264a;
+  --md-sys-color-success: #08775b;
   --md-sys-shape-corner-medium: 12px;
-  --md-sys-shape-corner-large: 16px;
-  --md-sys-shape-corner-extra-large: 28px;
-  --md-sys-shape-corner-full: 9999px;
-
-  /* ---- system: elevation ------------------------------------------- */
-  --md-sys-elevation-level0: none;
-  --md-sys-elevation-level1:
-    0 1px 2px 0 rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
-  --md-sys-elevation-level2:
-    0 1px 2px 0 rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
-  --md-sys-elevation-level3:
-    0 4px 8px 3px rgb(0 0 0 / 15%), 0 1px 3px 0 rgb(0 0 0 / 30%);
-  --md-sys-elevation-level4:
-    0 6px 10px 4px rgb(0 0 0 / 15%), 0 2px 3px 0 rgb(0 0 0 / 30%);
-  --md-sys-elevation-level5:
-    0 8px 12px 6px rgb(0 0 0 / 15%), 0 4px 4px 0 rgb(0 0 0 / 30%);
-
-  /* ---- system: state layer ----------------------------------------- */
-  --md-sys-state-hover-opacity: 0.08;
-  --md-sys-state-focus-opacity: 0.12;
-  --md-sys-state-pressed-opacity: 0.12;
-  --md-sys-state-dragged-opacity: 0.16;
-  --md-sys-state-disabled-content-opacity: 0.38;
-  --md-sys-state-disabled-container-opacity: 0.12;
-
-  /* ---- system: motion ---------------------------------------------- */
-  --md-sys-motion-duration-short1: 50ms;
-  --md-sys-motion-duration-short2: 100ms;
-  --md-sys-motion-duration-short4: 200ms;
-  --md-sys-motion-duration-medium1: 250ms;
-  --md-sys-motion-duration-medium2: 300ms;
-  --md-sys-motion-duration-long2: 500ms;
-
-  --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
-  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
-  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
-  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
-
-  /* ---- system: typescale ------------------------------------------- */
-  --md-sys-typescale-body-large-size: 16px;
-  --md-sys-typescale-body-large-line: 24px;
-  --md-sys-typescale-body-large-tracking: 0.5px;
-
-  --md-sys-typescale-body-medium-size: 14px;
-  --md-sys-typescale-body-medium-line: 20px;
-  --md-sys-typescale-body-medium-tracking: 0.25px;
-
-  --md-sys-typescale-body-small-size: 12px;
-  --md-sys-typescale-body-small-line: 16px;
-  --md-sys-typescale-body-small-tracking: 0.4px;
-
-  --md-sys-typescale-label-large-size: 14px;
-  --md-sys-typescale-label-large-line: 20px;
-  --md-sys-typescale-label-large-tracking: 0.1px;
-  --md-sys-typescale-label-large-weight: 500;
-
-  --md-sys-typescale-label-medium-size: 12px;
-  --md-sys-typescale-label-medium-line: 16px;
-  --md-sys-typescale-label-medium-tracking: 0.5px;
-  --md-sys-typescale-label-medium-weight: 500;
-
-  --md-sys-typescale-label-small-size: 11px;
-  --md-sys-typescale-label-small-line: 16px;
-  --md-sys-typescale-label-small-tracking: 0.5px;
-
-  --md-sys-typescale-title-medium-size: 16px;
-  --md-sys-typescale-title-medium-line: 24px;
-  --md-sys-typescale-title-medium-tracking: 0.15px;
-  --md-sys-typescale-title-medium-weight: 500;
-}
-
-/*
- * Kept deliberately small. Storybook renders every story into this document,
- * including the five story files that are not converted yet, so the only
- * global reach is the page font and the page surface.
- */
-body {
-  font-family: var(--md-ref-typeface-plain);
-  color: var(--md-sys-color-on-surface);
-  background-color: var(--md-sys-color-surface);
-  -webkit-font-smoothing: antialiased;
+  --demo-border: #d6d9e3;
+  --demo-shadow: 0 1px 3px #26233d0a;
+  --demo-focus: 0 0 0 3px #6941d91f;
+  --demo-font: 400 14px/1.5 var(--md-ref-typeface-plain);
 }

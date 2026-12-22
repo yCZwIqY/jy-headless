@@ -1,0 +1,53 @@
+@import './tokens.css';
+@import './field.css';
+.jyh-hook-demo {
+  display: grid;
+  gap: 12px;
+  width: min(288px, 70vw);
+  font: var(--demo-font);
+  color: var(--md-sys-color-on-surface);
+}
+.jyh-hook-demo label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.jyh-hook-demo input {
+  display: block;
+  margin-top: 7px;
+}
+.jyh-hook-demo button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 18px;
+  background: var(--md-sys-color-primary);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jyh-hook-demo button:hover {
+  background: var(--md-sys-color-on-primary-container);
+}
+.jyh-hook-demo output {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  padding: 12px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.jyh-hook-demo small {
+  color: var(--md-sys-color-secondary);
+}
+.jyh-portal-demo {
+  place-items: center;
+  min-height: 210px;
+}
+.jyh-portal-message {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--md-sys-color-on-surface);
+  color: white;
+  white-space: nowrap;
+  font: var(--demo-font);
+}

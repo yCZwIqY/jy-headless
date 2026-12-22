@@ -1,265 +1,46 @@
-/*
- * M3 switch and checkbox, reached from outside the library.
- *
- * BooleanInput gives a consumer three hooks and no more:
- *
- *   className        lands on the HIDDEN input (both variants)
- *   trackClassName   lands on the switch track
- *   thumbClassName   lands on the 28x28 box the switch translates
- *   style            lands on the track (switch) or on the relative wrapper
- *                    around the custom visual (checkbox)
- *   checkboxInput    a node, or a function given { checked, disabled }
- *
- * The switch therefore needs no render prop at all, and the checkbox needs one
- * because nothing inside it is classable from the outside.
- *
- * Each control is wrapped in one plain `.md-switch` / `.md-checkbox` span that
- * the story writes inline. It is not a component: it is the only element that
- * is an ancestor of both the control and BooleanInput's own label text span,
- * so it is where the custom properties and the typography live.
- *
- * Every state comes from the hidden input's native `:checked` and `:disabled`
- * through `:has()`, so no story holds React state that mirrors what the DOM
- * already knows, and no node carries a `data-checked`.
- */
-
-/* ===================== switch ======================================== */
-
-.md-switch {
-  --md-switch-track-bg: var(--md-sys-color-surface-container-highest);
-  --md-switch-track-ring: inset 0 0 0 2px var(--md-sys-color-outline);
-  --md-switch-handle-size: 16px;
-  --md-switch-handle-bg: var(--md-sys-color-outline);
-  --md-switch-halo-bg: var(--md-sys-color-on-surface);
-  --md-switch-halo-opacity: 0;
-
-  display: inline-flex;
-  font-family: var(--md-ref-typeface-plain);
-}
-
-.md-switch:has(.md-switch__input:checked) {
-  --md-switch-track-bg: var(--md-sys-color-primary);
-  --md-switch-track-ring: none;
-  --md-switch-handle-size: 24px;
-  --md-switch-handle-bg: var(--md-sys-color-on-primary);
-  --md-switch-halo-bg: var(--md-sys-color-primary);
-}
-
-.md-switch:has(.md-switch__input:disabled) {
-  --md-switch-track-bg: var(--md-sys-color-surface-variant);
-  --md-switch-track-ring: inset 0 0 0 2px var(--md-sys-color-outline-variant);
-  --md-switch-handle-bg: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
-    transparent
-  );
-}
-
-.md-switch:has(.md-switch__input:disabled:checked) {
-  --md-switch-track-bg: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%),
-    transparent
-  );
-  --md-switch-track-ring: none;
-  --md-switch-handle-bg: var(--md-sys-color-surface);
-}
-
-/*
- * The track. BooleanInput writes background-color, opacity and transition onto
- * it inline, and an inline style always beats a stylesheet rule, so those
- * three are the ones the story has to set inline. Everything else lives here.
- *
- * An inset box-shadow rather than a border for the unchecked outline: a real
- * border would shift the absolutely positioned thumb inward by 2px and move it
- * off the M3 centres.
- */
-.md-switch__track {
-  box-sizing: border-box;
-  box-shadow: var(--md-switch-track-ring);
-}
-
-/*
- * The 28x28 box BooleanInput positions and translates. Its only child is
- * BooleanInput's own default circle, which fills the whole box; M3 wants 16px
- * off and 24px on, and no prop turns the default off, so it is hidden and the
- * handle and its halo are drawn as the box's own two pseudo-elements.
- */
-.md-switch__thumb > span {
-  display: none;
-}
-
-.md-switch__thumb::before,
-.md-switch__thumb::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: var(--md-sys-shape-corner-full);
-  transform: translate(-50%, -50%);
-}
-
-/*
- * 40px state layer halo. It overflows the 28px box by 6px on each side, which
- * is fine: BooleanInput sets no overflow on the track. Drawn first so the
- * handle paints over it.
- */
-.md-switch__thumb::before {
-  width: 40px;
-  height: 40px;
-  background-color: var(--md-switch-halo-bg);
-  opacity: var(--md-switch-halo-opacity);
-  transition:
-    opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
-}
-
-/* The visible circle: 16px off, 24px on, centred in the box either way. */
-.md-switch__thumb::after {
-  width: var(--md-switch-handle-size);
-  height: var(--md-switch-handle-size);
-  background-color: var(--md-switch-handle-bg);
-  transition:
-    width var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
-    height var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
-    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
-}
-
-.md-switch:hover {
-  --md-switch-halo-opacity: var(--md-sys-state-hover-opacity);
-}
-
-.md-switch:has(.md-switch__input:focus-visible) {
-  --md-switch-halo-opacity: var(--md-sys-state-focus-opacity);
-}
-
-.md-switch:has(.md-switch__input:active) {
-  --md-switch-halo-opacity: var(--md-sys-state-pressed-opacity);
-}
-
-.md-switch:has(.md-switch__input:disabled) {
-  --md-switch-halo-opacity: 0;
-}
-
-/* ===================== checkbox ====================================== */
-
+.md-switch,
 .md-checkbox {
-  display: inline-flex;
-  font-family: var(--md-ref-typeface-plain);
-}
-
-/* 40px touch target, M3 minimum. The hidden input is stretched over it. */
-.md-checkbox__target {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-}
-
-.md-checkbox__state-layer {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--md-sys-color-on-surface);
-  opacity: 0;
-  transition:
-    opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
-}
-
-.md-checkbox:has(.md-checkbox__input:checked) .md-checkbox__state-layer {
-  background-color: var(--md-sys-color-primary);
-}
-
-.md-checkbox:hover .md-checkbox__state-layer {
-  opacity: var(--md-sys-state-hover-opacity);
-}
-
-.md-checkbox__input:focus-visible + span .md-checkbox__state-layer {
-  opacity: var(--md-sys-state-focus-opacity);
-}
-
-.md-checkbox__input:active + span .md-checkbox__state-layer {
-  opacity: var(--md-sys-state-pressed-opacity);
-}
-
-.md-checkbox:has(.md-checkbox__input:disabled) .md-checkbox__state-layer {
-  opacity: 0;
-}
-
-.md-checkbox__box {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--md-sys-color-on-surface-variant);
-  border-radius: 2px;
-  background-color: transparent;
-  transition:
-    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
-}
-
-.md-checkbox:has(.md-checkbox__input:checked) .md-checkbox__box {
-  border-color: var(--md-sys-color-primary);
-  background-color: var(--md-sys-color-primary);
-}
-
-.md-checkbox:has(.md-checkbox__input:disabled) .md-checkbox__box {
-  border-color: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
-    transparent
-  );
-  background-color: transparent;
-}
-
-.md-checkbox:has(.md-checkbox__input:disabled:checked) .md-checkbox__box {
-  background-color: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
-    transparent
-  );
-}
-
-.md-checkbox__check {
-  display: block;
-  width: 14px;
-  height: 14px;
-  fill: var(--md-sys-color-on-primary);
-  opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard),
-    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate);
-}
-
-.md-checkbox:has(.md-checkbox__input:checked) .md-checkbox__check {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* ===================== shared label text ============================== */
-
-/*
- * BooleanInput renders its own <label> wrapper and an unclassed <span> for the
- * `label` prop. Reached positionally: the text span is always the one that
- * follows the control span.
- */
-.md-switch > label > span + span,
-.md-checkbox > label > span + span {
+  font: var(--demo-font);
   color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  --md-switch-track-bg: #b8bfcd;
 }
-
-.md-switch:has(.md-switch__input:disabled) > label > span + span,
-.md-checkbox:has(.md-checkbox__input:disabled) > label > span + span {
-  opacity: var(--md-sys-state-disabled-content-opacity);
+.md-switch:has(input:checked) {
+  --md-switch-track-bg: var(--md-sys-color-primary);
+}
+.md-switch__track {
+  box-shadow: inset 0 0 0 1px #14193209;
+}
+.md-switch__thumb > span {
+  box-shadow: 0 1px 4px #14193230;
+}
+.md-switch:has(input:focus-visible) .md-switch__track,
+.md-checkbox:has(input:focus-visible) .md-checkbox__box {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+.md-switch:has(input:disabled),
+.md-checkbox:has(input:disabled) {
+  opacity: 0.55;
+}
+.md-checkbox__target,
+.md-checkbox__box {
+  display: inline-grid;
+  place-items: center;
+}
+.md-checkbox__box {
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid #adb3c3;
+  border-radius: 5px;
+  background: white;
+  box-shadow: var(--demo-shadow);
+}
+.md-checkbox__check {
+  width: 16px;
+  fill: white;
+}
+.md-checkbox:has(input:checked) .md-checkbox__box {
+  background: var(--md-sys-color-primary);
+  border-color: transparent;
 }

@@ -1,229 +1,81 @@
-/*
- * M3 outlined text field.
- *
- * There is no component here on purpose. A story writes this markup inline
- * around the headless input, which is the whole demonstration: the only thing
- * the library has to do is let `className` reach the real <input>.
- *
- * DOM contract:
- *
- *   div.md-field[.md-field--error|--success][.md-field--disabled]
- *     div.md-field__box
- *       input.md-field__input      <- the headless component, className only
- *       label.md-field__label      <- must be the input's next sibling
- *     div.md-field__support
- *       span.md-field__supporting-text   (optional)
- *       span.md-field__counter           (optional)
- *
- * The label must directly follow the input: the float below is an adjacent
- * sibling selector, not React state. The label is a <label>, not a <span>,
- * and the box is a <div>. That is load bearing: the verification map reads the
- * counter with `#storybook-root span`, so no element before the counter may be
- * a <span>.
- *
- * `--md-field-notch-bg` is the colour the floated label paints behind itself
- * to punch through the outline. Override it when a field sits on anything
- * other than the page surface.
- */
-
 .md-field {
-  --md-field-notch-bg: var(--md-sys-color-surface);
-  --md-field-outline: var(--md-sys-color-outline);
-  --md-field-accent: var(--md-sys-color-primary);
-  --md-field-label: var(--md-sys-color-on-surface-variant);
-  --md-field-support: var(--md-sys-color-on-surface-variant);
-
-  position: relative;
+  width: var(--md-field-width, 100%);
+  max-width: 100%;
+  min-width: 0;
+  font: var(--demo-font);
+}
+.md-field__box {
   display: flex;
   flex-direction: column;
-  width: var(--md-field-width, 280px);
-  font-family: var(--md-ref-typeface-plain);
-  text-align: left;
+  gap: 7px;
 }
-
-/* ---- the outlined container ---------------------------------------- */
-
-.md-field__box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 56px;
-  padding: 0 16px;
-  border: 1px solid var(--md-field-outline);
-  border-radius: var(--md-sys-shape-corner-extra-small);
-  background-color: transparent;
-  transition:
-    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
-}
-
-.md-field:hover .md-field__box {
-  border-color: var(--md-sys-color-on-surface);
-}
-
-/*
- * Focus thickens the outline to 2px. An inset shadow rather than a wider
- * border, so nothing inside the box moves by a pixel when focus lands.
- */
-.md-field:focus-within .md-field__box {
-  border-color: var(--md-field-accent);
-  box-shadow: inset 0 0 0 1px var(--md-field-accent);
-}
-
-/* ---- the input itself ----------------------------------------------- */
-
-.md-field__input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  outline: none;
-  background: transparent;
+.md-field__label {
+  order: -1;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--md-sys-color-on-surface);
-  font-family: inherit;
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
-  caret-color: var(--md-field-accent);
 }
-
-/*
- * M3 shows the placeholder only once the label has floated out of the way,
- * which is exactly when the field has focus. Every placeholder string the
- * stories already had is kept in the DOM, it is just not painted at rest.
- */
-.md-field__input::placeholder {
-  color: var(--md-sys-color-on-surface-variant);
-  opacity: 0;
-  transition: opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+.md-field__input,
+.md-menu__trigger,
+.jyh-hook-demo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  font: var(--demo-font);
+  background: white;
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-field-outline, var(--demo-border));
+  border-radius: 10px;
+  box-shadow: var(--demo-shadow);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
-
-.md-field:focus-within .md-field__input::placeholder {
+.md-field__input::placeholder,
+.md-menu__value--placeholder,
+.jyh-hook-demo input::placeholder {
+  color: #767b8d;
   opacity: 1;
 }
-
-/* ---- floating label -------------------------------------------------- */
-
-.md-field__label {
-  position: absolute;
-  top: 50%;
-  left: 12px;
-  padding: 0 4px;
-  transform: translateY(-50%);
-  background-color: var(--md-field-notch-bg);
-  color: var(--md-field-label);
-  font-size: var(--md-sys-typescale-body-large-size);
-  line-height: var(--md-sys-typescale-body-large-line);
-  letter-spacing: var(--md-sys-typescale-body-large-tracking);
-  white-space: nowrap;
-  pointer-events: none;
-  transition:
-    top var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    font-size var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    line-height var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
-    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+.md-field__input:hover,
+.md-menu__trigger:hover,
+.jyh-hook-demo input:hover {
+  border-color: #a2a6b6;
 }
-
-/*
- * The notch. `top: 0` with the -50% translate straddles the label across the
- * outline, and the label's own background colour is what cuts the gap.
- *
- * Float is decided by the DOM, not by React. `:placeholder-shown` is false
- * exactly when the input holds a value, so "has content" and "has focus"
- * together are the whole condition and no story holds a `focused`/`filled`
- * state. The `[placeholder]` guard matters: an input with no placeholder
- * attribute never matches `:placeholder-shown`, so without it every such field
- * would float permanently. Give the input `placeholder=' '` when it has no
- * real placeholder text.
- *
- * `.md-field--float` stays for a field whose input cannot carry a placeholder.
- */
-.md-field--float .md-field__label,
-.md-field__input[placeholder]:not(:placeholder-shown) + .md-field__label,
-.md-field:focus-within .md-field__label {
-  top: 0;
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+.md-field__input:focus,
+.md-menu__trigger:focus-visible,
+.md-menu__trigger[aria-expanded='true'],
+.jyh-hook-demo input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--md-field-accent, var(--md-sys-color-primary));
+  box-shadow: var(--demo-focus);
 }
-
-.md-field:focus-within .md-field__label {
-  color: var(--md-field-accent);
-}
-
-/* ---- supporting text and counter ------------------------------------ */
-
 .md-field__support {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 4px 16px 0;
-  color: var(--md-field-support);
-  font-size: var(--md-sys-typescale-body-small-size);
-  line-height: var(--md-sys-typescale-body-small-line);
-  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--md-field-support, var(--md-sys-color-secondary));
 }
-
-.md-field__supporting-text {
-  flex: 1 1 auto;
-}
-
 .md-field__counter {
-  flex: 0 0 auto;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
-
-/* ---- tones ----------------------------------------------------------- */
-
 .md-field--error {
   --md-field-outline: var(--md-sys-color-error);
-  --md-field-accent: var(--md-sys-color-error);
-  --md-field-label: var(--md-sys-color-error);
-  --md-field-support: var(--md-sys-color-error);
+  --md-field-support: var(--md-field-outline);
+  --md-field-accent: var(--md-field-outline);
 }
-
-.md-field--error:hover .md-field__box {
-  border-color: var(--md-sys-color-on-error-container);
-}
-
 .md-field--success {
   --md-field-outline: var(--md-sys-color-success);
-  --md-field-accent: var(--md-sys-color-success);
-  --md-field-label: var(--md-sys-color-success);
-  --md-field-support: var(--md-sys-color-success);
+  --md-field-support: var(--md-field-outline);
+  --md-field-accent: var(--md-field-outline);
 }
-
-.md-field--success:hover .md-field__box {
-  border-color: var(--md-sys-color-success);
-}
-
-/* ---- disabled -------------------------------------------------------- */
-
-.md-field--disabled {
-  --md-field-outline: var(--md-sys-color-on-surface);
-  --md-field-label: var(--md-sys-color-on-surface);
-  --md-field-support: var(--md-sys-color-on-surface);
-}
-
-.md-field--disabled .md-field__box {
-  border-color: color-mix(
-    in srgb,
-    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%),
-    transparent
-  );
-}
-
-.md-field--disabled .md-field__input,
-.md-field--disabled .md-field__label,
-.md-field--disabled .md-field__support {
-  opacity: var(--md-sys-state-disabled-content-opacity);
-}
-
-.md-field--disabled,
-.md-field--disabled .md-field__input {
+.md-field__input:disabled,
+.md-menu__trigger[aria-disabled='true'] {
+  opacity: 0.55;
   cursor: not-allowed;
 }
