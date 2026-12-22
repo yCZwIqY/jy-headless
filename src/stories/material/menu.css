@@ -154,11 +154,16 @@
  * width they compute from the trigger (`{ width: triggerWidth, ...style }`),
  * so width is the one thing to leave alone here and the one thing a story can
  * still override from `style` if it needs to.
+ *
+ * No margin-top. Both components pass `gap: 4` to usePortal, and that is what
+ * separates the menu from the field. This rule used to add its own 4px, which
+ * cancelled usePortal's gap exactly while the gap still ran the wrong way for
+ * bottom directions. With the sign fixed the two would stack to 8px.
  */
 .md-menu__surface {
   box-sizing: border-box;
   max-height: 304px;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 8px 0;
   overflow-y: auto;
   border-radius: var(--md-sys-shape-corner-extra-small);

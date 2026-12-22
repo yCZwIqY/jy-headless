@@ -41,12 +41,14 @@ Preconditions:
 ## Gotchas
 
 - **popover에 role도 `aria-*`도 없다.** 그냥 `<span>`이다 (`src/Tooltip/Tooltip.tsx:38`). `getByRole('tooltip')`은 절대 맞지 않는다. 텍스트나 `document.body`의 마지막 자식으로 찾는다.
-- **popover는 `#storybook-root` 밖, `document.body` 직계다.** `usePortal`은 `rootId`를 받을 수 있지만 `Tooltip`은 넘기지 않으므로 `document.body` fallback을 탄다 (`src/hooks/usePortal.tsx:83-92`, `Tooltip.tsx:25-34`). 스토리 meta의 `targetId: 'storybook-root'` args는 `TooltipProps`에만 있고 구현이 **사용하지 않는다** — 그 값을 근거로 DOM 위치를 추론하지 않는다.
-- **popover는 열린 직후 한 틱 뒤에 나타난다.** portal root가 `useEffect`에서 해석되고(`usePortal.tsx:97-99`), `Tooltip.tsx:47`이 `rootDom && visible`일 때만 portal을 그린다. hover 직후 동기적으로 body를 읽으면 아직 없을 수 있다.
+- **popover는 `#storybook-root` 밖, `document.body` 직계다.** `usePortal`은 `rootId`를 받을 수 있지만 `Tooltip`은 넘기지 않으므로 `document.body` fallback을 탄다 (`src/hooks/usePortal.tsx:102-111`, `Tooltip.tsx:25-34`). 스토리 meta의 `targetId: 'storybook-root'` args는 `TooltipProps`에만 있고 구현이 **사용하지 않는다** — 그 값을 근거로 DOM 위치를 추론하지 않는다.
+- **popover는 열린 직후 한 틱 뒤에 나타난다.** portal root가 `useEffect`에서 해석되고(`usePortal.tsx:115-118`), `Tooltip.tsx:47`이 `rootDom && visible`일 때만 portal을 그린다. hover 직후 동기적으로 body를 읽으면 아직 없을 수 있다.
 - **hover는 타겟 `<span>`에 걸려 있다.** 안쪽 테두리 박스가 아니라 그 바깥 span이 `onMouseEnter`를 받는다. 자식 div를 hover해도 버블링으로 동작하지만, 선택자는 span 기준으로 쓴다.
 - **autoFlip은 popover가 렌더된 뒤 측정해서 뒤집는다.** 첫 레이아웃 패스에서 위치가 `0,0`일 수 있다. 좌표를 읽기 전에 popover가 body에 나타난 것을 먼저 확인한다.
 - **8개 타겟이 모두 같은 텍스트(`팝오버 테스트`)를 쓴다.** 텍스트로 타겟을 고르면 안 되고 `nth-child` 인덱스로 고른다. popover는 방향 이름(`top-left` 등)을 텍스트로 가지므로 **popover는 텍스트로 식별할 수 있다.** 단 6번은 rich라 제목 `right`가 본문 앞에 붙는다 — 정확히 일치시키지 말고 `startsWith('right')`로 본다.
 - **`.md-tooltip`은 `pointer-events: none`이다.** 일부러다. `Tooltip`은 타겟의 `mouseleave`로 닫으므로 popover 위로 마우스를 옮기면 사라진다. popover를 hover 하거나 클릭하는 저니는 성립하지 않는다.
 - **portal span과 `.md-tooltip`은 다른 요소다.** `document.body`의 마지막 자식은 `usePortal`이 만든 위치 지정용 `<span style="position:absolute">`이고, `.md-tooltip`은 그 **자식**이다. 좌표를 잴 때 어느 쪽을 쟀는지 분명히 한다. 둘의 `textContent`는 같다.
-- **`gap`은 bottom 계열에서 반대로 간다.** `usePortal.tsx:69-74`가 방향과 무관하게 `- gap`을 하므로 bottom 쪽에서는 gap이 popover를 밀어내는 대신 타겟 위로 끌어올린다. `&args=gap:20`으로 확인: `top-center`는 `targetTop - popoverBottom = 20`(의도대로 벌어짐), `bottom-center`는 `popoverTop - targetBottom = -20`(타겟을 20px 덮음). `gap:0`에서는 양쪽 다 `0`이라 기본 스토리로는 드러나지 않는다. 메뉴 쪽에서도 `.md-menu__surface`의 `margin-top: 4px`가 `gap: 4`를 정확히 상쇄해서 안 보인다(확인됨: 메뉴 top == 입력란 bottom). **라이브러리 버그다. 스토리 문제로 보고하지 않는다.**
+- **`gap`은 어느 방향으로든 타겟에서 밀어낸다.** `usePortal.tsx:69-88`이 주축(top/bottom 계열은 세로, left/right는 가로)에만 gap을 더하고, 가운데 정렬되는 축에는 손대지 않는다. 1400×1000 뷰포트에 `&args=gap:20`으로 확인됨: `top-center` `targetTop - popoverBottom = 20`, `bottom-center` `popoverTop - targetBottom = 20`, `left` `targetLeft - popoverRight = 20`, `right` `popoverLeft - targetRight = 20`. 네 모서리(`top-left`/`top-right`/`bottom-left`/`bottom-right`)는 두 축 모두 20. `left`/`right`는 세로 중심이 타겟 중심과 정확히 맞는다(중심 차 `0`).
+  2026-12 이전에는 방향과 무관하게 `- gap`이라 bottom 계열 셋이 전부 `-20`(타겟을 20px 덮음)이었고, `left`/`right`는 가로 거리만 맞고 세로 중심이 gap만큼 위로 밀려 있었다(중심 차 `-20`). 고쳐졌으니 **더 이상 버그로 보고하지 않는다.**
+- **메뉴의 4px는 이제 `.md-menu__surface`가 아니라 컴포넌트의 `gap: 4`가 만든다.** 예전에는 `margin-top: 4px`가 위 버그를 정확히 상쇄해서 메뉴 top이 앵커 bottom과 **딱 붙어 있었다**(측정값 `0`). gap 부호를 고치면 둘이 더해져 8px가 되므로 margin을 0으로 내렸다. 확인됨: Select `single`·`multiple`, Autocomplete `basic`·`items-mode`·`virtualized` 다섯 스토리 모두 `메뉴 top - 앵커 bottom = 4`, 너비 차 `0`.
 - 뷰포트가 작으면 autoFlip이 끼어들어 기대한 방향과 다른 좌표가 나온다. 방향 검증 전에 `browser_resize`로 창을 충분히 키운다.
