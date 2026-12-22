@@ -11,6 +11,11 @@
  * here, and the switch thumb's geometry is arithmetic the story cannot see.
  * If any of this moves, the Material switch silently goes crooked instead of
  * failing loudly. These tests make it fail loudly.
+ *
+ * The switch has three styleable elements and one routing rule per element:
+ * className -> the hidden input, trackClassName -> the track, thumbClassName
+ * -> the thumb. The stylesheet hangs :focus-visible and :has() off the input's
+ * class, so the three must stay on three separate elements.
  */
 import { render, screen } from '@testing-library/react';
 import { BooleanInput } from '../../src/Input/BooleanInput';
@@ -33,11 +38,46 @@ describe('BooleanInput: where className lands', () => {
     expect(track()).not.toHaveClass('md-switch__input');
   });
 
-  it('switch: the track and the thumb carry no class at all', () => {
+  it('switch: the track and the thumb carry no class when none is asked for', () => {
     render(<BooleanInput variant='switch' className='md-switch__input' label='알림' />);
 
+    // Not an empty class attribute. Nothing at all, so a consumer stylesheet
+    // cannot accidentally match on class="".
     expect(track().getAttribute('class')).toBeNull();
     expect(thumb().getAttribute('class')).toBeNull();
+  });
+
+  it('switch: trackClassName reaches the track and not the input', () => {
+    render(<BooleanInput variant='switch' trackClassName='md-switch__track' label='알림' />);
+
+    expect(track()).toHaveClass('md-switch__track');
+    expect(switchInput().getAttribute('class')).toBeNull();
+  });
+
+  it('switch: thumbClassName reaches the thumb and not the track', () => {
+    render(<BooleanInput variant='switch' thumbClassName='md-switch__thumb' label='알림' />);
+
+    expect(thumb()).toHaveClass('md-switch__thumb');
+    expect(track().getAttribute('class')).toBeNull();
+    expect(switchInput().getAttribute('class')).toBeNull();
+  });
+
+  it('switch: the three class props land on three different elements', () => {
+    render(
+      <BooleanInput
+        variant='switch'
+        className='md-switch__input'
+        trackClassName='md-switch__track'
+        thumbClassName='md-switch__thumb'
+        label='알림'
+      />,
+    );
+
+    // One class each, and no bleed. `.md-switch__input:focus-visible` and the
+    // `:has()` rules against the input only work while these stay separate.
+    expect(switchInput().getAttribute('class')).toBe('md-switch__input');
+    expect(track().getAttribute('class')).toBe('md-switch__track');
+    expect(thumb().getAttribute('class')).toBe('md-switch__thumb');
   });
 });
 
