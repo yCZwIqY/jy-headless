@@ -1,0 +1,8 @@
+/*
+ * Vite resolves a CSS import; TypeScript has to be told what it is.
+ *
+ * `tsconfig.stories.json` sets `"types": []`, so `vite/client`'s own ambient
+ * declarations are out of scope, and the root `tsconfig.json` excludes
+ * `src/stories/**` so nothing here reaches the published `dist`.
+ */
+declare module '*.css';

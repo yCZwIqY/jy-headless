@@ -1,5 +1,21 @@
 import { CSSProperties, ChangeEvent, forwardRef, useEffect, useMemo, useState } from 'react';
-import { BooleanInputProps } from './BooleanInput.type';
+import {
+  BooleanInputCheckboxProps,
+  BooleanInputProps,
+  BooleanInputSwitchProps,
+} from './BooleanInput.type';
+
+/**
+ * 구현 하나가 보는 모양. 공개 유니온의 두 갈래를 합친 것이다.
+ *
+ * 호출자에게는 variant가 쓸 수 있는 prop을 결정하지만, 안에서는 한 함수가
+ * 두 갈래를 모두 그리므로 양쪽 prop을 다 꺼낼 수 있어야 한다. 두 갈래에서
+ * 파생시켜 두면 prop이 하나 늘어도 여기가 따로 밀리지 않는다.
+ */
+type BooleanInputAllProps = Omit<BooleanInputCheckboxProps, 'variant'> &
+  Omit<BooleanInputSwitchProps, 'variant'> & {
+    variant?: 'checkbox' | 'switch';
+  };
 
 const DEFAULT_SWITCH_WIDTH = 40;
 const DEFAULT_SWITCH_HEIGHT = 22;
@@ -29,6 +45,8 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
       switchInactiveColor = DEFAULT_SWITCH_INACTIVE_COLOR,
       switchThumbColor = DEFAULT_SWITCH_THUMB_COLOR,
       switchThumb,
+      trackClassName,
+      thumbClassName,
       label,
       checkboxInput,
       checked,
@@ -37,7 +55,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
       onChange,
       style,
       ...props
-    },
+    }: BooleanInputAllProps,
     ref,
   ) => {
     const isSwitch = variant === 'switch';
@@ -139,7 +157,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
               cursor: disabled ? 'not-allowed' : 'pointer',
             }}
           >
-            <span style={{ position: 'relative', display: 'inline-flex' }}>
+            <span style={{ position: 'relative', display: 'inline-flex', ...style }}>
               <input
                 ref={ref}
                 type='checkbox'
@@ -190,7 +208,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
           cursor: disabled ? 'not-allowed' : 'pointer',
         }}
       >
-        <span style={switchStyle.root}>
+        <span className={trackClassName} style={switchStyle.root}>
           <input
             ref={ref}
             type='checkbox'
@@ -205,7 +223,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
             }}
             {...props}
           />
-          <span aria-hidden style={switchStyle.thumb}>
+          <span aria-hidden className={thumbClassName} style={switchStyle.thumb}>
             {customSwitchThumbNode ? (
               <span
                 style={{

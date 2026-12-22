@@ -7,6 +7,8 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type Dispatch,
+  type SetStateAction,
 } from 'react';
 import type {
   AutocompleteInputProps,
@@ -17,6 +19,20 @@ import type {
 } from './Autocomplete.type';
 import { TextInput } from '../Input';
 import { usePortal } from '../hooks';
+
+/**
+ * active 대상. `filtered` 안의 index이고 -1은 아무것도 가리키지 않는다.
+ *
+ * 닫혀 있는 동안 children 모드의 `Option`은 전부 unmount라 셀 항목이 없다.
+ * ↑로 여는 순간에는 마지막 index를 만들 수 없으므로 `'last'`로 예약해 두고,
+ * 항목이 등록된 뒤 Root가 실제 index로 바꾼다. 두 번째 상태 변수를 두지
+ * 않으려는 선택이고, Select의 `FocusTarget`과 같은 모양이다.
+ * ↓로 열 때의 "첫 항목"은 -1이 이미 그 뜻으로 쓰이고 있어 그대로 둔다.
+ */
+type ActiveTarget = number | 'last';
+
+const resolveActive = (target: ActiveTarget, count: number): number =>
+  target === 'last' ? count - 1 : target;
 
 type Ctx = {
   open: boolean;
@@ -36,8 +52,8 @@ type Ctx = {
   listboxId: string;
 
   // active is index in "filtered items"
-  activeIndex: number;
-  setActiveIndex: (v: number) => void;
+  activeIndex: ActiveTarget;
+  setActiveIndex: Dispatch<SetStateAction<ActiveTarget>>;
 
   // filtered items (virtualization uses this)
   filtered: AutocompleteItem[];
@@ -89,7 +105,7 @@ const AutocompleteContainer = ({
   children,
 }: AutocompleteProps) => {
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState<ActiveTarget>(-1);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -127,10 +143,15 @@ const AutocompleteContainer = ({
     return items.filter((it) => filterFn(it, query));
   }, [items, query, filterFn]);
 
-  // 목록이 열린 뒤에 Option들이 등록되므로 focus 시점에는 filtered가 비어
-  // 있다. 항목이 도착하면 첫 항목을 active로 올린다.
+  // 목록이 열린 뒤에 Option들이 등록되므로 여는 시점에는 filtered가 비어
+  // 있다. 그래서 -1(첫 항목)과 'last'(마지막 항목)는 예약이고, 항목이 도착한
+  // 이 자리에서 실제 index가 된다.
   useEffect(() => {
-    if (open && activeIndex < 0 && filtered.length > 0) setActiveIndex(0);
+    if (!open || filtered.length === 0) return;
+    setActiveIndex((prev) => {
+      const index = resolveActive(prev, filtered.length);
+      return index < 0 ? 0 : index;
+    });
   }, [open, activeIndex, filtered.length]);
 
   const close = () => {
@@ -146,11 +167,29 @@ const AutocompleteContainer = ({
     close();
   };
 
-  // 외부 value 변경 시 input label 동기화
+  // 밖에서 온 value는 라벨을 한 번 붙여줘야 한다. 그런데 children 모드에서는
+  // 목록이 닫힐 때 Option이 전부 unmount 되어 items가 비고, 다시 열 때
+  // 처음부터 등록된다. 그래서 "items가 바뀌면 동기화"로 두면 사용자가 지운
+  // 입력을 다음 열림이 되돌려 놓는다. 라벨을 아직 못 붙인 value만 들고
+  // 있다가, 그 value의 옵션이 도착한 그 한 번만 쓴다.
+  const pendingValueRef = useRef<string | null>(value);
+  const lastValueRef = useRef<string | null>(value);
+
   useEffect(() => {
-    if (!value) return;
-    const found = items.find((i) => i.value === value);
-    if (found) setQuery(found.label);
+    if (lastValueRef.current !== value) {
+      lastValueRef.current = value;
+      pendingValueRef.current = value;
+    }
+
+    const pending = pendingValueRef.current;
+    if (!pending) return;
+
+    const found = items.find((i) => i.value === pending);
+    if (!found) return;
+
+    pendingValueRef.current = null;
+    setQuery(found.label);
+    // setQuery는 매 렌더 새로 만들어진다. deps에 넣으면 렌더마다 돈다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, items]);
 
@@ -224,12 +263,26 @@ const Input = ({
   // ✅ IME 조합 중에는 방향키/엔터로 옵션 선택하지 않게 막기
   const composingRef = useRef(false);
 
-  const activeId = activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined;
+  const activeId =
+    typeof activeIndex === 'number' && activeIndex >= 0
+      ? `${listboxId}-opt-${activeIndex}`
+      : undefined;
 
   const move = (delta: number) => {
+    // 닫힌 combobox에서 방향키는 목록을 연다(ARIA combobox 패턴, Select.Trigger와
+    // 같다). children 모드는 닫혀 있는 동안 Option이 전부 unmount라 여기서 셀
+    // 항목이 없다. 옛 코드는 그 자리에서 return 해 버려서, 값을 고른 뒤에는
+    // ↓가 아무 일도 하지 않았다. 목표만 남기고 Root가 index로 바꾼다.
+    if (!open) {
+      setOpen(true);
+      setActiveIndex(delta < 0 ? 'last' : -1);
+      return;
+    }
+
     if (!filtered.length) return;
-    setOpen(true);
-    setActiveIndex(activeIndex < 0 ? 0 : (activeIndex + delta + filtered.length) % filtered.length);
+
+    const current = resolveActive(activeIndex, filtered.length);
+    setActiveIndex(current < 0 ? 0 : (current + delta + filtered.length) % filtered.length);
   };
 
   return (
@@ -284,15 +337,26 @@ const Input = ({
               e.preventDefault();
               move(-1);
               break;
-            case 'Enter':
-              if (open && activeIndex >= 0) {
+            case 'Enter': {
+              const index = resolveActive(activeIndex, filtered.length);
+              if (open && index >= 0) {
                 e.preventDefault();
-                commitByIndex(activeIndex);
+                commitByIndex(index);
               }
               break;
+            }
             case 'Escape':
               e.preventDefault();
               close();
+              break;
+            // 텍스트 필드에서 Home/End는 먼저 캐럿의 키다. 입력이 비어 캐럿이
+            // 갈 곳이 없을 때만 목록이 가져간다. 입력란이 없는 Select는 조건
+            // 없이 양 끝으로 간다.
+            case 'Home':
+            case 'End':
+              if (query !== '' || !open || !filtered.length) break;
+              e.preventDefault();
+              setActiveIndex(e.key === 'Home' ? 0 : filtered.length - 1);
               break;
             case 'Tab':
               close();
@@ -384,7 +448,8 @@ const Options = ({
   useEffect(() => {
     if (!open) return;
     if (!scrollRef.current) return;
-    if (activeIndex < 0) return;
+    // 아직 예약('last')이면 가리킬 행이 없다. Root가 index로 바꾸면 다시 돈다.
+    if (typeof activeIndex !== 'number' || activeIndex < 0) return;
 
     const top = activeIndex * itemHeight;
     const bottom = top + itemHeight;
@@ -480,6 +545,8 @@ const Option = ({
   disabled,
   children,
   onClick,
+  onMouseEnter,
+  onMouseDown,
   ...props
 }: AutocompleteOptionProps) => {
   const {
@@ -513,8 +580,15 @@ const Option = ({
       aria-selected={value === selectedValue}
       data-active={index === activeIndex}
       tabIndex={-1}
-      onMouseEnter={() => setActiveIndex(index)}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseEnter={(e) => {
+        setActiveIndex(index);
+        onMouseEnter?.(e);
+      }}
+      onMouseDown={(e) => {
+        // 클릭 시 input blur 방지(중요)
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
       onClick={(e) => {
         commitByIndex(index);
         onClick?.(e);
@@ -528,19 +602,20 @@ const Option = ({
 /**
  * 범용 Autocomplete(Combobox) 컴포넌트 (Compound API)
  *
- * - Compound 구성: <Autocomplete> + <Autocomplete.Input /> + <Autocomplete.Options /> + <Autocomplete.Option />
+ * - Compound 구성: `<Autocomplete>` + `<Autocomplete.Input />` + `<Autocomplete.Options />` + `<Autocomplete.Option />`
  * - a11y: combobox/listbox/option role + aria-controls/activedescendant + aria-live(결과 수 안내)
- * - 키보드: ArrowUp/Down 이동, Enter 선택, Escape 닫기, Tab 닫기
+ * - 키보드: ArrowUp/Down 이동, Home/End 양 끝(입력이 비었을 때만 — 그 밖에는
+ *   캐럿이 가져간다), Enter 선택, Escape 닫기, Tab 닫기
  * - IME(한글/일본어) 조합 입력 중에는 방향키/엔터 선택 로직을 막아 UX를 보호
  * - Options는 portal로 렌더링되며, outside click 시 닫힘
  *
  * ## 모드
  * 1) items 모드 (권장)
- * - <Autocomplete.Options items={...} renderItem={...} />
+ * - `<Autocomplete.Options items={...} renderItem={...} />`
  * - 내부에서 filterFn으로 filtered를 만들고, Options는 filtered를 가상화로 렌더
  *
  * 2) children 모드 (간단 리스트)
- * - <Autocomplete.Options> 안에 <Autocomplete.Option />을 직접 나열
+ * - `<Autocomplete.Options>` 안에 `<Autocomplete.Option />`을 직접 나열
  * - 소규모 옵션에만 권장 (가상화/activeIndex 기반 aria-activedescendant는 items 모드가 더 적합)
  *
  * @example

@@ -1,0 +1,82 @@
+/*
+ * Story scaffolding only. Nothing here is Material Design, it is the typographic
+ * treatment for the demo stage and the readout lines the stories print
+ * ("즉시 반영:", "실제 값:", "10 / 10").
+ */
+
+.md-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  font-family: var(--md-ref-typeface-plain);
+  color: var(--md-sys-color-on-surface);
+}
+
+.md-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.md-stack--tight {
+  gap: 4px;
+}
+
+.md-stack--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+}
+
+/*
+ * A readout line. Tabular numerals so a counter ticking from 9 to 10 does not
+ * reflow the line, which also keeps Chromatic diffs honest.
+ */
+.md-caption {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-caption--accent {
+  color: var(--md-sys-color-primary);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+}
+
+.md-caption--error {
+  color: var(--md-sys-color-error);
+}
+
+.md-caption--success {
+  color: var(--md-sys-color-success);
+}
+
+/* A block of readout lines, visually grouped away from the control. */
+.md-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* Secondary prose: the "• 8자 이상 20자 이하" rule list. */
+.md-hint {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
+  line-height: var(--md-sys-typescale-label-small-line);
+  letter-spacing: var(--md-sys-typescale-label-small-tracking);
+  opacity: 0.85;
+}

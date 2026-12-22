@@ -1,0 +1,22 @@
+{
+  // Storybook-only sources. The root tsconfig excludes them so that
+  // `rollup -c` (rollup-plugin-typescript2, useTsconfigDeclarationDir) does not
+  // emit declarations for story scaffolding into the published dist.
+  //
+  //   npx tsc --noEmit -p tsconfig.stories.json
+  //
+  // This is strictly more coverage than before: `**/*.stories.tsx` used to be
+  // excluded everywhere, so no story file was ever type checked.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationDir": null,
+    "emitDeclarationOnly": false,
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "types": []
+  },
+  "include": ["src/stories/**/*", "src/**/*.d.ts"],
+  "exclude": []
+}

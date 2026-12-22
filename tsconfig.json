@@ -19,6 +19,9 @@
     ".storybook/**/*",
     ".storybook/**/*",
     "stories/**/*",
+    // Storybook-only sources. Excluded here so rollup-plugin-typescript2 never
+    // emits their declarations into dist; type checked by tsconfig.stories.json.
+    "src/stories/**/*",
     "**/*.test.ts",
     "**/*.md",
     "**/*.test.tsx",

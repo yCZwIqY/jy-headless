@@ -9,6 +9,7 @@
   "repository": "https://github.com/yCZwIqY/jy-headless",
   "scripts": {
     "build": " rollup -c",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stories.json",
     "build-publish": "pnpm run build && node setupPackage.mjs && cd dist && npm publish",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -39,21 +40,18 @@
     "@babel/core": "^7.26.10",
     "@babel/preset-env": "^7.26.7",
     "@babel/preset-react": "^7.26.3",
-    "@chromatic-com/storybook": "3.2.4",
+    "@chromatic-com/storybook": "^5.6.1",
+    "@joshwooding/vite-plugin-react-docgen-typescript": "^0.7.0",
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^28.0.2",
     "@rollup/plugin-node-resolve": "^16.0.0",
-    "@storybook/addon-essentials": "^8.5.1",
-    "@storybook/addon-interactions": "^8.5.1",
-    "@storybook/addon-onboarding": "^8.5.1",
-    "@storybook/addon-postcss": "^2.0.0",
-    "@storybook/blocks": "^8.5.1",
-    "@storybook/react": "^8.5.1",
-    "@storybook/react-vite": "^8.5.1",
-    "@storybook/test": "^8.5.1",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/jest": "^29.5.14",
+    "@types/node": "^22.12.0",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "babel-jest": "^29.7.0",
@@ -64,12 +62,14 @@
     "prettier": "^3.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-docgen-typescript": "^2.4.0",
     "rollup": "^4.31.0",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-typescript2": "^0.36.0",
-    "storybook": "^8.5.1",
+    "storybook": "^11.0.7",
     "ts-jest": "^29.2.5",
-    "typescript": "^5.7.3"
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
   },
   "dependencies": {
     "@testing-library/user-event": "^14.6.1",
@@ -86,6 +86,15 @@
     ],
     "ignoredBuiltDependencies": [
       "core-js"
-    ]
+    ],
+    "supportedArchitectures": {
+      "os": [
+        "win32",
+        "linux"
+      ],
+      "cpu": [
+        "x64"
+      ]
+    }
   }
 }
