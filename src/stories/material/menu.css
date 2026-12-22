@@ -255,7 +255,30 @@
  * Keyboard focus. Select emits data-focused, Autocomplete emits data-active,
  * and BOTH render the string "false" rather than omitting the attribute, so
  * the value has to be matched. A bare [data-focused] would always match.
+ *
+ * These attributes are the ONLY signal available. Options are divs that never
+ * take DOM focus -- `document.activeElement` stays on the trigger or the input
+ * for as long as the menu is open -- so `:focus` and `:focus-visible` match
+ * nothing here and no rule below may lean on them.
+ *
+ * Three states have to stay apart on one row. Hover and keyboard focus both
+ * tint through the state layer, and 0.08 against 0.12 is a difference you can
+ * measure but not see, so the focused row gets a mark hover never draws: a
+ * primary ring inset into the row. It is drawn in box-shadow, not in
+ * `background-color`, which is what `selected` owns, so a row that is selected
+ * AND focused keeps the secondary container behind the ring and shows both.
+ *
+ * A leading indicator bar was tried here too and dropped: against a ring that
+ * already paints the left edge it reads as a slightly thicker border and
+ * nothing more, which is a second rule for no second signal.
  */
+.md-menu__item[data-focused='true'],
+.md-menu__item[data-active='true'],
+[role='option'][data-focused='true'] > .md-menu__item-inner,
+[role='option'][data-active='true'] > .md-menu__item-inner {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
 .md-menu__item[data-focused='true']::before,
 .md-menu__item[data-active='true']::before,
 [role='option'][data-focused='true'] > .md-menu__item-inner::before,
@@ -285,6 +308,17 @@
 [role='option'][aria-disabled='true'] > .md-menu__item-inner::before,
 [role='option'][aria-disabled='true']:hover > .md-menu__item-inner::before {
   opacity: 0;
+}
+
+/*
+ * A disabled row must not wear the focus ring: it would read as "this is where
+ * Enter lands" on a row Enter refuses. Source order carries this, not
+ * specificity -- both selectors weigh the same, so these have to stay below
+ * the [data-focused] block.
+ */
+.md-menu__item[aria-disabled='true'],
+[role='option'][aria-disabled='true'] > .md-menu__item-inner {
+  box-shadow: none;
 }
 
 .md-menu__empty {
