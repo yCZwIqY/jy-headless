@@ -2,36 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { ChangeEvent, useState, type CSSProperties } from 'react';
 import { NumberInput } from '../Input';
 
-// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
 
-/*
- * Dressed in Material Design 3 with no wrapper component, exactly like
- * TextInput.stories.tsx: NumberInput itself takes `className`, and the four
- * lines of markup around it are written inline by each story.
- *
- * The floating label is pure CSS. Every input carries a placeholder so
- * `:placeholder-shown` can tell empty from filled; QuantityInput has nothing
- * real to say, so it passes a single space.
- *
- * Every export name and every readout string the verification map in
- * .claude/skills/verify-jy-headless/features/number-input.md quotes is kept.
- */
-
-/*
- * A field sitting on a container surface rather than the page surface. The
- * floated label paints its own background to punch a notch through the
- * outline, so it has to be told what it is sitting on.
- */
-const ON_CONTAINER = {
-  '--md-field-notch-bg': 'var(--md-sys-color-surface-container-low)',
-} as CSSProperties;
-
-/*
- * The near-the-limit warning. M3 has no warning role, so this borrows the
- * tertiary colour by overriding the two custom properties .md-field already
- * reads, which is cheaper than a whole tone class for one story.
- */
 const NEAR_MAX = {
   '--md-field-outline': 'var(--md-sys-color-tertiary)',
   '--md-field-accent': 'var(--md-sys-color-tertiary)',
@@ -43,6 +15,15 @@ const meta = {
   component: NumberInput,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component: `금액이나 수량을 입력할 때 최댓값을 제한하고 천 단위 구분자를 표시합니다.
+
+**값 읽기** — \`event.target.value\`는 문자열입니다. \`useThousandsSeparator\`를 켜면 표시 형식이 그대로 전달됩니다. 예를 들어 \`"12,000"\`을 계산에 쓰려면 먼저 쉼표를 제거하세요. 빈 문자열은 0과 구분해 처리하세요.
+
+**입력 범위** — \`max\`를 초과하면 최댓값으로 보정합니다. 현재 \`max={0}\`은 제한으로 적용되지 않습니다.`,
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -52,7 +33,7 @@ const meta = {
     },
     useThousandsSeparator: {
       control: 'boolean',
-      description: '천 단위 콤마 구분자 사용 여부',
+      description: '천 단위 구분자를 표시합니다. 변경 이벤트에도 구분자가 포함됩니다.',
     },
     placeholder: {
       control: 'text',
@@ -66,6 +47,7 @@ type Story = StoryObj<typeof meta>;
 
 // 기본 숫자 입력
 export const Default: Story = {
+  name: '기본 입력',
   args: {
     placeholder: '숫자를 입력하세요',
   },
@@ -97,6 +79,12 @@ export const Default: Story = {
 
 // 천 단위 콤마 구분
 export const WithThousandsSeparator: Story = {
+  name: '천 단위 구분자',
+  parameters: {
+    docs: {
+      description: { story: '12345를 입력하고 화면에 표시된 값과 쉼표를 제거한 값을 비교하세요.' },
+    },
+  },
   args: {
     placeholder: '금액을 입력하세요',
     useThousandsSeparator: true,
@@ -134,6 +122,10 @@ export const WithThousandsSeparator: Story = {
 
 // 최대값 제한
 export const WithMaxValue: Story = {
+  name: '최댓값 제한',
+  parameters: {
+    docs: { description: { story: '100보다 큰 수를 입력하면 값이 100으로 바뀝니다.' } },
+  },
   args: {
     placeholder: '최대 100까지 입력 가능',
     max: 100,
@@ -168,6 +160,15 @@ export const WithMaxValue: Story = {
 
 // 최대값 + 천 단위 구분
 export const WithMaxAndSeparator: Story = {
+  name: '금액 상한과 표시 형식',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '최대 1,000,000까지 입력할 수 있습니다. 상한을 적용한 뒤 천 단위 구분자를 표시합니다.',
+      },
+    },
+  },
   args: {
     placeholder: '최대 1,000,000까지 입력',
     max: 1000000,
@@ -213,6 +214,10 @@ export const WithMaxAndSeparator: Story = {
 
 // 가격 입력 예제
 export const PriceInput: Story = {
+  name: '원화 금액 입력',
+  parameters: {
+    docs: { description: { story: '단위는 입력란 밖에 표시하고 금액만 상태에 저장합니다.' } },
+  },
   render: () => {
     const [value, setValue] = useState('');
     const numericValue = value ? Number(value.replace(/,/g, '')) : 0;
@@ -241,7 +246,7 @@ export const PriceInput: Story = {
           </div>
           <div className='md-readout'>
             <div className='md-caption'>
-              {numericValue > 0 ? `총 ${value}원` : '금액을 입력해주세요'}
+              {numericValue > 0 ? `총 ${value}원` : '금액을 입력해 주세요'}
             </div>
           </div>
         </div>
@@ -252,14 +257,18 @@ export const PriceInput: Story = {
 
 // 계산기 스타일
 export const CalculatorStyle: Story = {
+  name: '두 수 더하기',
+  parameters: {
+    docs: {
+      description: { story: '두 입력값에서 쉼표를 제거하고 숫자로 변환한 뒤 합계를 계산합니다.' },
+    },
+  },
   render: () => {
     const [num1, setNum1] = useState('');
     const [num2, setNum2] = useState('');
     const result =
       num1 && num2
-        ? (
-          Number(num1.replace(/,/g, '')) + Number(num2.replace(/,/g, ''))
-        ).toLocaleString()
+        ? (Number(num1.replace(/,/g, '')) + Number(num2.replace(/,/g, ''))).toLocaleString()
         : '0';
 
     return (
@@ -273,7 +282,7 @@ export const CalculatorStyle: Story = {
           }}
         >
           <strong>간단한 계산기</strong>
-          <div className='md-field' style={ON_CONTAINER}>
+          <div className='md-field'>
             <div className='md-field__box'>
               <NumberInput
                 id='ni-calc-1'
@@ -291,7 +300,7 @@ export const CalculatorStyle: Story = {
           <div className='md-caption' style={{ textAlign: 'center' }}>
             +
           </div>
-          <div className='md-field' style={ON_CONTAINER}>
+          <div className='md-field'>
             <div className='md-field__box'>
               <NumberInput
                 id='ni-calc-2'
@@ -317,6 +326,14 @@ export const CalculatorStyle: Story = {
 
 // 수량 입력 (최대값 있음)
 export const QuantityInput: Story = {
+  name: '주문 수량 선택',
+  parameters: {
+    docs: {
+      description: {
+        story: '버튼과 입력란이 같은 수량을 공유합니다. 최대 주문 수량은 99개입니다.',
+      },
+    },
+  },
   render: () => {
     const [quantity, setQuantity] = useState('1');
     const max = 99;
@@ -341,11 +358,6 @@ export const QuantityInput: Story = {
             <button onClick={decrement} disabled={numericValue <= 1}>
               -
             </button>
-            {/*
-              No placeholder text to show, but `:placeholder-shown` is what
-              floats the label, so the attribute still has to be there. A
-              single space is a placeholder; an empty string is not.
-            */}
             <div className='md-field' style={{ '--md-field-width': '96px' } as CSSProperties}>
               <div className='md-field__box'>
                 <NumberInput
@@ -377,6 +389,14 @@ export const QuantityInput: Story = {
 
 // 대용량 숫자 입력
 export const LargeNumberInput: Story = {
+  name: '파일 크기 환산',
+  parameters: {
+    docs: {
+      description: {
+        story: '바이트 단위로 값을 입력하면 다른 단위로 환산한 결과를 볼 수 있습니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState('');
     const numericValue = value ? Number(value.replace(/,/g, '')) : 0;
@@ -386,7 +406,7 @@ export const LargeNumberInput: Story = {
       const k = 1024;
       const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
       const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+      return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
     };
 
     return (
@@ -422,6 +442,15 @@ export const LargeNumberInput: Story = {
 
 // 전화번호 스타일 (숫자만, 구분자 없음)
 export const PhoneNumberStyle: Story = {
+  name: '전화번호 표시',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '앞자리 0을 유지하기 위해 숫자 문자열을 저장하고, 아래 미리보기에만 하이픈을 추가합니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState('');
 

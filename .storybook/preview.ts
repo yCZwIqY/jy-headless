@@ -7,6 +7,14 @@ import type { Preview } from '@storybook/react';
  */
 const preview: Preview = {
   parameters: {
+    options: {
+      // Introduction first, then everything under Components in the order
+      // storySort already produced. An entry missing from this list sorts after
+      // the listed ones, so adding a component needs no edit here.
+      storySort: {
+        order: ['Introduction', 'Components'],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

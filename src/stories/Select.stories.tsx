@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Select } from '../Select';
 
-// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
 
 const meta: Meta<typeof Select> = {
@@ -10,25 +9,23 @@ const meta: Meta<typeof Select> = {
   component: Select,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component: `정해진 목록에서 하나 또는 여러 항목을 선택합니다. 검색어로 목록을 좁혀야 한다면 Autocomplete를 사용하세요.
+
+**구성** — \`Select.Trigger\`에는 현재 선택한 항목을 표시하고, \`Select.Options\` 안에 \`Select.Option\`을 배치합니다. 단일 선택의 초기값은 \`null\`입니다. 항목을 고르면 \`onChange\`에 해당 항목의 문자열 값이 전달됩니다.
+
+**키보드 조작** — 버튼에 \`aria-label\`로 이름을 지정하세요. 방향키로 이동하고 Enter로 선택합니다. Home과 End로 처음과 끝으로 이동하고 Esc로 목록을 닫습니다.`,
+      },
+    },
   },
 };
 
 export default meta;
 type Story = StoryObj<typeof Select>;
 
-/*
- * The Material look is className plus the story's own markup. Nothing below
- * wraps the library.
- *
- * `.md-menu` is the story's wrapper div. Select's root renders zero DOM, so
- * this is the only element that can be position:relative and the only honest
- * :focus-within signal.
- *
- * `aria-label` on the trigger is not decoration. role=combobox is
- * nameFrom:author, so the trigger's own text never names it and axe reports
- * aria-input-field-name without one.
- */
 export const Single: Story = {
+  name: '단일 선택',
   render: () => {
     const [value, setValue] = useState<string | null>(null);
 
@@ -58,6 +55,15 @@ export const Single: Story = {
 };
 
 export const Multiple: Story = {
+  name: '여러 항목 선택',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`multiple`을 켜고 `value`에 문자열 배열을 전달하세요. 선택한 항목을 다시 누르면 배열에서 빠집니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string[]>([]);
 
@@ -95,6 +101,15 @@ export const Multiple: Story = {
  * wrapper there would leave the listbox with no option children.
  */
 export const CustomStyled: Story = {
+  name: '버튼과 항목 꾸미기',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '버튼과 각 항목 안에 아이콘을 추가했습니다. `Select.Option`의 `value`는 화면에 표시하는 내용과 별도로 지정합니다.',
+      },
+    },
+  },
   render: () => {
     const [value, setValue] = useState<string[]>([]);
 

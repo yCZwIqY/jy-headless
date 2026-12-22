@@ -60,7 +60,7 @@ bash .claude/skills/verify-jy-headless/scripts/storybook-doctor.sh
 2. **지금 그 포트를 점유한 PID가 `.verify/storybook.listen.pid`와 같은가** — 즉 이 포트가 아직 내 것인가.
 3. `index.json`이 `"v": 5`와 story 엔트리를 반환하는가.
 4. canary story `components-input-textinput--with-max-length`가 인덱스에 있는가.
-5. `index.json`의 서로 다른 `title` 수가 `src/stories/*.stories.tsx` 파일 수와 같은가 — **지금 이 워킹 트리를 서빙하고 있다는 증거**다. 스토리 파일을 추가했는데 이 수가 안 맞으면 서버가 다른 체크아웃을 보고 있거나 재시작이 필요한 것이다.
+5. `index.json`의 서로 다른 `title` 수가 **title을 선언하는 파일 수**(`src/stories/*.stories.tsx` + `src/stories/*.mdx`)와 같은가 — **지금 이 워킹 트리를 서빙하고 있다는 증거**다. 파일을 추가했는데 이 수가 안 맞으면 서버가 다른 체크아웃을 보고 있거나 재시작이 필요한 것이다. `.mdx`를 세는 이유는 `src/stories/Introduction.mdx`처럼 스토리 없이 `<Meta title>` 하나만 선언하는 docs 페이지도 title을 하나 만들기 때문이다. 스토리 파일만 세면 그 페이지가 drift로 보인다.
 
 하나라도 실패하면 non-zero로 끝난다. 실패한 인스턴스는 구동하지 말고 teardown 후 다시 띄운다.
 
@@ -141,7 +141,9 @@ bash .claude/skills/verify-jy-headless/scripts/storybook-down.sh
 | 전 스토리 렌더 스모크 | `browser_run_code_unsafe`에 `filename: .claude/skills/verify-jy-headless/scripts/story-smoke.mjs` |
 | 이 런이 띄운 것만 종료 | `bash .claude/skills/verify-jy-headless/scripts/storybook-down.sh` |
 
-`story-smoke.mjs`는 `index.json`의 **모든** 엔트리를 순회하며 렌더 여부와 콘솔 에러를 모아 `{rendered, broken}`을 돌려준다. 의존성이나 Storybook 버전을 건드린 뒤의 동등성 확인용이다. 포트는 파일 안에 6007로 고정돼 있다. **docs 엔트리는 `#storybook-docs`에, story 엔트리는 `#storybook-root`에 렌더된다** — 한쪽만 보면 docs 6개가 통째로 거짓 실패한다.
+`story-smoke.mjs`는 `index.json`의 **모든** 엔트리를 순회하며 렌더 여부와 콘솔 에러를 모아 `{rendered, broken}`을 돌려준다. 의존성이나 Storybook 버전을 건드린 뒤의 동등성 확인용이다. 포트는 파일 안에 6007로 고정돼 있다. **docs 엔트리는 `#storybook-docs`에, story 엔트리는 `#storybook-root`에 렌더된다** — 한쪽만 보면 docs 엔트리가 통째로 거짓 실패한다. 현재 docs 엔트리는 7개다. 컴포넌트 autodocs 6개와 `Introduction` 1개.
+
+`Introduction`은 여섯 CSF 파일을 전부 import 해서 스토리를 직접 박아 넣는다. 그래서 스토리 파일 하나가 깨지면 그 컴포넌트의 docs뿐 아니라 `Introduction`도 같이 깨진다. 반대로 **스모크가 green이어도 박힌 자리가 비어 있을 수 있다** — 그 체크는 [`features/README.md`](./features/README.md)의 "Features 아닌 표면"에 있다.
 
 세 스크립트 모두 Git Bash(Windows) 기준으로 작성되고 검증되었다. `git rev-parse --show-toplevel`로 저장소 루트를 찾으므로 어느 디렉터리에서 호출해도 된다.
 

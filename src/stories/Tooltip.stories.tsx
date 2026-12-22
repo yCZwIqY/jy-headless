@@ -1,7 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react';
 import { Tooltip } from '../Tooltip/Tooltip';
 
-// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
 
 const meta: Meta<typeof Tooltip> = {
@@ -9,11 +8,20 @@ const meta: Meta<typeof Tooltip> = {
   component: Tooltip,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component: `버튼이나 아이콘에 마우스를 올리면 짧은 설명을 표시합니다. 아래 화살표에 마우스를 올려 여덟 가지 배치를 비교해 보세요.
+
+**배치** — 기준 요소를 자식으로 넣고 \`popover\`에 설명을 전달합니다. \`direction\`으로 방향을, \`gap\`으로 간격을 지정합니다. 공간이 부족하면 기본적으로 반대 방향을 시도합니다.
+
+**접근성** — 현재 키보드 포커스만으로는 열리지 않으며 \`aria-describedby\`도 자동으로 연결되지 않습니다. 필수 정보는 화면에 항상 표시하세요.`,
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
     direction: {
-      description: '팝오버가 표시될 방향을 지정합니다.',
+      description: '툴팁가 표시될 방향을 지정합니다.',
       control: 'select',
       options: [
         'top-left',
@@ -29,20 +37,20 @@ const meta: Meta<typeof Tooltip> = {
       ],
     },
     children: {
-      description: '팝오버를 트리거할 타겟 요소입니다.',
+      description: '마우스를 올리면 툴팁이 열리는 기준 요소입니다.',
     },
     popover: {
-      description: '팝오버에 표시될 콘텐츠입니다.',
+      description: '툴팁에 표시될 콘텐츠입니다.',
     },
     gap: {
-      description: '타겟 요소와 팝오버 사이의 간격(px)입니다.',
+      description: '기준 요소와 툴팁 사이의 간격(px)입니다.',
       control: 'number',
     },
     portalKey: {
-      description: 'Portal의 고유 식별자입니다. 여러 팝오버를 구분할 때 사용합니다.',
+      description: '포털의 고유 식별자입니다. 여러 툴팁를 구분할 때 사용합니다.',
     },
     rootId: {
-      description: '포털을 mount 할 요소의 id입니다. 없으면 document.body로 떨어집니다.',
+      description: '포털을 표시할 요소의 ID입니다. 요소를 찾지 못하면 document.body를 사용합니다.',
       control: 'text',
     },
   },
@@ -54,97 +62,47 @@ type Story = StoryObj<typeof Tooltip>;
 
 export const Direction: Story = {
   name: '방향별 배치',
-  parameters: {
-    docs: {
-      description: {
-        story: '팝오버를 8가지 방향으로 배치한 예시입니다. 각 버튼에 마우스를 올려보세요.',
-      },
-    },
-  },
-  args: {
-    children: (
-      <div
-        style={{
-          padding: '4px',
-          border: '1px solid black',
-          textAlign: 'center',
-          borderRadius: '8px',
-        }}
-      >
-        팝오버 테스트
-      </div>
-    ),
-  },
-  /*
-   * Tooltip exposes no className, no style and no rest spread: the `popover`
-   * ReactNode is the ONLY stylable surface it has. So the Material treatment
-   * is to hand it an element the story owns. A raw string reaches nothing.
-   *
-   * All eight popovers are the same plain tooltip on purpose. This grid exists
-   * to compare placements against identical targets, and one cell drawn three
-   * times wider than its siblings compares nothing. The rich variant has its
-   * own story below. 9 cells, cell 5 still an empty <span/>.
-   */
+
   render: (args) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px' }}>
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">top-left</span>}
-        direction="top-left"
-      />
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">top-center / top</span>}
-        direction="top-center"
-      />
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">top-right</span>}
-        direction="top-right"
-      />
-      <Tooltip {...args} popover={<span className="md-tooltip">left</span>} direction="left" />
-      <span />
-      <Tooltip {...args} direction="right" popover={<span className="md-tooltip">right</span>} />
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">bottom-left</span>}
-        direction="bottom-left"
-      />
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">bottom-center / bottom</span>}
-        direction="bottom-center"
-      />
-      <Tooltip
-        {...args}
-        popover={<span className="md-tooltip">bottom-right</span>}
-        direction="bottom-right"
-      />
+    <div className="md-tooltip-grid">
+      {(
+        [
+          ['top-left', '↖'],
+          ['top-center', '↑'],
+          ['top-right', '↗'],
+          ['left', '←'],
+          ['right', '→'],
+          ['bottom-left', '↙'],
+          ['bottom-center', '↓'],
+          ['bottom-right', '↘'],
+        ] as const
+      ).map(([direction, arrow]) => (
+        <Tooltip
+          key={direction}
+          {...args}
+          direction={direction}
+          popover={<span className="md-tooltip">{direction}</span>}
+        >
+          <span className="md-tooltip-target" aria-label={direction}>
+            {arrow}
+          </span>
+        </Tooltip>
+      ))}
     </div>
   ),
 };
 
-/*
- * The rich tooltip, standing on its own because it cannot stand in the grid:
- * at 312px it is three times a plain tooltip's width, and a placement
- * comparison needs eight popovers of the same size or it compares nothing.
- *
- * This is the one story that passes `gap`. A 312px card sitting flush against
- * its anchor reads as a layout mistake, and M3 offsets rich tooltips anyway.
- * The grid above stays at the default 0: its verification map pins exact
- * `popover.left == target.right` style equalities, and those are worth more
- * than a few px of air.
- */
 export const Rich: Story = {
-  name: '리치 툴팁',
+  name: '제목과 본문이 있는 툴팁',
   parameters: {
     docs: {
       description: {
         story:
-          '`popover`는 문자열이 아니라 ReactNode다. 그래서 제목과 본문이 있는 M3 rich tooltip도 그대로 넘어간다.',
+          '`popover`에 JSX를 전달하면 제목과 본문을 나누어 표시할 수 있습니다. 이 예제는 안내 문구 아래에 8px 간격을 둡니다.',
       },
     },
   },
+
   render: () => (
     <Tooltip
       direction="bottom-center"
@@ -152,20 +110,11 @@ export const Rich: Story = {
       popover={
         <span className="md-tooltip md-tooltip--rich">
           <span className="md-tooltip__title">자동 저장</span>
-          마지막 저장 오후 2:14. 편집을 멈추면 30초 뒤에 자동으로 다시 저장됩니다.
+          오후 2시 14분에 저장했습니다. 편집을 멈추면 30초 뒤에 다시 저장합니다.
         </span>
       }
     >
-      <span
-        style={{
-          display: 'inline-block',
-          padding: '4px 12px',
-          border: '1px solid black',
-          borderRadius: '8px',
-        }}
-      >
-        자동 저장 켜짐
-      </span>
+      <span className="md-tooltip-target">자동 저장 켜짐</span>
     </Tooltip>
   ),
 };

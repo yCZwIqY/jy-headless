@@ -1,0 +1,203 @@
+import { AnchorMdx, Meta, Source, Story, Unstyled } from '@storybook/addon-docs/blocks';
+
+import * as AutocompleteStories from './Autocomplete.stories';
+import * as BooleanInputStories from './BooleanInput.stories';
+import * as NumberInputStories from './NumberInput.stories';
+import * as SelectStories from './Select.stories';
+import * as TextInputStories from './TextInput.stories';
+import * as TooltipStories from './Tooltip.stories';
+import './material/index.css';
+import './material/intro.css';
+
+<Meta title="Introduction" />
+
+export const USAGE_SOURCE = `import { useState } from 'react';
+import { Select } from 'jy-headless';
+
+export const FruitPicker = () => {
+  const [value, setValue] = useState<string | null>(null);
+
+  return (
+    <div className="fruit-picker">
+      <Select value={value} onChange={setValue}>
+        <Select.Trigger aria-label="과일">{value ?? '과일을 선택하세요'}</Select.Trigger>
+        <Select.Options>
+          <Select.Option value="사과">사과</Select.Option>
+          <Select.Option value="바나나">바나나</Select.Option>
+        </Select.Options>
+      </Select>
+    </div>
+  );
+};`;
+
+export const Chevron = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
+    <path
+      d="M9 6l6 6-6 6"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const Tile = ({ name, note, href, children }) => (
+  <article className="jyh-tile">
+    <h3><AnchorMdx href={href}>{name}<Chevron /></AnchorMdx></h3>
+    <div>{note}</div>
+    <div className="jyh-stage">{children}</div>
+  </article>
+);
+
+export const Illustration = () => (
+  <svg className="jyh-art" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+    <g transform="rotate(-10 160 130)">
+      <rect x="54" y="72" width="204" height="142" rx="22" fill="#49288d" />
+      <rect x="54" y="62" width="204" height="142" rx="22" fill="#9067ee" stroke="#49288d" strokeWidth="2"/>
+      <path d="M55 99H257" stroke="#49288d" strokeWidth="2"/>
+      <path d="M76 81h36" stroke="white" strokeWidth="8" strokeLinecap="round" strokeDasharray="0 14"/>
+      <path d="M105 128l-21 19 21 19m88-38 21 19-21 19m-34-43-19 48" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+    </g>
+    <g transform="rotate(12 232 58)">
+      <rect x="180" y="32" width="108" height="56" rx="28" fill="#49288d"/>
+      <rect x="180" y="27" width="108" height="56" rx="28" fill="#c4fa98" stroke="#30204e" strokeWidth="2.5"/>
+      <circle cx="260" cy="55" r="20" fill="white" stroke="#30204e" strokeWidth="2.5"/>
+      <path d="m199 55 6 6 12-13" stroke="#30204e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+    </g>
+    <path d="m212 153 70 38-30 6 15 28-16 8-15-29-18 23z" fill="white" stroke="#30204e" strokeWidth="4" strokeLinejoin="round"/>
+    <path d="M35 41q0 23 22 23-22 0-22 23 0-23-22-23 22 0 22-23M288 111q0 16 16 16-16 0-16 16 0-16-16-16 16 0 16-16" fill="#7943de"/>
+  </svg>
+);
+
+<Unstyled>
+  <div className="jyh">
+    <header className="jyh-hero">
+      <div>
+        <div className="jyh-meta">React 18 / 19　·　MIT</div>
+        <h1>jy-headless</h1>
+        <div className="jyh-lead">기본 스타일 없이 동작만 제공하는 React 컴포넌트 라이브러리입니다. 키보드 탐색과 포커스 처리는 컴포넌트에 맡기고, 디자인은 프로젝트에 맞게 적용하세요.</div>
+        <div className="jyh-actions">
+          <code>pnpm add jy-headless</code>
+          <AnchorMdx href="https://github.com/yCZwIqY/jy-headless" target="_blank" rel="noreferrer">GitHub ↗</AnchorMdx>
+        </div>
+      </div>
+      <Illustration />
+    </header>
+
+    <section>
+      <h2>컴포넌트</h2>
+      <div>예제를 직접 사용해 보세요. 컴포넌트 이름을 클릭하면 상세 문서가 열립니다.</div>
+      <div className="jyh-gallery">
+        <Tile
+          name="TextInput"
+          note="글자 수를 제한하거나 입력값이 지정한 패턴에 맞는지 확인합니다."
+          href="?path=/docs/components-input-textinput--docs"
+        >
+          <Story of={TextInputStories.WithMaxLength} meta={TextInputStories} />
+        </Tile>
+
+        <Tile
+          name="NumberInput"
+          note="숫자를 입력하면 천 단위로 쉼표가 붙습니다."
+          href="?path=/docs/components-input-numberinput--docs"
+        >
+          <Story
+            of={NumberInputStories.WithThousandsSeparator}
+            meta={NumberInputStories}
+          />
+        </Tile>
+
+        <Tile
+          name="BooleanInput"
+          note="체크박스나 스위치로 설정을 켜고 끌 수 있습니다."
+          href="?path=/docs/components-input-booleaninput--docs"
+        >
+          <Story of={BooleanInputStories.ControlledSwitch} meta={BooleanInputStories} />
+        </Tile>
+
+        <Tile
+          name="Select"
+          note="목록에서 하나 이상의 항목을 선택할 수 있습니다."
+          href="?path=/docs/components-select--docs"
+        >
+          <Story of={SelectStories.Multiple} meta={SelectStories} />
+        </Tile>
+
+        <Tile
+          name="Autocomplete"
+          note="입력한 검색어에 맞춰 추천 목록을 보여 줍니다."
+          href="?path=/docs/components-autocomplete--docs"
+        >
+          <Story of={AutocompleteStories.Basic} meta={AutocompleteStories} />
+        </Tile>
+
+        <Tile
+          name="Tooltip"
+          note="요소에 마우스를 올리면 추가 설명이 나타납니다."
+          href="?path=/docs/components-tooltip--docs"
+        >
+          <Story of={TooltipStories.Rich} meta={TooltipStories} />
+        </Tile>
+      </div>
+
+    </section>
+
+    <section>
+      <h2>시작하기</h2>
+      <div>React 18 또는 19 프로젝트에 패키지를 설치하세요.</div>
+      <Source language="bash" code="pnpm add jy-headless" />
+      <h3>과일 선택 메뉴 만들기</h3>
+      <div>선택한 값을 React 상태에 저장하고 버튼에 표시합니다. <code>Select</code>와 <code>Autocomplete</code>는 별도의 HTML 요소를 만들지 않으므로, 메뉴 전체에 스타일을 적용하려면 예제처럼 div로 감싸세요.</div>
+      <Source language="tsx" code={USAGE_SOURCE} />
+      <div className="jyh-stage">
+        <Story of={SelectStories.Single} meta={SelectStories} />
+        <div>스타일을 적용한 예제입니다. 방향키로 이동하고 Enter로 선택해 보세요.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>스타일 적용하기</h2>
+      <div>예제에 사용한 스타일은 라이브러리에 포함되지 않습니다. 아래 두 스위치처럼 CSS로 모양을 바꾸거나 손잡이에 원하는 JSX를 넣을 수 있습니다.</div>
+      <div className="jyh-gallery">
+        <div className="jyh-stage">
+          <Story of={BooleanInputStories.Switch} meta={BooleanInputStories} />
+          <div><code>trackClassName</code>과 <code>thumbClassName</code>으로 배경과 손잡이를 꾸몄습니다.</div>
+        </div>
+        <div className="jyh-stage">
+          <Story of={BooleanInputStories.CustomSwitchThumb} meta={BooleanInputStories} />
+          <div><code>switchThumb</code>으로 손잡이에 ON과 OFF를 표시했습니다.</div>
+        </div>
+      </div>
+      <details>
+        <summary>상태별 CSS 선택자</summary>
+        <p>선택한 항목은 <code>[aria-selected="true"]</code>로 구분합니다. 키보드로 이동 중인 항목에는 Select의 <code>data-focused</code>와 Autocomplete의 <code>data-active</code>를 활용하세요.</p>
+        <p>BooleanInput 스위치의 <code>className</code>은 숨겨진 입력 요소에 적용됩니다. Tooltip은 <code>popover</code>에 전달하는 요소에 직접 스타일을 지정하세요.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>개발 가이드</h2>
+      <details>
+        <summary>키보드 탐색과 접근성</summary>
+        <p><strong>Select</strong>에서 방향키로 항목을 탐색하고 Home과 End로 처음과 끝으로 이동합니다. Enter로 선택하고 Esc로 닫을 수 있습니다. 포커스는 버튼에 유지되며 <code>aria-activedescendant</code>가 현재 항목을 가리킵니다.</p>
+        <p><strong>Autocomplete</strong>는 검색 결과 수를 스크린 리더에 알립니다. 입력한 글자가 있으면 Home과 End는 입력란 안에서 커서를 이동합니다. 한글을 조합하는 동안에는 방향키와 Enter로 항목을 선택하지 않습니다.</p>
+        <p><strong>BooleanInput</strong> 스위치는 Tab으로 포커스를 옮기고 스페이스바로 켜거나 끌 수 있습니다.</p>
+        <p><code>Select.Trigger</code>와 <code>Autocomplete.Input</code>에는 <code>aria-label</code> 또는 <code>aria-labelledby</code>로 이름을 지정하세요. 입력 오류가 있으면 <code>aria-invalid</code>를 직접 설정하세요.</p>
+        <p><strong>Tooltip</strong>은 마우스를 올릴 때만 열립니다. 키보드 포커스나 <code>aria-describedby</code> 연결을 기본으로 지원하지 않으므로 필수 안내는 화면에도 표시하세요.</p>
+      </details>
+      <details>
+        <summary>입력값 검증과 공백 처리</summary>
+        <p><code>maxLength</code>는 한글 조합이 끝난 뒤에 글자 수를 제한합니다.</p>
+        <p><code>disallowPattern</code>에는 허용할 패턴을 지정하세요. 정규식과 일치하지 않는 입력은 무시합니다.</p>
+        <p><code>trimWhitespace</code>는 현재 leading 또는 trailing을 지정해도 포커스가 사라질 때 양쪽 공백을 모두 제거합니다.</p>
+      </details>
+      <details>
+        <summary>유틸리티 훅</summary>
+        <p><AnchorMdx href="?path=/docs/hooks-useportal--docs"><code>usePortal ↗</code></AnchorMdx>은 기준 요소의 위치에 맞춰 메뉴나 툴팁을 포털에 표시합니다.</p>
+        <p><AnchorMdx href="?path=/docs/hooks-usedebounce--docs"><code>useDebounce ↗</code></AnchorMdx>는 마지막 호출 후 지정한 시간이 지나면 콜백을 실행합니다.</p>
+        <p><AnchorMdx href="?path=/docs/hooks-usethrottle--docs"><code>useThrottle ↗</code></AnchorMdx>은 지정한 시간 동안 콜백의 실행 횟수를 제한합니다.</p>
+      </details>
+    </section>
+  </div>
+</Unstyled>

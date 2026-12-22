@@ -1,18 +1,7 @@
-/*
- * The Material Design 3 layer the stories are dressed in.
- *
- * Nothing in src/Input, src/Select, src/Autocomplete, src/Tooltip or src/hooks
- * knows this exists. Everything below is what a consumer of the headless
- * library can reach from the outside: classNames, inline style, render props
- * and the aria/data attributes the components already emit.
- *
- * Order matters: tokens define the custom properties every later file reads,
- * and field.css defines `.md-field__box`, which menu.css's combobox reuses.
- */
-
+/* 예제 전용 스타일 */
 @import './tokens.css';
+@import './layout.css';
 @import './field.css';
 @import './menu.css';
 @import './selection.css';
 @import './tooltip.css';
-@import './layout.css';
