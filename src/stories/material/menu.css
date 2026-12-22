@@ -8,9 +8,12 @@
  *                         Select's root renders zero DOM, so this div is the
  *                         only thing that can be position:relative and the
  *                         only honest :focus-within signal.
- *   .md-menu__trigger     <Select.Trigger className tabIndex={0}>
- *                         Trigger is a div role=button with no tabIndex of
- *                         its own; without tabIndex={0} there is no focus ring.
+ *   .md-menu__trigger     <Select.Trigger className>
+ *                         Trigger is a div role=combobox that already defaults
+ *                         tabIndex to 0, so it is Tab-reachable without help.
+ *                         role=combobox is nameFrom:author, so the text inside
+ *                         does NOT name it: every Select.Trigger needs an
+ *                         aria-label or axe reports aria-input-field-name.
  *   .md-menu__value       optional <span> inside the trigger for the current
  *                         value, so the placeholder can be dimmed with
  *                         .md-menu__value--placeholder.
@@ -39,7 +42,8 @@
  * the string "false" when off rather than omitting them, so a bare
  * [data-focused] matches every row.
  *
- * Select.Options puts your className on the only div it renders.
+ * Select.Options puts your className on the only div it renders, and that div
+ * is itself the role=listbox, so its children must be options and nothing else.
  * Autocomplete.Options puts your className on an OUTER div and nests an
  * unclassed div[role="listbox"] inside it, which in `items` mode also carries
  * inline maxHeight/overflow. Reach it as `.md-menu__surface > [role=listbox]`.
@@ -87,6 +91,17 @@
 .md-menu__trigger[aria-expanded='true'] {
   border-color: var(--md-sys-color-primary);
   box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+/*
+ * The M3 focus indicator, and the only thing that distinguishes "Tab landed
+ * here" from "this menu is open". The trigger is a div, so :focus-visible only
+ * matches after keyboard interaction, which is exactly when the ring is wanted.
+ * The base rule sets `outline: none`, so this has to put it back.
+ */
+.md-menu__trigger:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 /* The dropdown caret, rotating with the open state. */
@@ -223,8 +238,7 @@
   background-color: var(--md-sys-color-on-surface);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--md-sys-motion-duration-short2)
-    var(--md-sys-motion-easing-standard);
+  transition: opacity var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
 }
 
 .md-menu__item:hover::before,
@@ -297,4 +311,36 @@
 .md-combobox .md-field,
 .md-combobox .md-menu {
   width: 100%;
+}
+
+/*
+ * Two things field.css cannot know about, both caused by Autocomplete.Options
+ * and Autocomplete.Input rather than by anything the story does.
+ *
+ * 1. The popover anchors to the <input>, not to the box around it
+ *    (`inputRef.current.getBoundingClientRect()`), so the box's own 16px
+ *    padding would inset the whole menu by 16px and shrink it by 32px. Move
+ *    that padding onto the input, which leaves the menu 2px narrower than the
+ *    box and 1px to its right: the border, and nothing anyone can see.
+ */
+.md-combobox .md-field__box {
+  padding: 0;
+}
+
+.md-combobox .md-field__input {
+  padding: 0 16px;
+}
+
+/*
+ * 2. Autocomplete.Input renders a Fragment, the input PLUS a visually hidden
+ *    aria-live span, so the <label> a story writes next is the input's second
+ *    sibling, not its first. field.css floats the label with `input + label`,
+ *    which therefore never matches here. Restore it with `~`. The focus case
+ *    already works: that selector is a descendant one.
+ */
+.md-combobox .md-field__input[placeholder]:not(:placeholder-shown) ~ .md-field__label {
+  top: 0;
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
 }
