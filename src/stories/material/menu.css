@@ -1,0 +1,300 @@
+/*
+ * M3 menu: the Select trigger, the menu surface, the list items, and the
+ * Autocomplete combobox that reuses the same surface and items.
+ *
+ * Class vocabulary, frozen. Apply exactly these:
+ *
+ *   .md-menu              story-owned wrapper <div> around <Select>.
+ *                         Select's root renders zero DOM, so this div is the
+ *                         only thing that can be position:relative and the
+ *                         only honest :focus-within signal.
+ *   .md-menu__trigger     <Select.Trigger className tabIndex={0}>
+ *                         Trigger is a div role=button with no tabIndex of
+ *                         its own; without tabIndex={0} there is no focus ring.
+ *   .md-menu__value       optional <span> inside the trigger for the current
+ *                         value, so the placeholder can be dimmed with
+ *                         .md-menu__value--placeholder.
+ *   .md-menu__surface     <Select.Options className> and
+ *                         <Autocomplete.Options className>
+ *   .md-menu__item        <Select.Option className> and
+ *                         <Autocomplete.Option className>
+ *   .md-menu__item-inner  the only paintable box in Autocomplete's `items`
+ *                         (virtualized) mode. Every row there carries inline
+ *                         position/top/left/right/height/display/align-items
+ *                         and no class, so draw this box inside `renderItem`.
+ *   .md-menu__empty       "결과 없음" style row inside a surface.
+ *   .md-combobox          story-owned wrapper <div> around <Autocomplete>.
+ *                         MUST NOT be display:flex: Autocomplete.Input returns
+ *                         a Fragment whose second child is a visually hidden
+ *                         aria-live span, and a flex parent turns that span
+ *                         into a second flex item that shifts the layout.
+ *
+ * State hooks come from the components, not from story state:
+ *   trigger   [aria-expanded="true"]
+ *   item      [aria-selected="true"] [aria-disabled="true"]
+ *             [data-focused="true"] (Select) [data-active="true"] (Autocomplete)
+ *   combobox  input[role="combobox"][aria-expanded]
+ *
+ * Match the VALUE on those data attributes. Both components render them as
+ * the string "false" when off rather than omitting them, so a bare
+ * [data-focused] matches every row.
+ *
+ * Select.Options puts your className on the only div it renders.
+ * Autocomplete.Options puts your className on an OUTER div and nests an
+ * unclassed div[role="listbox"] inside it, which in `items` mode also carries
+ * inline maxHeight/overflow. Reach it as `.md-menu__surface > [role=listbox]`.
+ */
+
+/* ===================== select trigger ================================= */
+
+.md-menu {
+  position: relative;
+  display: inline-block;
+  width: var(--md-menu-width, 280px);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* An outlined-field lookalike, same 56px box and 4px corner as .md-field__box. */
+.md-menu__trigger {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.md-menu__trigger:hover {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+.md-menu__trigger:focus-visible,
+.md-menu__trigger[aria-expanded='true'] {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+/* The dropdown caret, rotating with the open state. */
+.md-menu__trigger::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border-right: 2px solid var(--md-sys-color-on-surface-variant);
+  border-bottom: 2px solid var(--md-sys-color-on-surface-variant);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.md-menu__trigger[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.md-menu__trigger[aria-disabled='true'],
+.md-menu__trigger[data-disabled] {
+  border-color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-container-opacity) * 100%),
+    transparent
+  );
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.md-menu__value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-menu__value--placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ===================== menu surface =================================== */
+
+/*
+ * Select.Options and Autocomplete.Options merge the consumer style after the
+ * width they compute from the trigger (`{ width: triggerWidth, ...style }`),
+ * so width is the one thing to leave alone here and the one thing a story can
+ * still override from `style` if it needs to.
+ */
+.md-menu__surface {
+  box-sizing: border-box;
+  max-height: 304px;
+  margin: 4px 0 0;
+  padding: 8px 0;
+  overflow-y: auto;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background-color: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level2);
+  font-family: var(--md-ref-typeface-plain);
+  /* Enter only. usePortal unmounts the popover on close, so there is no exit. */
+  animation: md-menu-enter var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-emphasized-decelerate) both;
+  transform-origin: top center;
+}
+
+@keyframes md-menu-enter {
+  from {
+    opacity: 0;
+    transform: scaleY(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/*
+ * Autocomplete's virtualized mode scrolls on the nested, unclassed listbox
+ * rather than on the surface, so both need the same scrollbar.
+ */
+.md-menu__surface::-webkit-scrollbar,
+.md-menu__surface > [role='listbox']::-webkit-scrollbar {
+  width: 8px;
+}
+
+.md-menu__surface::-webkit-scrollbar-thumb,
+.md-menu__surface > [role='listbox']::-webkit-scrollbar-thumb {
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-outline-variant);
+}
+
+/* ===================== menu items ===================================== */
+
+.md-menu__item,
+.md-menu__item-inner {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+}
+
+/*
+ * In Autocomplete's virtualized `items` mode the row's own inline
+ * `height: itemHeight` always wins, so the inner box fills the row instead of
+ * asserting its own 48px. The row is a flex container, hence flex: 1.
+ */
+.md-menu__item-inner {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* State layer. A pseudo element so hover/selected tints compose. */
+.md-menu__item::before,
+.md-menu__item-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--md-sys-color-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short2)
+    var(--md-sys-motion-easing-standard);
+}
+
+.md-menu__item:hover::before,
+[role='option']:hover > .md-menu__item-inner::before {
+  opacity: var(--md-sys-state-hover-opacity);
+}
+
+/*
+ * Keyboard focus. Select emits data-focused, Autocomplete emits data-active,
+ * and BOTH render the string "false" rather than omitting the attribute, so
+ * the value has to be matched. A bare [data-focused] would always match.
+ */
+.md-menu__item[data-focused='true']::before,
+.md-menu__item[data-active='true']::before,
+[role='option'][data-focused='true'] > .md-menu__item-inner::before,
+[role='option'][data-active='true'] > .md-menu__item-inner::before {
+  opacity: var(--md-sys-state-focus-opacity);
+}
+
+/* Selected: M3 paints the container, not a state layer. */
+.md-menu__item[aria-selected='true'],
+[role='option'][aria-selected='true'] > .md-menu__item-inner {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-menu__item[aria-disabled='true'],
+[role='option'][aria-disabled='true'] > .md-menu__item-inner {
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+  cursor: not-allowed;
+}
+
+.md-menu__item[aria-disabled='true']::before,
+.md-menu__item[aria-disabled='true']:hover::before,
+[role='option'][aria-disabled='true'] > .md-menu__item-inner::before,
+[role='option'][aria-disabled='true']:hover > .md-menu__item-inner::before {
+  opacity: 0;
+}
+
+.md-menu__empty {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* ===================== combobox ======================================= */
+
+/*
+ * Deliberately not a flex container. Autocomplete.Input renders the input plus
+ * a visually hidden aria-live span as siblings; flex would lay that span out
+ * as a second item.
+ */
+.md-combobox {
+  position: relative;
+  display: block;
+  width: var(--md-combobox-width, 280px);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+/* The combobox reuses .md-field / .md-field__box for its outlined container. */
+.md-combobox .md-field,
+.md-combobox .md-menu {
+  width: 100%;
+}
