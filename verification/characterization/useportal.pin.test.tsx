@@ -52,6 +52,41 @@ function Probe(opts: {
 
 const payload = () => screen.queryByText('payload');
 
+/** A fixed anchor and a fixed popover box, so every coordinate below is exact. */
+const TARGET = { top: 200, left: 300, width: 100, height: 40 };
+const POPOVER = { width: 60, height: 20 };
+const GAP = 20;
+
+const makeRect = (r: { top: number; left: number; width: number; height: number }) =>
+  ({
+    ...r,
+    right: r.left + r.width,
+    bottom: r.top + r.height,
+    x: r.left,
+    y: r.top,
+    toJSON: () => r,
+  }) as DOMRect;
+
+const mockRects = () => {
+  jest
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      if (this.dataset.role === 'anchor') return makeRect(TARGET);
+      return makeRect({ top: 0, left: 0, ...POPOVER });
+    });
+};
+
+const targetBottom = TARGET.top + TARGET.height;
+const targetRight = TARGET.left + TARGET.width;
+const targetCentreY = TARGET.top + TARGET.height / 2;
+const targetCentreX = TARGET.left + TARGET.width / 2;
+
+/** The two numbers a screenshot would show, read off the positioning wrapper. */
+const placedAt = () => {
+  const wrapper = payload()?.parentElement as HTMLElement;
+  return { top: parseFloat(wrapper.style.top), left: parseFloat(wrapper.style.left) };
+};
+
 describe('usePortal — mount target', () => {
   test('defaults to document.body', () => {
     const { container } = renderTree(<Probe />);
@@ -105,28 +140,7 @@ describe('usePortal — render gates on visible', () => {
  * arithmetic.
  */
 describe('usePortal — gap pushes the popover away from the target', () => {
-  const TARGET = { top: 200, left: 300, width: 100, height: 40 };
-  const POPOVER = { width: 60, height: 20 };
-  const GAP = 20;
-
-  const makeRect = (r: { top: number; left: number; width: number; height: number }) =>
-    ({
-      ...r,
-      right: r.left + r.width,
-      bottom: r.top + r.height,
-      x: r.left,
-      y: r.top,
-      toJSON: () => r,
-    }) as DOMRect;
-
-  beforeEach(() => {
-    jest
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.dataset.role === 'anchor') return makeRect(TARGET);
-        return makeRect({ top: 0, left: 0, ...POPOVER });
-      });
-  });
+  beforeEach(mockRects);
 
   afterEach(() => {
     jest.restoreAllMocks();
@@ -135,10 +149,9 @@ describe('usePortal — gap pushes the popover away from the target', () => {
   /**
    * Opens the popover and reports the four edges a screenshot would show.
    *
-   * It renders hidden first and then shows, which is what every caller does
-   * (`visible: open`). Mounting already-visible measures nothing: the portal
-   * root is resolved in an effect, so on the very first render there is no
-   * floating element to measure yet.
+   * It renders hidden first and then shows, which is what every caller in this
+   * repo does (`visible: open`). The mount-visible path is a separate case and
+   * has its own describe below — it used to measure nothing at all.
    */
   const place = (direction: Direction, gap: number) => {
     const { rerender, unmount } = renderTree(
@@ -146,17 +159,10 @@ describe('usePortal — gap pushes the popover away from the target', () => {
     );
     rerender(<Probe direction={direction} gap={gap} autoFlip={false} visible />);
 
-    const wrapper = payload()?.parentElement as HTMLElement;
-    const top = parseFloat(wrapper.style.top);
-    const left = parseFloat(wrapper.style.left);
+    const { top, left } = placedAt();
 
     return { top, left, bottom: top + POPOVER.height, right: left + POPOVER.width, unmount };
   };
-
-  const targetBottom = TARGET.top + TARGET.height;
-  const targetRight = TARGET.left + TARGET.width;
-  const targetCentreY = TARGET.top + TARGET.height / 2;
-  const targetCentreX = TARGET.left + TARGET.width / 2;
 
   test('top-center sits gap above the target', () => {
     const box = place('top-center', GAP);
@@ -220,6 +226,69 @@ describe('usePortal — gap pushes the popover away from the target', () => {
       check(box);
       box.unmount();
     }
+  });
+});
+
+/*
+ * `visible` defaults to true, so mounting an already-open popover is a shape the
+ * prop itself invites. It used to leave the popover pinned at `top: 0; left: 0`
+ * forever: the portal root is resolved in an effect, so the first render has no
+ * floating element, the positioning effect bailed, and nothing in its dependency
+ * list ever changed again to make it re-run.
+ *
+ * These mount visible ON PURPOSE. That is the bug, so a probe that renders
+ * hidden and then shows cannot see it.
+ */
+describe('usePortal — a popover that is visible on mount is positioned', () => {
+  beforeEach(mockRects);
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('bottom-center lands under the target, not at the top-left corner', () => {
+    renderTree(<Probe direction='bottom-center' gap={GAP} autoFlip={false} />);
+
+    expect(placedAt()).toEqual({
+      top: targetBottom + GAP,
+      left: targetCentreX - POPOVER.width / 2,
+    });
+  });
+
+  test('top-center lands above the target', () => {
+    renderTree(<Probe direction='top-center' gap={GAP} autoFlip={false} />);
+
+    expect(placedAt()).toEqual({
+      top: TARGET.top - POPOVER.height - GAP,
+      left: targetCentreX - POPOVER.width / 2,
+    });
+  });
+
+  test('right lands beside the target and stays vertically centred', () => {
+    renderTree(<Probe direction='right' gap={GAP} autoFlip={false} />);
+
+    expect(placedAt()).toEqual({
+      top: targetCentreY - POPOVER.height / 2,
+      left: targetRight + GAP,
+    });
+  });
+
+  test('explicit visible mounts the same way the default does', () => {
+    renderTree(<Probe visible direction='bottom-center' gap={GAP} autoFlip={false} />);
+
+    expect(placedAt().top).toBe(targetBottom + GAP);
+  });
+
+  test('a popover mounted into a custom root is positioned too', () => {
+    const host = document.createElement('div');
+    host.id = 'portal-host';
+    document.body.appendChild(host);
+
+    renderTree(<Probe rootId='portal-host' direction='bottom-center' gap={GAP} autoFlip={false} />);
+
+    expect(host.contains(payload() as Node)).toBe(true);
+    expect(placedAt().top).toBe(targetBottom + GAP);
+    host.remove();
   });
 });
 
