@@ -2,6 +2,7 @@ import {
   ReactNode,
   ReactPortal,
   RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -120,17 +121,25 @@ const usePortalRoot = (rootId?: string, fallbackToBody = true) => {
   return rootDom;
 };
 
+/**
+ * 떠 있는 요소가 생긴 뒤에 위치를 잡는다.
+ *
+ * 입력은 "떠 있는 요소"와 "기준 요소"이지 `visible` 같은 상태값이 아니다.
+ * 예전에는 `[visible, ...]`에 걸려 있었는데, portal root는 effect에서
+ * 해석되므로 `visible`이 처음부터 true면 그 render에서는 떠 있는 요소가 아직
+ * 없다. effect는 한 번 돌고 빠져나가고 다시 돌 일이 없어 `top/left`가 0에
+ * 묶였다. 요소 자체를 state로 들고 dep에 넣으면, 요소가 생기거나 바뀔 때
+ * React가 반드시 다시 돌린다. 다시 돌 기회를 조용히 놓칠 수 없는 모양이다.
+ */
 const usePopoverPosition = ({
-  visible,
+  floatingEl,
   targetRef,
-  floatingRef,
   direction,
   gap,
   autoFlip,
 }: {
-  visible: boolean;
+  floatingEl: HTMLElement | null;
   targetRef: RefObject<HTMLElement | null>;
-  floatingRef: RefObject<HTMLElement | null>;
   direction: Direction;
   gap: number;
   autoFlip: boolean;
@@ -138,11 +147,10 @@ const usePopoverPosition = ({
   const [position, setPosition] = useState<Position>({ top: 0, left: 0 });
 
   useLayoutEffect(() => {
-    if (!visible) return;
-    if (!targetRef.current || !floatingRef.current) return;
+    if (!floatingEl || !targetRef.current) return;
 
     const targetRect = targetRef.current.getBoundingClientRect();
-    const popoverRect = floatingRef.current.getBoundingClientRect();
+    const popoverRect = floatingEl.getBoundingClientRect();
 
     let calculatedPosition = getPopoverPosition(targetRect, popoverRect, direction, gap);
 
@@ -163,7 +171,7 @@ const usePopoverPosition = ({
       top: calculatedPosition.top + window.scrollY,
       left: calculatedPosition.left + window.scrollX,
     });
-  }, [visible, targetRef, floatingRef, direction, gap, autoFlip]);
+  }, [floatingEl, targetRef, direction, gap, autoFlip]);
 
   return position;
 };
@@ -202,12 +210,21 @@ export const usePortal = ({
   fallbackToBody = true,
   portalKey,
 }: UsePortalOptions): Portal => {
+  // 떠 있는 요소는 두 곳이 본다. 위치 계산은 "생겼는지"를 알아야 하므로
+  // state로, 바깥 클릭 판정은 이벤트 안에서 읽을 뿐이라 ref로 내보낸다.
+  // 호출자들이 floatingRef를 effect dep에 넣으므로 ref의 정체성은 고정한다.
+  // 쓰는 쪽은 이 콜백 하나뿐이라 둘이 어긋날 수 없다.
   const floatingRef = useRef<HTMLElement | null>(null);
+  const [floatingEl, setFloatingEl] = useState<HTMLElement | null>(null);
+  const attachFloating = useCallback((el: HTMLSpanElement | null) => {
+    floatingRef.current = el;
+    setFloatingEl(el);
+  }, []);
+
   const rootDom = usePortalRoot(rootId, fallbackToBody);
   const position = usePopoverPosition({
-    visible,
+    floatingEl,
     targetRef,
-    floatingRef,
     direction,
     gap,
     autoFlip,
@@ -218,7 +235,7 @@ export const usePortal = ({
 
     return createPortal(
       <span
-        ref={floatingRef as RefObject<HTMLSpanElement | null>}
+        ref={attachFloating}
         style={{
           position: 'absolute',
           top: `${position.top}px`,

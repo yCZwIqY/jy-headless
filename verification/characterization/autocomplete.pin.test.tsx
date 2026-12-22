@@ -434,6 +434,189 @@ describe('Autocomplete — external value syncs the label, edits survive', () =>
   });
 });
 
+/*
+ * ArrowDown on a CLOSED combobox opens it. That is the ARIA combobox pattern
+ * and what Select.Trigger already does.
+ *
+ * It used to be unreachable in children mode: every `Option` unmounts while the
+ * list is closed, so `items` is empty, so `move()` hit its `filtered.length`
+ * guard and returned before it could open anything. After committing a value
+ * the only ways back in were focusing again or typing. Items mode never had it,
+ * because the caller holds the array, which is why these pin both modes.
+ *
+ * The list count is unknown at keydown time, so the arrow's target is a
+ * reservation the Root resolves once the options register. These therefore
+ * assert the row that ends up active, not just that the list opened.
+ */
+describe('Autocomplete — arrow keys open a closed list', () => {
+  /** What a screen reader would be told: is it open, and which row is current. */
+  const comboState = () => {
+    const id = input().getAttribute('aria-activedescendant');
+    const pointee = id ? document.getElementById(id) : null;
+    return {
+      expanded: input().getAttribute('aria-expanded'),
+      active: pointee?.textContent ?? null,
+      activeFlag: pointee?.getAttribute('data-active') ?? null,
+      rows: options().map((o) => o.textContent),
+    };
+  };
+
+  /** Chooses Banana by keyboard, which leaves the list closed. */
+  const commitBanana = () => {
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(input().value).toBe('Banana');
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+  };
+
+  test('children mode: ArrowDown reopens a committed combobox', () => {
+    render(<ChildrenHarness />);
+    commitBanana();
+
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    // The query is still the committed label, so the list filters down to it.
+    expect(comboState()).toEqual({
+      expanded: 'true',
+      active: 'Banana',
+      activeFlag: 'true',
+      rows: ['Banana'],
+    });
+  });
+
+  test('items mode reopens the same way', () => {
+    render(<ItemsHarness />);
+    commitBanana();
+
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    expect(comboState()).toEqual({
+      expanded: 'true',
+      active: 'Banana',
+      activeFlag: 'true',
+      rows: ['Banana'],
+    });
+  });
+
+  test('children mode: ArrowDown reopens after Escape and lands on the first row', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'Escape' });
+    expect(options()).toHaveLength(0);
+
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    // Opening does not also advance a row: the first option is the active one.
+    expect(comboState()).toEqual({
+      expanded: 'true',
+      active: 'Apple',
+      activeFlag: 'true',
+      rows: ['Apple', 'Banana', 'Orange'],
+    });
+  });
+
+  test('children mode: ArrowUp opens onto the LAST row, once the options arrive', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'Escape' });
+
+    fireEvent.keyDown(input(), { key: 'ArrowUp' });
+
+    expect(comboState()).toEqual({
+      expanded: 'true',
+      active: 'Orange',
+      activeFlag: 'true',
+      rows: ['Apple', 'Banana', 'Orange'],
+    });
+  });
+
+  test('items mode: ArrowUp opens onto the last row too', () => {
+    render(<ItemsHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'Escape' });
+
+    fireEvent.keyDown(input(), { key: 'ArrowUp' });
+
+    expect(comboState().active).toBe('Orange');
+  });
+
+  test('a list reopened by ArrowDown still filters from the top as you type', () => {
+    render(<ChildrenHarness />);
+    commitBanana();
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    fireEvent.change(input(), { target: { value: 'an' } });
+
+    expect(comboState()).toEqual({
+      expanded: 'true',
+      active: 'Banana',
+      activeFlag: 'true',
+      rows: ['Banana', 'Orange'],
+    });
+  });
+
+  test('a list reopened by ArrowDown still moves, commits and closes', () => {
+    render(<ChildrenHarness />);
+    commitBanana();
+    fireEvent.change(input(), { target: { value: '' } });
+    fireEvent.keyDown(input(), { key: 'Escape' });
+
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+
+    expect(input().value).toBe('Banana');
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('Home and End still reach both ends of a list opened by ArrowDown', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'Escape' });
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    fireEvent.keyDown(input(), { key: 'End' });
+    expect(comboState().active).toBe('Orange');
+
+    fireEvent.keyDown(input(), { key: 'Home' });
+    expect(comboState().active).toBe('Apple');
+  });
+
+  test('a closed list stays closed while an IME composition is running', () => {
+    render(<ChildrenHarness />);
+    commitBanana();
+
+    fireEvent.compositionStart(input());
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+    expect(options()).toHaveLength(0);
+  });
+
+  test('a disabled control does not open on ArrowDown', () => {
+    function DisabledHarness() {
+      const [value, setValue] = useState<string | null>(null);
+      return (
+        <Autocomplete value={value} onChange={setValue} disabled>
+          <Autocomplete.Input placeholder="search" />
+          <Autocomplete.Options>
+            {ITEMS.map((item) => (
+              <Autocomplete.Option key={item.value} value={item.value} label={item.label} />
+            ))}
+          </Autocomplete.Options>
+        </Autocomplete>
+      );
+    }
+    render(<DisabledHarness />);
+
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+    expect(options()).toHaveLength(0);
+  });
+});
+
 describe('Autocomplete — IME', () => {
   test('arrow keys are ignored while composing', () => {
     render(<ChildrenHarness />);

@@ -47,7 +47,8 @@ Preconditions:
 - **popover는 `#storybook-root` 밖, `document.body` 직계다.** `usePortal`은 `rootId`를 받을 수 있지만 `Tooltip`은 넘기지 않으므로 `document.body` fallback을 탄다 (`src/hooks/usePortal.tsx:102-111`, `Tooltip.tsx:25-34`). 스토리 meta의 `targetId: 'storybook-root'` args는 `TooltipProps`에만 있고 구현이 **사용하지 않는다** — 그 값을 근거로 DOM 위치를 추론하지 않는다.
 - **popover는 열린 직후 한 틱 뒤에 나타난다.** portal root가 `useEffect`에서 해석되고(`usePortal.tsx:115-118`), `Tooltip.tsx:47`이 `rootDom && visible`일 때만 portal을 그린다. hover 직후 동기적으로 body를 읽으면 아직 없을 수 있다.
 - **hover는 타겟 `<span>`에 걸려 있다.** 안쪽 테두리 박스가 아니라 그 바깥 span이 `onMouseEnter`를 받는다. 자식 div를 hover해도 버블링으로 동작하지만, 선택자는 span 기준으로 쓴다.
-- **autoFlip은 popover가 렌더된 뒤 측정해서 뒤집는다.** 첫 레이아웃 패스에서 위치가 `0,0`일 수 있다. 좌표를 읽기 전에 popover가 body에 나타난 것을 먼저 확인한다.
+- **autoFlip은 popover가 렌더된 뒤 측정해서 뒤집는다.** 좌표를 읽기 전에 popover가 body에 나타난 것을 먼저 확인한다. 나타난 뒤에는 `0,0`을 읽을 일이 없다 — 위치 계산이 떠 있는 요소 자체에 걸려 있어서 요소가 생기는 commit에서 paint 전에 돈다.
+  2026-12 이전에는 effect가 `[visible, ...]`에 걸려 있었다. `visible`을 처음부터 true로 두고 mount 하면 (portal root가 effect에서 해석되는 탓에) 첫 render에 떠 있는 요소가 없어 effect가 그냥 빠져나갔고, 다시 돌 계기가 없어 `top: 0px; left: 0px`에 영영 묶였다. `Tooltip`·`Select`·`Autocomplete`는 모두 `visible: open`을 넘겨 숨은 채 mount 했다가 보이므로 이 경로를 밟지 않았다. 고쳐졌으니 **mount하면서 바로 보이는 소비자 코드를 버그로 보고하지 않는다.**
 - **8개 타겟이 모두 같은 텍스트(`팝오버 테스트`)를 쓴다.** 텍스트로 타겟을 고르면 안 되고 `nth-child` 인덱스로 고른다. popover는 방향 이름(`top-left` 등)을 텍스트로 가지므로 **popover는 텍스트로 식별할 수 있다.** 여덟 칸 모두 방향 이름 하나뿐이라 정확히 일치시켜도 된다.
 - **`.md-tooltip`은 `pointer-events: none`이다.** 일부러다. `Tooltip`은 타겟의 `mouseleave`로 닫으므로 popover 위로 마우스를 옮기면 사라진다. popover를 hover 하거나 클릭하는 저니는 성립하지 않는다.
 - **portal span과 `.md-tooltip`은 다른 요소다.** `document.body`의 마지막 자식은 `usePortal`이 만든 위치 지정용 `<span style="position:absolute">`이고, `.md-tooltip`은 그 **자식**이다. 좌표를 잴 때 어느 쪽을 쟀는지 분명히 한다. 둘의 `textContent`는 같다.

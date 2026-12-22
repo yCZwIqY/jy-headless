@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type CSSProperties } from 'react';
 import { BooleanInput } from '../Input';
+import type { BooleanInputCheckboxProps, BooleanInputSwitchProps } from '../Input';
 
 // 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
@@ -105,9 +106,19 @@ const meta = {
 } satisfies Meta<typeof BooleanInput>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
 
-export const Checkbox: Story = {
+/*
+ * One story type per variant, because BooleanInputProps is a union
+ * discriminated on `variant` and each branch owns different props. A single
+ * `StoryObj<typeof meta>` hands `render` a union-typed `args`, so spreading it
+ * and then adding `trackClassName` or `checkboxInput` cannot resolve to one
+ * branch and fails to compile. Naming the branch per story is the same fact
+ * the story already states in its `variant` arg, told to the type checker.
+ */
+type CheckboxStory = StoryObj<BooleanInputCheckboxProps>;
+type SwitchStory = StoryObj<BooleanInputSwitchProps>;
+
+export const Checkbox: CheckboxStory = {
   args: {
     variant: 'checkbox',
     label: '약관에 동의합니다',
@@ -124,7 +135,7 @@ export const Checkbox: Story = {
  * from those, which lands the visible circle on x=16 and x=36, the M3
  * centres. Change one of the three and the circle slides off them.
  */
-export const Switch: Story = {
+export const Switch: SwitchStory = {
   args: {
     variant: 'switch',
     label: '알림 받기',
@@ -145,7 +156,7 @@ export const Switch: Story = {
   ),
 };
 
-export const ControlledSwitch: Story = {
+export const ControlledSwitch: SwitchStory = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
@@ -175,7 +186,7 @@ export const ControlledSwitch: Story = {
   },
 };
 
-export const Disabled: Story = {
+export const Disabled: SwitchStory = {
   args: {
     variant: 'switch',
     label: '비활성 스위치',
@@ -198,7 +209,7 @@ export const Disabled: Story = {
   ),
 };
 
-export const CustomSizeSwitch: Story = {
+export const CustomSizeSwitch: SwitchStory = {
   args: {
     variant: 'switch',
     label: '커스텀 크기',
@@ -208,7 +219,7 @@ export const CustomSizeSwitch: Story = {
   },
 };
 
-export const CustomSwitchColors: Story = {
+export const CustomSwitchColors: SwitchStory = {
   args: {
     variant: 'switch',
     label: '색상 커스텀',
@@ -217,7 +228,7 @@ export const CustomSwitchColors: Story = {
   },
 };
 
-export const CustomSwitchThumbColor: Story = {
+export const CustomSwitchThumbColor: SwitchStory = {
   args: {
     variant: 'switch',
     label: 'thumb 색상 커스텀',
@@ -225,7 +236,7 @@ export const CustomSwitchThumbColor: Story = {
   },
 };
 
-export const CustomSwitchThumb: Story = {
+export const CustomSwitchThumb: SwitchStory = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
@@ -264,7 +275,7 @@ export const CustomSwitchThumb: Story = {
   },
 };
 
-export const CustomCheckboxInput: Story = {
+export const CustomCheckboxInput: CheckboxStory = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
 
