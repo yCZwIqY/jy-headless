@@ -72,17 +72,59 @@ export const Direction: Story = {
       </div>
     ),
   },
+  /*
+   * Tooltip exposes no className, no style and no rest spread: the `popover`
+   * ReactNode is the ONLY stylable surface it has. So the Material treatment
+   * is to hand it an element the story owns. A raw string reaches nothing.
+   *
+   * nth-child(6) is handed a rich tooltip instead of a plain one, to show the
+   * node can be arbitrary markup rather than a line of text. The grid itself
+   * is unchanged: 9 cells, cell 5 still an empty <span/>.
+   */
   render: (args) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px' }}>
-      <Tooltip {...args} popover={'top-left'} direction={'top-left'} />
-      <Tooltip {...args} popover={'top-center / top'} direction={'top-center'} />
-      <Tooltip {...args} popover={'top-right'} direction={'top-right'} />
-      <Tooltip {...args} popover={'left'} direction={'left'} />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">top-left</span>}
+        direction="top-left"
+      />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">top-center / top</span>}
+        direction="top-center"
+      />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">top-right</span>}
+        direction="top-right"
+      />
+      <Tooltip {...args} popover={<span className="md-tooltip">left</span>} direction="left" />
       <span />
-      <Tooltip {...args} popover={'right'} direction={'right'} />
-      <Tooltip {...args} popover={'bottom-left'} direction={'bottom-left'} />
-      <Tooltip {...args} popover={'bottom-center / bottom'} direction={'bottom-center'} />
-      <Tooltip {...args} popover={'bottom-right'} direction={'bottom-right'} />
+      <Tooltip
+        {...args}
+        direction="right"
+        popover={
+          <span className="md-tooltip md-tooltip--rich">
+            <span className="md-tooltip__title">right</span>
+            말풍선은 문자열이 아니라 노드라서, 제목과 본문이 있는 rich tooltip도 그대로 들어간다.
+          </span>
+        }
+      />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">bottom-left</span>}
+        direction="bottom-left"
+      />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">bottom-center / bottom</span>}
+        direction="bottom-center"
+      />
+      <Tooltip
+        {...args}
+        popover={<span className="md-tooltip">bottom-right</span>}
+        direction="bottom-right"
+      />
     </div>
   ),
 };
