@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Select } from '../Select';
 
+// 이 한 줄과 아래 className이 M3 스킨의 전부다. 라이브러리는 건드리지 않았다.
+import './material/index.css';
+
 const meta: Meta<typeof Select> = {
   title: 'Components/Select',
   component: Select,

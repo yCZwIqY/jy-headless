@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { ChangeEvent, useState, type CSSProperties } from 'react';
 import { NumberInput } from '../Input';
 
+// 이 한 줄과 아래 className이 M3 스킨의 전부다. 라이브러리는 건드리지 않았다.
+import './material/index.css';
+
 /*
  * Dressed in Material Design 3 with no wrapper component, exactly like
  * TextInput.stories.tsx: NumberInput itself takes `className`, and the four
