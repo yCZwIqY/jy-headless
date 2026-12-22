@@ -6,3 +6,9 @@
  * `src/stories/**` so nothing here reaches the published `dist`.
  */
 declare module '*.css';
+
+/** Vite's `?raw`: the file's text, used to put the rules on the docs page. */
+declare module '*.css?raw' {
+  const source: string;
+  export default source;
+}
