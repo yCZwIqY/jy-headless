@@ -14,7 +14,12 @@
 
 - `components-tooltip--direction` (스토리 이름 `방향별 배치`) 3×3 그리드에 `팝오버 테스트` 타겟 8개, 각각 다른 `direction`.
 
-그리드 순서(= `#storybook-root > div > span:nth-child(n)`): 1 `top-left`, 2 `top-center`, 3 `top-right`, 4 `left`, (5는 빈 `<span/>`), 6 `right`, 7 `bottom-left`, 8 `bottom-center`, 9 `bottom-right`.
+그리드 순서(= `#storybook-root > div > span:nth-child(n)`): 1 `top-left`, 2 `top-center`, 3 `top-right`, 4 `left`, (5는 빈 `<span/>`), 6 `right`, 7 `bottom-left`, 8 `bottom-center`, 9 `bottom-right`. 이 순서와 5번의 빈 span은 2026-12에도 그대로다(확인됨: 1·2·3·4·6·7·8·9가 모두 `팝오버 테스트`, 5만 `{ empty: true, text: "" }`).
+
+popover는 Material Design 3 스킨을 입고 있다. `Tooltip`은 `className`도 `style`도 rest spread도 받지 않아서, 스토리가 직접 만든 노드를 `popover`로 넘기는 것이 유일한 방법이다. 규칙은 `src/stories/material/tooltip.css`에 있다.
+
+- 1·2·3·4·7·8·9번은 `<span class="md-tooltip">방향이름</span>` — plain tooltip. inverse-surface 배경(`rgb(50, 47, 53)`), 글자색 `rgb(245, 239, 247)`, 모서리 4px, 패딩 `4px 8px`.
+- **6번(`right`)만 rich tooltip이다**: `<span class="md-tooltip md-tooltip--rich">` 안에 `<span class="md-tooltip__title">right</span>` + 본문. 배경 `rgb(243, 237, 247)`, 모서리 12px, 패딩 `12px 16px`, 최대 너비 312px. **따라서 6번 popover의 `textContent`는 방향 이름 하나가 아니라** `right말풍선은 문자열이 아니라 노드라서, 제목과 본문이 있는 rich tooltip도 그대로 들어간다.`**이다.** 나머지 일곱은 예전처럼 방향 이름 그대로다.
 
 ## Driving it with Playwright MCP
 
@@ -27,7 +32,10 @@ Preconditions:
 - **표시 증거 읽기.** `browser_evaluate`로 `() => [...document.body.children].map(c => c.tagName + '#' + (c.id || '') + ' :: ' + (c.textContent || '').slice(0, 40))`. 확인된 결과: 목록 끝에 `"SPAN# :: top-left"`가 추가된다 — popover가 `document.body`의 직계 자식으로 붙는다.
 - **위치 확인.** `browser_evaluate`로 `() => { const t = document.querySelector('#storybook-root > div > span:nth-child(1)').getBoundingClientRect(); const p = [...document.body.children].at(-1).getBoundingClientRect(); return { target: [t.left, t.top], popover: [p.left, p.top] }; }`. `top-left`면 popover의 right가 타겟 left보다 작고, top이 타겟 top보다 작아야 한다.
 - **hover 해제.** `browser_hover` target `body`. body의 마지막 자식에서 popover span이 사라진다.
-- **다른 방향.** `nth-child(6)`(`right`), `nth-child(8)`(`bottom-center`)에 같은 절차를 반복하고 좌표 관계가 방향에 맞는지 확인한다.
+- **다른 방향.** `nth-child(6)`(`right`), `nth-child(8)`(`bottom-center`)에 같은 절차를 반복하고 좌표 관계가 방향에 맞는지 확인한다. 1400×1000 뷰포트에서 확인된 결과: `top-left` → target `[530, 450, 641, 481]`, popover `[471, 426, 530, 450]` (popover.right == target.left, popover.bottom == target.top). `right` → target `[759, 485, 870, 516]`, popover `[870, 454, 1182, 546]` (popover.left == target.right, 너비 312px = rich의 max-width). `bottom-center` → target `[645, 520, 755, 551]`, popover `[623, 551, 777, 575]` (popover.top == target.bottom, 가로 중앙 정렬).
+- **Material 스킨 확인.** popover가 떠 있는 상태에서 `browser_evaluate`로 `() => { const tip = [...document.body.children].at(-1).querySelector('.md-tooltip'); const cs = getComputedStyle(tip); return { className: tip.className, bg: cs.backgroundColor, color: cs.color, radius: cs.borderRadius, padding: cs.padding }; }`. 확인된 결과: 1번 `{ className: "md-tooltip", bg: "rgb(50, 47, 53)", color: "rgb(245, 239, 247)", radius: "4px", padding: "4px 8px" }`, 6번 `{ className: "md-tooltip md-tooltip--rich", bg: "rgb(243, 237, 247)", color: "rgb(73, 69, 79)", radius: "12px", padding: "12px 16px" }`.
+- **hover 해제 뒤.** `browser_hover` target `body` 다음 `browser_evaluate`로 `() => document.querySelectorAll('.md-tooltip').length`. 확인된 결과: `0`. popover는 닫힐 때 unmount 되므로 퇴장 애니메이션은 없고, 있는지 찾지도 않는다.
+- **axe.** `page.addScriptTag({ url: 'https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js' })` 뒤 `axe.run(document, { resultTypes: ['violations'] })`. 확인된 결과: `landmark-one-main` / `page-has-heading-one` / `region`만, 전부 `moderate`. `critical`은 없다.
 - **Proof.** popover가 떠 있는 상태로 `browser_take_screenshot` filename `.verify/evidence/tooltip-<direction>.png` + 위 좌표 evaluate 결과.
 
 ## Gotchas
@@ -37,5 +45,8 @@ Preconditions:
 - **popover는 열린 직후 한 틱 뒤에 나타난다.** portal root가 `useEffect`에서 해석되고(`usePortal.tsx:97-99`), `Tooltip.tsx:47`이 `rootDom && visible`일 때만 portal을 그린다. hover 직후 동기적으로 body를 읽으면 아직 없을 수 있다.
 - **hover는 타겟 `<span>`에 걸려 있다.** 안쪽 테두리 박스가 아니라 그 바깥 span이 `onMouseEnter`를 받는다. 자식 div를 hover해도 버블링으로 동작하지만, 선택자는 span 기준으로 쓴다.
 - **autoFlip은 popover가 렌더된 뒤 측정해서 뒤집는다.** 첫 레이아웃 패스에서 위치가 `0,0`일 수 있다. 좌표를 읽기 전에 popover가 body에 나타난 것을 먼저 확인한다.
-- **8개 타겟이 모두 같은 텍스트(`팝오버 테스트`)를 쓴다.** 텍스트로 타겟을 고르면 안 되고 `nth-child` 인덱스로 고른다. popover는 방향 이름(`top-left` 등)을 텍스트로 가지므로 **popover는 텍스트로 식별할 수 있다.**
+- **8개 타겟이 모두 같은 텍스트(`팝오버 테스트`)를 쓴다.** 텍스트로 타겟을 고르면 안 되고 `nth-child` 인덱스로 고른다. popover는 방향 이름(`top-left` 등)을 텍스트로 가지므로 **popover는 텍스트로 식별할 수 있다.** 단 6번은 rich라 제목 `right`가 본문 앞에 붙는다 — 정확히 일치시키지 말고 `startsWith('right')`로 본다.
+- **`.md-tooltip`은 `pointer-events: none`이다.** 일부러다. `Tooltip`은 타겟의 `mouseleave`로 닫으므로 popover 위로 마우스를 옮기면 사라진다. popover를 hover 하거나 클릭하는 저니는 성립하지 않는다.
+- **portal span과 `.md-tooltip`은 다른 요소다.** `document.body`의 마지막 자식은 `usePortal`이 만든 위치 지정용 `<span style="position:absolute">`이고, `.md-tooltip`은 그 **자식**이다. 좌표를 잴 때 어느 쪽을 쟀는지 분명히 한다. 둘의 `textContent`는 같다.
+- **`gap`은 bottom 계열에서 반대로 간다.** `usePortal.tsx:69-74`가 방향과 무관하게 `- gap`을 하므로 bottom 쪽에서는 gap이 popover를 밀어내는 대신 타겟 위로 끌어올린다. `&args=gap:20`으로 확인: `top-center`는 `targetTop - popoverBottom = 20`(의도대로 벌어짐), `bottom-center`는 `popoverTop - targetBottom = -20`(타겟을 20px 덮음). `gap:0`에서는 양쪽 다 `0`이라 기본 스토리로는 드러나지 않는다. 메뉴 쪽에서도 `.md-menu__surface`의 `margin-top: 4px`가 `gap: 4`를 정확히 상쇄해서 안 보인다(확인됨: 메뉴 top == 입력란 bottom). **라이브러리 버그다. 스토리 문제로 보고하지 않는다.**
 - 뷰포트가 작으면 autoFlip이 끼어들어 기대한 방향과 다른 좌표가 나온다. 방향 검증 전에 `browser_resize`로 창을 충분히 키운다.
