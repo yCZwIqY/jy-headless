@@ -27,7 +27,9 @@ storybook-static
 *storybook.log
 
 agent.md
-skills
+# 루트의 skills/ 만 무시한다. 슬래시가 없으면 어느 깊이의 skills도 잡혀서
+# .claude/skills/ 의 검증 맵과 스크립트가 통째로 추적에서 빠진다.
+/skills
 
 # verification run state and proof artifacts
 .verify
