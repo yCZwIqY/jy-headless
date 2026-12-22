@@ -1,41 +1,14 @@
 import { Meta, StoryObj } from '@storybook/react';
 import { Tooltip } from '../Tooltip/Tooltip';
 
-// 이 한 줄과 아래 className이 M3 스킨의 전부다. 라이브러리는 건드리지 않았다.
+// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
-
-// 같은 파일을 문서에 싣기 위한 원문. `?raw`라 적용되는 파일과 어긋날 수 없다.
-import indexCss from './material/index.css?raw';
-import tooltipCss from './material/tooltip.css?raw';
-import { skinDocs } from './skin-docs';
-
-const LEAD = `
-이 페이지의 Material 룩은 CSS 파일 하나와 \`className\`이 전부다. \`src/Tooltip\`은 한 줄도
-바뀌지 않았다.
-
-스토리 맨 위의 \`import './material/index.css'\` 한 줄과 각 스토리의 **Show code**에 보이는
-JSX, 이 두 쪽을 그대로 가져가면 같은 화면이 나온다. \`Tooltip\`은 \`className\`도 \`style\`도
-받지 않아서, 스타일을 입힐 수 있는 표면은 \`popover\`로 넘기는 노드 하나뿐이다. 그래서 여기서는
-문자열 대신 \`<span className="md-tooltip">\`을 넘긴다.
-
-아래 블록은 \`?raw\`로 읽어 온 파일 원문이라 실제로 적용되는 스타일시트와 어긋날 수 없다.
-색·타이포·모션 토큰(\`material/tokens.css\`)은 페이지마다 반복하지 않으려고 TextInput 문서에
-한 번만 실었다.
-`;
 
 const meta: Meta<typeof Tooltip> = {
   title: 'Components/Tooltip',
   component: Tooltip,
   parameters: {
     layout: 'centered',
-    docs: {
-      description: {
-        component: skinDocs(LEAD, [
-          ['material/index.css', indexCss],
-          ['material/tooltip.css', tooltipCss],
-        ]),
-      },
-    },
   },
   tags: ['autodocs'],
   argTypes: {

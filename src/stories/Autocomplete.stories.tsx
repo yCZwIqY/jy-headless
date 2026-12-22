@@ -2,41 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Autocomplete } from '../Autocomplete';
 
-// 이 한 줄과 아래 className이 M3 스킨의 전부다. 라이브러리는 건드리지 않았다.
+// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
-
-// 같은 파일을 문서에 싣기 위한 원문. `?raw`라 적용되는 파일과 어긋날 수 없다.
-import indexCss from './material/index.css?raw';
-import menuCss from './material/menu.css?raw';
-import { skinDocs } from './skin-docs';
-
-const LEAD = `
-이 페이지의 Material 룩은 CSS 파일 하나와 \`className\`이 전부다. \`src/Autocomplete\`는 한
-줄도 바뀌지 않았다.
-
-스토리 맨 위의 \`import './material/index.css'\` 한 줄과 각 스토리의 **Show code**에 보이는
-JSX, 이 두 쪽을 그대로 가져가면 같은 화면이 나온다. 활성 항목과 선택된 항목은 스토리가 들고
-있는 state가 아니라 \`Autocomplete\`가 이미 내보내는 \`data-active\` / \`aria-selected\`를
-CSS가 읽어서 칠한다.
-
-아래 블록은 \`?raw\`로 읽어 온 파일 원문이라 실제로 적용되는 스타일시트와 어긋날 수 없다.
-입력란을 감싼 테두리 상자는 TextInput과 같은 \`material/field.css\`이고, 색·타이포·모션
-토큰(\`material/tokens.css\`)과 함께 TextInput 문서에 한 번만 실었다.
-`;
 
 const meta: Meta<typeof Autocomplete> = {
   title: 'Components/Autocomplete',
   component: Autocomplete,
   parameters: {
     layout: 'centered',
-    docs: {
-      description: {
-        component: skinDocs(LEAD, [
-          ['material/index.css', indexCss],
-          ['material/menu.css', menuCss],
-        ]),
-      },
-    },
   },
 };
 

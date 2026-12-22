@@ -2,14 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { TextInput } from '../Input';
 
-// 이 한 줄과 아래 className이 M3 스킨의 전부다. 라이브러리는 건드리지 않았다.
+// 스토리가 입는 Material Design 3 스킨. 라이브러리가 아니라 스토리 쪽 자산이다.
 import './material/index.css';
-
-// 같은 파일을 문서에 싣기 위한 원문. `?raw`라 적용되는 파일과 어긋날 수 없다.
-import indexCss from './material/index.css?raw';
-import tokensCss from './material/tokens.css?raw';
-import fieldCss from './material/field.css?raw';
-import { skinDocs } from './skin-docs';
 
 /*
  * Dressed in Material Design 3 with no wrapper component. Every story renders
@@ -31,34 +25,11 @@ import { skinDocs } from './skin-docs';
  * .claude/skills/verify-jy-headless/features/text-input.md quotes, is kept.
  */
 
-const LEAD = `
-이 페이지의 Material 룩은 CSS 파일 하나와 \`className\`이 전부다. \`src/Input\`은 한 줄도
-바뀌지 않았다.
-
-스토리 맨 위의 \`import './material/index.css'\` 한 줄과 각 스토리의 **Show code**에 보이는
-JSX, 이 두 쪽을 그대로 가져가면 같은 화면이 나온다. 떠오르는 라벨에는 JavaScript가 한 줄도
-들어가지 않는다. \`:placeholder-shown\`이 비어 있음과 채워짐을 이미 구분해 주기 때문에
-CSS만으로 충분하다.
-
-아래 블록은 \`?raw\`로 읽어 온 파일 원문이라 실제로 적용되는 스타일시트와 어긋날 수 없다.
-\`tokens.css\`는 여섯 컴포넌트가 함께 읽는 색·타이포·모션 값이고, 페이지마다 반복하지
-않으려고 이 문서에 한 번만 싣는다.
-`;
-
 const meta = {
   title: 'Components/Input/TextInput',
   component: TextInput,
   parameters: {
     layout: 'centered',
-    docs: {
-      description: {
-        component: skinDocs(LEAD, [
-          ['material/index.css', indexCss],
-          ['material/tokens.css', tokensCss],
-          ['material/field.css', fieldCss],
-        ]),
-      },
-    },
   },
   tags: ['autodocs'],
   argTypes: {
