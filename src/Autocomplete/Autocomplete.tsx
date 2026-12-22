@@ -528,7 +528,7 @@ const Option = ({
 /**
  * 범용 Autocomplete(Combobox) 컴포넌트 (Compound API)
  *
- * - Compound 구성: <Autocomplete> + <Autocomplete.Input /> + <Autocomplete.Options /> + <Autocomplete.Option />
+ * - Compound 구성: `<Autocomplete>` + `<Autocomplete.Input />` + `<Autocomplete.Options />` + `<Autocomplete.Option />`
  * - a11y: combobox/listbox/option role + aria-controls/activedescendant + aria-live(결과 수 안내)
  * - 키보드: ArrowUp/Down 이동, Enter 선택, Escape 닫기, Tab 닫기
  * - IME(한글/일본어) 조합 입력 중에는 방향키/엔터 선택 로직을 막아 UX를 보호
@@ -536,11 +536,11 @@ const Option = ({
  *
  * ## 모드
  * 1) items 모드 (권장)
- * - <Autocomplete.Options items={...} renderItem={...} />
+ * - `<Autocomplete.Options items={...} renderItem={...} />`
  * - 내부에서 filterFn으로 filtered를 만들고, Options는 filtered를 가상화로 렌더
  *
  * 2) children 모드 (간단 리스트)
- * - <Autocomplete.Options> 안에 <Autocomplete.Option />을 직접 나열
+ * - `<Autocomplete.Options>` 안에 `<Autocomplete.Option />`을 직접 나열
  * - 소규모 옵션에만 권장 (가상화/activeIndex 기반 aria-activedescendant는 items 모드가 더 적합)
  *
  * @example
