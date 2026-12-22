@@ -20,7 +20,7 @@ function ChildrenHarness() {
   const [value, setValue] = useState<string | null>(null);
   return (
     <Autocomplete value={value} onChange={setValue}>
-      <Autocomplete.Input placeholder='search' />
+      <Autocomplete.Input placeholder="search" />
       <Autocomplete.Options>
         {ITEMS.map((item) => (
           <Autocomplete.Option key={item.value} value={item.value} label={item.label} />
@@ -34,7 +34,7 @@ function ItemsHarness() {
   const [value, setValue] = useState<string | null>(null);
   return (
     <Autocomplete value={value} onChange={setValue}>
-      <Autocomplete.Input placeholder='search' />
+      <Autocomplete.Input placeholder="search" />
       <Autocomplete.Options items={ITEMS} renderItem={(item) => <span>{item.label}</span>} />
     </Autocomplete>
   );
@@ -105,6 +105,39 @@ describe('Autocomplete — children mode', () => {
     expect(input()).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('Home and End jump to the ends of an unfiltered list', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+
+    fireEvent.keyDown(input(), { key: 'End' });
+    expect(options().map((o) => o.getAttribute('data-active'))).toEqual(['false', 'false', 'true']);
+
+    fireEvent.keyDown(input(), { key: 'Home' });
+    expect(options().map((o) => o.getAttribute('data-active'))).toEqual(['true', 'false', 'false']);
+  });
+
+  test('Home and End stay the caret keys once there is text to edit', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.change(input(), { target: { value: 'an' } });
+
+    const notCancelled = fireEvent.keyDown(input(), { key: 'End' });
+
+    expect(notCancelled).toBe(true);
+    expect(options().map((o) => o.getAttribute('data-active'))).toEqual(['true', 'false']);
+  });
+
+  test('Tab closes the list without cancelling the key', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+
+    const notCancelled = fireEvent.keyDown(input(), { key: 'Tab' });
+
+    expect(notCancelled).toBe(true);
+    expect(options()).toHaveLength(0);
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('aria-activedescendant points at the active option', () => {
     render(<ChildrenHarness />);
     fireEvent.focus(input());
@@ -144,9 +177,9 @@ describe('Autocomplete — children mode', () => {
       const [value, setValue] = useState<string | null>(null);
       return (
         <Autocomplete value={value} onChange={setValue}>
-          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Input placeholder="search" />
           <Autocomplete.Options>
-            <Autocomplete.Option value='apple' label='Apple' disabled />
+            <Autocomplete.Option value="apple" label="Apple" disabled />
           </Autocomplete.Options>
         </Autocomplete>
       );
@@ -217,7 +250,7 @@ describe('Autocomplete — items mode', () => {
       const [value, setValue] = useState<string | null>(null);
       return (
         <Autocomplete value={value} onChange={setValue}>
-          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Input placeholder="search" />
           <Autocomplete.Options
             items={ITEMS.map((i) => ({ ...i }))}
             renderItem={(item) => <span>{item.label}</span>}
@@ -239,7 +272,7 @@ describe('Autocomplete — caller props compose with internal behaviour', () => 
       const [value, setValue] = useState<string | null>(null);
       return (
         <Autocomplete value={value} onChange={setValue}>
-          <Autocomplete.Input placeholder='search' />
+          <Autocomplete.Input placeholder="search" />
           <Autocomplete.Options
             style={{ background: 'rgb(1, 2, 3)' }}
             items={ITEMS}

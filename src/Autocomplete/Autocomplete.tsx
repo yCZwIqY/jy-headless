@@ -294,6 +294,15 @@ const Input = ({
               e.preventDefault();
               close();
               break;
+            // 텍스트 필드에서 Home/End는 먼저 캐럿의 키다. 입력이 비어 캐럿이
+            // 갈 곳이 없을 때만 목록이 가져간다. 입력란이 없는 Select는 조건
+            // 없이 양 끝으로 간다.
+            case 'Home':
+            case 'End':
+              if (query !== '' || !open || !filtered.length) break;
+              e.preventDefault();
+              setActiveIndex(e.key === 'Home' ? 0 : filtered.length - 1);
+              break;
             case 'Tab':
               close();
               break;
@@ -530,7 +539,8 @@ const Option = ({
  *
  * - Compound 구성: `<Autocomplete>` + `<Autocomplete.Input />` + `<Autocomplete.Options />` + `<Autocomplete.Option />`
  * - a11y: combobox/listbox/option role + aria-controls/activedescendant + aria-live(결과 수 안내)
- * - 키보드: ArrowUp/Down 이동, Enter 선택, Escape 닫기, Tab 닫기
+ * - 키보드: ArrowUp/Down 이동, Home/End 양 끝(입력이 비었을 때만 — 그 밖에는
+ *   캐럿이 가져간다), Enter 선택, Escape 닫기, Tab 닫기
  * - IME(한글/일본어) 조합 입력 중에는 방향키/엔터 선택 로직을 막아 UX를 보호
  * - Options는 portal로 렌더링되며, outside click 시 닫힘
  *
