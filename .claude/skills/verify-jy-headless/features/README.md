@@ -41,5 +41,5 @@
 - [NumberInput](./number-input.md) — 숫자 전용 입력, max 보정, 천단위 콤마 포맷.
 - [BooleanInput](./boolean-input.md) — checkbox/switch variant, 제어·비제어, disabled, 커스텀 thumb/checkbox.
 - [Select](./select.md) — compound Select, 단일/다중 선택, portal 드롭다운, 키보드 포커스 이동.
-- [Autocomplete](./autocomplete.md) — combobox 검색, 옵션 필터링, 선택, a11y 속성.
+- [Autocomplete](./autocomplete.md) — combobox 검색, 옵션 필터링, 선택, 키보드 이동(ArrowUp/Down, Home/End, Enter, Escape), items 모드 가상화, a11y 속성.
 - [Tooltip](./tooltip.md) — hover popover, 8방향 배치, autoFlip.
