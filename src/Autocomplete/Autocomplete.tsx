@@ -146,11 +146,29 @@ const AutocompleteContainer = ({
     close();
   };
 
-  // 외부 value 변경 시 input label 동기화
+  // 밖에서 온 value는 라벨을 한 번 붙여줘야 한다. 그런데 children 모드에서는
+  // 목록이 닫힐 때 Option이 전부 unmount 되어 items가 비고, 다시 열 때
+  // 처음부터 등록된다. 그래서 "items가 바뀌면 동기화"로 두면 사용자가 지운
+  // 입력을 다음 열림이 되돌려 놓는다. 라벨을 아직 못 붙인 value만 들고
+  // 있다가, 그 value의 옵션이 도착한 그 한 번만 쓴다.
+  const pendingValueRef = useRef<string | null>(value);
+  const lastValueRef = useRef<string | null>(value);
+
   useEffect(() => {
-    if (!value) return;
-    const found = items.find((i) => i.value === value);
-    if (found) setQuery(found.label);
+    if (lastValueRef.current !== value) {
+      lastValueRef.current = value;
+      pendingValueRef.current = value;
+    }
+
+    const pending = pendingValueRef.current;
+    if (!pending) return;
+
+    const found = items.find((i) => i.value === pending);
+    if (!found) return;
+
+    pendingValueRef.current = null;
+    setQuery(found.label);
+    // setQuery는 매 렌더 새로 만들어진다. deps에 넣으면 렌더마다 돈다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, items]);
 

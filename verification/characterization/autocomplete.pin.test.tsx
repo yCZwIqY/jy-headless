@@ -7,7 +7,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Autocomplete } from '../../src/Autocomplete';
 import type { AutocompleteItem } from '../../src/Autocomplete';
 
@@ -331,6 +331,106 @@ describe('Autocomplete — caller props compose with internal behaviour', () => 
     expect(seen).toEqual(['caller']);
     // Still default-prevented, so the click does not blur the input.
     expect(cancelled).toBe(false);
+  });
+});
+
+/*
+ * The input label is synced from the external `value`, and that sync must not
+ * outlive the value that asked for it. In children mode every `Option`
+ * unmounts when the list closes, so the next open rebuilds `items` from
+ * scratch; a sync keyed on the items array therefore re-ran and undid the
+ * user's own edit. These pin both directions: an edit survives a rebuild, and
+ * an external value still reaches the input however late its option arrives.
+ */
+describe('Autocomplete — external value syncs the label, edits survive', () => {
+  /** `value` comes from outside, as a server-loaded form value does. */
+  function ExternalHarness({ value, children }: { value: string | null; children: ReactNode }) {
+    return (
+      <Autocomplete value={value} onChange={() => {}}>
+        <Autocomplete.Input placeholder="search" />
+        <Autocomplete.Options>{children}</Autocomplete.Options>
+      </Autocomplete>
+    );
+  }
+
+  const optionNodes = ITEMS.map((item) => (
+    <Autocomplete.Option key={item.value} value={item.value} label={item.label} />
+  ));
+
+  test('children mode: a committed selection can be cleared after the list closed', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(input().value).toBe('Banana');
+    expect(input()).toHaveAttribute('aria-expanded', 'false');
+
+    // Typing into the closed combobox reopens it, which remounts every Option
+    // and rebuilds `items`. The emptied input must stay empty.
+    fireEvent.change(input(), { target: { value: '' } });
+
+    expect(input().value).toBe('');
+    expect(options()).toHaveLength(3);
+  });
+
+  test('items mode clears the same way', () => {
+    render(<ItemsHarness />);
+    fireEvent.focus(input());
+    fireEvent.keyDown(input(), { key: 'ArrowDown' });
+    fireEvent.keyDown(input(), { key: 'Enter' });
+    expect(input().value).toBe('Banana');
+
+    fireEvent.change(input(), { target: { value: '' } });
+
+    expect(input().value).toBe('');
+  });
+
+  test('clearing survives a close and reopen, not just the keystroke', () => {
+    render(<ChildrenHarness />);
+    fireEvent.focus(input());
+    fireEvent.click(screen.getByText('Orange'));
+    expect(input().value).toBe('Orange');
+
+    fireEvent.change(input(), { target: { value: '' } });
+    fireEvent.keyDown(input(), { key: 'Escape' });
+    fireEvent.focus(input());
+
+    expect(input().value).toBe('');
+  });
+
+  test('an external value shows its label once the option registers', () => {
+    // Mounted with the value already set and the list closed, so no Option
+    // exists yet. The label has to land when they register.
+    render(<ExternalHarness value='banana'>{optionNodes}</ExternalHarness>);
+    expect(input().value).toBe('');
+
+    fireEvent.focus(input());
+
+    expect(input().value).toBe('Banana');
+  });
+
+  test('an external value that changes replaces the displayed label', () => {
+    const { rerender } = render(<ExternalHarness value={null}>{optionNodes}</ExternalHarness>);
+    fireEvent.focus(input());
+    expect(input().value).toBe('');
+
+    rerender(<ExternalHarness value='orange'>{optionNodes}</ExternalHarness>);
+
+    expect(input().value).toBe('Orange');
+  });
+
+  test('a value that goes away and comes back shows its label again', () => {
+    const { rerender } = render(<ExternalHarness value='apple'>{optionNodes}</ExternalHarness>);
+    fireEvent.focus(input());
+    expect(input().value).toBe('Apple');
+
+    fireEvent.change(input(), { target: { value: '' } });
+    rerender(<ExternalHarness value={null}>{optionNodes}</ExternalHarness>);
+    expect(input().value).toBe('');
+
+    rerender(<ExternalHarness value='apple'>{optionNodes}</ExternalHarness>);
+
+    expect(input().value).toBe('Apple');
   });
 });
 
