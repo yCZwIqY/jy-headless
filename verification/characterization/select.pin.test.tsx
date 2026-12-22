@@ -12,6 +12,11 @@
  * on the trigger, which is in the tab order and owns DOM focus for as long as
  * the list is open. Every pin that drove `document` now drives the trigger, and
  * one new pin records that a key event from outside the Select moves nothing.
+ *
+ * REPINNED: the trigger's role moved from `button` to `combobox`. ARIA 1.2 only
+ * allows `aria-activedescendant` on composite roles, `application`, `group` and
+ * `textbox`, so `button` plus an active descendant was an invalid pair. The
+ * trigger is found by `getByRole('combobox')` now; nothing else moved.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -44,7 +49,7 @@ function MultipleHarness() {
   );
 }
 
-const trigger = () => screen.getByRole('button');
+const trigger = () => screen.getByRole('combobox');
 const options = () => screen.queryAllByRole('option');
 const focusMap = () => options().map((o) => o.getAttribute('data-focused'));
 

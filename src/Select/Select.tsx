@@ -149,6 +149,14 @@ const SelectContainer = (props: SelectProps) => {
  * 가리키는지는 `aria-activedescendant`로 알린다. 키 처리도 전부 여기서 한다.
  * document에 걸면 Select가 열려 있는 동안 페이지 전체의 방향키를 먹는다.
  *
+ * role은 `combobox`다. ARIA 1.2에서 `aria-activedescendant`를 붙일 수 있는
+ * role은 `composite` 계열·`application`·`group`·`textbox`뿐이라 `button`에는
+ * 달 수 없다. 닫힌 컨트롤이 listbox 팝업을 소유하고 활성 항목을 가리키는 이
+ * 위젯이 곧 combobox 패턴이다.
+ *
+ * `combobox`의 이름은 nameFrom=author다. 내용(선택값/placeholder)은 이름이
+ * 되지 않으므로 **호출자가 `aria-label`이나 `aria-labelledby`를 줘야 한다.**
+ *
  * - 클릭 / Enter / Space 로 열고 닫기
  * - ↓ 로 열며 첫 옵션, ↑ 로 열며 마지막 옵션
  * - 열린 상태에서 ↑ ↓ 이동, Home / End 양 끝, Enter 확정, Escape 닫기
@@ -242,7 +250,7 @@ const Trigger = ({ onClick, onKeyDown, ...props }: SelectTriggerProps) => {
       tabIndex={0}
       {...props}
       ref={triggerRef}
-      role={'button'}
+      role="combobox"
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={open ? listboxId : undefined}
@@ -388,9 +396,10 @@ const Option = ({ value, disabled, children, onClick, ...props }: SelectOptionPr
 /**
  * Compound Select 컴포넌트
  *
- * - a11y: 트리거는 탭 순서에 있고 `aria-haspopup`/`aria-expanded`/`aria-controls`/
- *   `aria-activedescendant`를 내보낸다. 목록은 `role="listbox"`, 각 항목은
- *   `role="option"`에 id가 붙어 activedescendant가 가리킬 수 있다.
+ * - a11y: 트리거는 `role="combobox"`로 탭 순서에 있고 `aria-haspopup`/
+ *   `aria-expanded`/`aria-controls`/`aria-activedescendant`를 내보낸다. 목록은
+ *   `role="listbox"`, 각 항목은 `role="option"`에 id가 붙어 activedescendant가
+ *   가리킬 수 있다. 이름은 호출자 몫이라 `aria-label`을 트리거에 달아야 한다.
  * - 키보드: Enter/Space 열고 닫기, ↓ 로 열며 첫 항목·↑ 로 열며 마지막 항목,
  *   열린 뒤 ↑ ↓ 이동, Home/End 양 끝, Enter 확정, Escape 닫기, Tab 닫기.
  * - 포커스는 열려 있는 동안에도 트리거에 남는다. 마우스로 옵션을 눌러도
@@ -400,7 +409,7 @@ const Option = ({ value, disabled, children, onClick, ...props }: SelectOptionPr
  *
  * @example
  * <Select value={value} onChange={setValue}>
- *   <Select.Trigger>열기</Select.Trigger>
+ *   <Select.Trigger aria-label="과일">열기</Select.Trigger>
  *   <Select.Options>
  *     <Select.Option value="a">A</Select.Option>
  *     <Select.Option value="b">B</Select.Option>
