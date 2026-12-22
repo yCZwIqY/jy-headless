@@ -43,3 +43,7 @@
 - [Select](./select.md) — compound Select, 단일/다중 선택, portal 드롭다운, 키보드 포커스 이동.
 - [Autocomplete](./autocomplete.md) — combobox 검색, 옵션 필터링, 선택, 키보드 이동(ArrowUp/Down, Home/End, Enter, Escape), items 모드 가상화, a11y 속성.
 - [Tooltip](./tooltip.md) — hover popover, 8방향 배치, autoFlip.
+
+## Features 아닌 표면
+
+`Introduction` (`src/stories/Introduction.mdx`)은 프로즈 전용 docs 페이지라 구동할 동작이 없다. 그래서 feature 파일이 없고, `story-smoke.mjs`의 docs 엔트리 순회가 유일한 검증이다. doctor의 title 수 체크도 이 파일을 센다. `src/stories/*.stories.tsx`만 세면 이 페이지가 drift로 잡힌다.

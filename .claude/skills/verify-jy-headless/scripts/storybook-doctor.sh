@@ -56,11 +56,14 @@ else
     [ "$V" = "5" ] && ok "index format v$V" || bad "unexpected index format v$V"
     [ "$COUNT" -gt 0 ] && ok "$COUNT story entries" || bad "index has no stories"
     [ "$HAS_CANARY" = "yes" ] && ok "canary story present ($CANARY)" || bad "canary story missing ($CANARY)"
-    FILES="$(ls "$ROOT"/src/stories/*.stories.tsx 2>/dev/null | wc -l | tr -d ' ')"
+    # One title per source file that declares one. Story files declare it in
+    # `meta.title`; a standalone docs page declares it in its `<Meta title>`.
+    # Counting only *.stories.tsx made the Introduction page look like drift.
+    FILES="$(ls "$ROOT"/src/stories/*.stories.tsx "$ROOT"/src/stories/*.mdx 2>/dev/null | wc -l | tr -d ' ')"
     if [ "$TITLES" = "$FILES" ]; then
-      ok "serving this working tree ($TITLES titles = $FILES story files)"
+      ok "serving this working tree ($TITLES titles = $FILES title-declaring files)"
     else
-      bad "$TITLES titles served but $FILES story files on disk — stale server or a story that fails to load"
+      bad "$TITLES titles served but $FILES title-declaring files on disk — stale server or a page that fails to load"
     fi
   fi
 fi
