@@ -1,14 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { TextInput } from '../Input';
-import { MaterialField } from './material';
 
 /*
- * Dressed in the Material Design 3 layer under `./material`. Nothing in
- * src/Input changed: MaterialField reaches TextInput through className, the
- * props it already spreads, and story-held state for everything the component
- * does not expose (no component emits aria-invalid, so the error tone is the
- * story's to decide).
+ * Dressed in Material Design 3 with no wrapper component. Every story renders
+ * TextInput itself, hands it `className='md-field__input'`, and surrounds it
+ * with four lines of plain markup the story writes inline. The look is in
+ * ./material/field.css; nothing in src/Input changed.
+ *
+ * The floating label needs no JavaScript at all. `:placeholder-shown` is false
+ * exactly when the input holds a value, so "filled" and "focused" are both
+ * readable from the DOM and no story holds label state. That is why every
+ * input below carries a placeholder: a single space when it has nothing real
+ * to say.
+ *
+ * The error tone and the character counter are the story's own markup and the
+ * story's own state, which is honest -- no component in this library emits
+ * `aria-invalid`, so the tone was always the consumer's call.
  *
  * Every export name, and every readout string the verification map in
  * .claude/skills/verify-jy-headless/features/text-input.md quotes, is kept.
@@ -63,7 +71,14 @@ export const Default: Story = {
   },
   render: (args) => (
     <div className='md-stage'>
-      <MaterialField {...args} label='텍스트' />
+      <div className='md-field'>
+        <div className='md-field__box'>
+          <TextInput {...args} id='ti-default' className='md-field__input' />
+          <label className='md-field__label' htmlFor='ti-default'>
+            텍스트
+          </label>
+        </div>
+      </div>
     </div>
   ),
 };
@@ -78,13 +93,25 @@ export const WithMaxLength: Story = {
     const [value, setValue] = useState('');
     return (
       <div className='md-stage'>
-        <MaterialField
-          {...args}
-          label='닉네임'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          counter={{ value: value.length, max: args.maxLength ?? 0 }}
-        />
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <TextInput
+              {...args}
+              id='ti-nickname'
+              className='md-field__input'
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ti-nickname'>
+              닉네임
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__counter'>
+              {value.length} / {args.maxLength}
+            </span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -100,14 +127,24 @@ export const NumbersOnly: Story = {
     const [value, setValue] = useState('');
     return (
       <div className='md-stage'>
-        <MaterialField
-          {...args}
-          label='숫자'
-          inputMode='numeric'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          message={{ text: `입력된 값: ${value || '없음'}` }}
-        />
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <TextInput
+              {...args}
+              id='ti-numbers'
+              className='md-field__input'
+              inputMode='numeric'
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ti-numbers'>
+              숫자
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>입력된 값: {value || '없음'}</span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -123,13 +160,23 @@ export const DisallowSpecialCharacters: Story = {
     const [value, setValue] = useState('');
     return (
       <div className='md-stage'>
-        <MaterialField
-          {...args}
-          label='아이디'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          message={{ text: '특수문자는 입력할 수 없습니다' }}
-        />
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <TextInput
+              {...args}
+              id='ti-userid'
+              className='md-field__input'
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ti-userid'>
+              아이디
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>특수문자는 입력할 수 없습니다</span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -145,13 +192,25 @@ export const TrimWhitespace: Story = {
     const [value, setValue] = useState('');
     return (
       <div className='md-stage'>
-        <MaterialField
-          {...args}
-          label='공백 정리'
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          message={{ text: '입력 후 포커스를 해제하면 공백이 제거됩니다' }}
-        />
+        <div className='md-field'>
+          <div className='md-field__box'>
+            <TextInput
+              {...args}
+              id='ti-trim'
+              className='md-field__input'
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+            <label className='md-field__label' htmlFor='ti-trim'>
+              공백 정리
+            </label>
+          </div>
+          <div className='md-field__support'>
+            <span className='md-field__supporting-text'>
+              입력 후 포커스를 해제하면 공백이 제거됩니다
+            </span>
+          </div>
+        </div>
       </div>
     );
   },
@@ -170,13 +229,21 @@ export const WithDebounce: Story = {
     return (
       <div className='md-stage'>
         <div className='md-stack'>
-          <MaterialField
-            {...args}
-            label='검색어'
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onDebouncedChange={setDebouncedValue}
-          />
+          <div className='md-field'>
+            <div className='md-field__box'>
+              <TextInput
+                {...args}
+                id='ti-debounce'
+                className='md-field__input'
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onDebouncedChange={setDebouncedValue}
+              />
+              <label className='md-field__label' htmlFor='ti-debounce'>
+                검색어
+              </label>
+            </div>
+          </div>
           <div className='md-readout'>
             <div className='md-caption'>즉시 반영: {value}</div>
             <div className='md-caption md-caption--accent'>
@@ -202,13 +269,21 @@ export const WithThrottle: Story = {
     return (
       <div className='md-stage'>
         <div className='md-stack'>
-          <MaterialField
-            {...args}
-            label='검색어'
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onThrottledChange={setThrottledValue}
-          />
+          <div className='md-field'>
+            <div className='md-field__box'>
+              <TextInput
+                {...args}
+                id='ti-throttle'
+                className='md-field__input'
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onThrottledChange={setThrottledValue}
+              />
+              <label className='md-field__label' htmlFor='ti-throttle'>
+                검색어
+              </label>
+            </div>
+          </div>
           <div className='md-readout'>
             <div className='md-caption'>즉시 반영: {value}</div>
             <div className='md-caption md-caption--accent'>
@@ -245,33 +320,41 @@ export const PasswordInput: Story = {
       return true;
     };
 
-    // No component emits aria-invalid or data-invalid, so the tone is decided
-    // here and handed to MaterialField as a class it swaps.
-    const message =
-      !isValid && error
-        ? ({ tone: 'error', text: error } as const)
-        : isValid && value
-          ? ({ tone: 'success', text: '유효한 비밀번호입니다' } as const)
-          : undefined;
+    // No component emits aria-invalid, so the tone is a class this story picks
+    // and puts on its own wrapper. `md-field--error` / `--success` swap the
+    // outline, the label and the supporting text in one go.
+    const tone = !isValid && error ? 'md-field--error' : isValid && value ? 'md-field--success' : '';
 
     return (
       <div className='md-stage'>
         <div className='md-stack'>
-          <MaterialField
-            label='비밀번호'
-            type='password'
-            placeholder='비밀번호를 입력하세요'
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            validator={passwordValidator}
-            onValidate={(valid, err) => {
-              setIsValid(valid);
-              setError(err);
-            }}
-            maxLength={20}
-            message={message}
-            counter={{ value: value.length, max: 20 }}
-          />
+          <div className={`md-field ${tone}`}>
+            <div className='md-field__box'>
+              <TextInput
+                id='ti-password'
+                className='md-field__input'
+                type='password'
+                placeholder='비밀번호를 입력하세요'
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                validator={passwordValidator}
+                onValidate={(valid, err) => {
+                  setIsValid(valid);
+                  setError(err);
+                }}
+                maxLength={20}
+              />
+              <label className='md-field__label' htmlFor='ti-password'>
+                비밀번호
+              </label>
+            </div>
+            <div className='md-field__support'>
+              <span className='md-field__supporting-text'>
+                {!isValid && error ? error : isValid && value ? '유효한 비밀번호입니다' : ''}
+              </span>
+              <span className='md-field__counter'>{value.length} / 20</span>
+            </div>
+          </div>
           <ul className='md-hint'>
             <li>• 8자 이상 20자 이하</li>
             <li>• 대문자, 소문자, 숫자 각 1개 이상 포함</li>
@@ -291,15 +374,23 @@ export const KoreanInput: Story = {
     return (
       <div className='md-stage'>
         <div className='md-stack'>
-          <MaterialField
-            label='이름'
-            placeholder='한글을 입력해보세요'
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onCompositionStart={() => setIsComposing(true)}
-            onCompositionEnd={() => setIsComposing(false)}
-            maxLength={20}
-          />
+          <div className='md-field'>
+            <div className='md-field__box'>
+              <TextInput
+                id='ti-korean'
+                className='md-field__input'
+                placeholder='한글을 입력해보세요'
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onCompositionStart={() => setIsComposing(true)}
+                onCompositionEnd={() => setIsComposing(false)}
+                maxLength={20}
+              />
+              <label className='md-field__label' htmlFor='ti-korean'>
+                이름
+              </label>
+            </div>
+          </div>
           <div className='md-readout'>
             <div className='md-caption'>입력 중: {isComposing ? '예' : '아니오'}</div>
             <div className='md-caption'>문자 수: {value.length} / 20</div>
