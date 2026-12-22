@@ -46,4 +46,16 @@
 
 ## Features 아닌 표면
 
-`Introduction` (`src/stories/Introduction.mdx`)은 프로즈 전용 docs 페이지라 구동할 동작이 없다. 그래서 feature 파일이 없고, `story-smoke.mjs`의 docs 엔트리 순회가 유일한 검증이다. doctor의 title 수 체크도 이 파일을 센다. `src/stories/*.stories.tsx`만 세면 이 페이지가 drift로 잡힌다.
+`Introduction` (`src/stories/Introduction.mdx`)은 자기 동작이 없는 랜딩 페이지라 feature 파일이 없다. 다만 **프로즈 전용은 아니다.** `<Story of={...} meta={...} />`로 다른 CSF 파일의 스토리를 아홉 자리에 직접 올린다 (히어로 1, 갤러리 6, 스타일 비교 2). 그래서 깨지는 방식이 둘이다.
+
+- 페이지가 아예 안 뜬다. `story-smoke.mjs`의 docs 엔트리 순회가 잡는다.
+- 페이지는 뜨는데 박아 둔 스토리 자리가 **조용히 빈 채로** 남는다. 스모크는 `#storybook-docs`의 innerHTML 길이만 보므로 못 잡는다. unattached `.mdx`에서 `<Story>`에 `meta`를 빠뜨리면 정확히 이렇게 된다.
+
+두 번째는 `browser_evaluate`로 센다. 0이 아니면 빈 자리가 있는 것이다.
+
+```js
+() => [...document.querySelectorAll('.jyh-tile__stage, .jyh-demo__stage, .jyh-compare__stage')]
+        .filter((s) => s.children.length === 0).length
+```
+
+doctor의 title 수 체크도 이 파일을 센다. `src/stories/*.stories.tsx`만 세면 이 페이지가 drift로 잡힌다.

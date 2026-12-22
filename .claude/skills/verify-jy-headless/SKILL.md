@@ -143,6 +143,8 @@ bash .claude/skills/verify-jy-headless/scripts/storybook-down.sh
 
 `story-smoke.mjs`는 `index.json`의 **모든** 엔트리를 순회하며 렌더 여부와 콘솔 에러를 모아 `{rendered, broken}`을 돌려준다. 의존성이나 Storybook 버전을 건드린 뒤의 동등성 확인용이다. 포트는 파일 안에 6007로 고정돼 있다. **docs 엔트리는 `#storybook-docs`에, story 엔트리는 `#storybook-root`에 렌더된다** — 한쪽만 보면 docs 엔트리가 통째로 거짓 실패한다. 현재 docs 엔트리는 7개다. 컴포넌트 autodocs 6개와 `Introduction` 1개.
 
+`Introduction`은 여섯 CSF 파일을 전부 import 해서 스토리를 직접 박아 넣는다. 그래서 스토리 파일 하나가 깨지면 그 컴포넌트의 docs뿐 아니라 `Introduction`도 같이 깨진다. 반대로 **스모크가 green이어도 박힌 자리가 비어 있을 수 있다** — 그 체크는 [`features/README.md`](./features/README.md)의 "Features 아닌 표면"에 있다.
+
 세 스크립트 모두 Git Bash(Windows) 기준으로 작성되고 검증되었다. `git rev-parse --show-toplevel`로 저장소 루트를 찾으므로 어느 디렉터리에서 호출해도 된다.
 
 ## Isolation
