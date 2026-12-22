@@ -10,6 +10,7 @@
 - `ac-a11y` combobox/listbox/option role과 `aria-expanded`, `aria-controls`, `aria-activedescendant`가 붙는다.
 - `ac-live` 결과 수를 알리는 `aria-live` 영역이 있다.
 - `ac-keyboard` ↑ ↓ Enter로 옵션을 고른다.
+- `ac-reopen` 닫힌 combobox에서 ↓는 첫 항목, ↑는 마지막 항목을 가리키며 목록을 연다.
 - `ac-home-end` Home / End로 목록의 양 끝으로 뛴다 — **입력이 비었을 때만.** 글자가 있으면 캐럿이 가져간다.
 - `ac-virtualized` items 모드에서 목록이 길면 보이는 만큼만 DOM에 그린다.
 
@@ -49,6 +50,7 @@ Preconditions:
 - **선택 증거 읽기.** `browser_evaluate`로 `() => { const i = document.querySelector('#storybook-root input[role="combobox"]'); return { value: i.value, expanded: i.getAttribute('aria-expanded'), optionsInDom: document.querySelectorAll('[role="option"]').length }; }`. 확인된 결과: `{ value: "Banana", expanded: "false", optionsInDom: 0 }` — 입력란이 **라벨**로 채워지고 목록이 닫힌다.
 - **a11y 속성.** 목록이 열린 상태에서 `browser_snapshot`을 찍는다. `combobox "과일 검색..." [expanded]`와 `listbox` 아래 `option` 항목들이 보여야 한다.
 - **키보드 선택.** 입력란에 focus 하면 목록이 열리고 첫 항목이 active가 된다. `browser_press_key` key `ArrowDown`, 이어서 `Enter`. 확인된 결과: `ArrowDown` 뒤 `{ activedescendant: ":r0:-opt-1", pointee: "Banana/true" }`, `Enter` 뒤 `{ value: "Banana", expanded: "false", options: [] }`.
+- **닫힌 목록을 방향키로 다시 열기.** `basic`에서 ↓ → Enter로 `Banana`를 확정한 뒤(목록이 닫힌다) 다시 ↓. 확인된 결과: `{ value: "Banana", expanded: "true", activedescendant: ":r0:-opt-0", pointee: "Banana/true", options: ["Banana"], live: "1 result available." }` — 입력란에 남은 라벨이 그대로 질의라 목록이 그 한 줄로 좁혀진 채 열린다. 이어서 Ctrl+A → Backspace로 비우고 Escape로 닫은 다음 ↑. 확인된 결과: `{ expanded: "true", activedescendant: ":r0:-opt-4", pointee: "Peach/true", options: ["Apple","Banana","Orange","Grape","Peach"] }` — **↑는 마지막 항목으로 연다.** items 모드 대조군(`items-mode`, `Orange` 확정 후 ↓)도 같다: `{ expanded: "true", activedescendant: ":r0:-opt-0", pointee: "Orange/true" }`.
 - **Home / End.** 입력이 빈 상태에서 `End` 다음 `Home`. 확인된 결과: `End` → `{ activedescendant: ":r0:-opt-4", pointee: "Peach/true" }`, `Home` → `{ activedescendant: ":r0:-opt-0", pointee: "Apple/true" }`.
 - **글자가 있으면 Home/End는 캐럿의 키다.** `an`을 친 뒤 `Home`. 확인된 결과: `{ value: "an", caret: 0, options: ["Banana/true", "Orange/false"] }` — 캐럿만 앞으로 가고 active는 그대로다. 이쪽이 의도된 동작이니 실패로 보고하지 않는다.
 - **가상화.** `components-autocomplete--virtualized`로 navigate 하고 입력란을 클릭해 연 뒤 `browser_evaluate`로 `() => { const lb = document.querySelector('.md-menu__surface > [role="listbox"]'); const opts = [...document.querySelectorAll('[role="option"]')]; return { live: document.querySelector('#storybook-root [aria-live="polite"]').textContent, domRows: opts.length, firstRow: opts[0].textContent, lastRow: opts.at(-1).textContent, rowHeight: getComputedStyle(opts[0]).height, spacerHeight: getComputedStyle(lb.firstElementChild).height, listboxMaxHeight: getComputedStyle(lb).maxHeight }; }`. 확인된 결과: `{ live: "76 results available.", domRows: 9, firstRow: "Seoul", lastRow: "Jeonju", rowHeight: "48px", spacerHeight: "3648px", listboxMaxHeight: "288px" }` — 항목은 76개인데 DOM에는 9개뿐이고, 스페이서 높이 3648px = 76 × 48px가 스크롤 범위를 만든다.
@@ -62,6 +64,7 @@ Preconditions:
 ## Gotchas
 
 - **children 모드에서도 키보드로 고를 수 있다** (2026-12 확인). 예전 이 문서는 `-1` 인덱스 때문에 불가능하다고 적어 두었는데, 지금은 Root가 `filtered` 안에서 인덱스를 찾으므로 ↑ ↓와 Enter가 동작한다. 도달 불가로 보고하지 말 것.
+- **닫힌 combobox에서 방향키는 목록을 연다** (2026-12 확인). 2026-12 이전에는 children 모드에서만 ↓가 먹통이었다. 목록이 닫히면 `Option`이 전부 unmount 되어 `items`가 비는데 `move()`가 `filtered.length === 0`에서 바로 return 했기 때문이다. 값을 확정한 뒤 다시 들어갈 길이 focus와 타이핑뿐이었다. 지금은 여는 시점에 목표만 예약하고(`ActiveTarget = number | 'last'`, Select의 `FocusTarget`과 같은 모양) 항목이 등록된 뒤 Root가 실제 index로 바꾼다. **더 이상 버그로 보고하지 않는다.**
 - **`aria-activedescendant`는 실제 옵션을 가리킨다.** `:r0:-opt-<index>`가 붙은 요소가 DOM에 있고 그 요소의 `data-active`가 `"true"`다. id를 하드코딩하지 말고 입력란의 `aria-activedescendant`에서 읽어 따라간다.
 - **포커스는 입력란에 남는다.** 옵션이 mousedown을 `preventDefault()` 하기 때문이다. Select와 같은 구조다.
 - **`aria-live` 결과 수는 맞다** (2026-12 재확인: focus 직후 `5 results available.` / 옵션 5개, `an`을 친 뒤 `2 results available.` / 옵션 2개). 예전 이 문서는 `0 results.`라고 적어 두었는데 지금은 틀린 설명이다.
