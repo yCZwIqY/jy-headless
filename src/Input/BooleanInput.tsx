@@ -141,7 +141,7 @@ export const BooleanInput = forwardRef<HTMLInputElement, BooleanInputProps>(
               cursor: disabled ? 'not-allowed' : 'pointer',
             }}
           >
-            <span style={{ position: 'relative', display: 'inline-flex' }}>
+            <span style={{ position: 'relative', display: 'inline-flex', ...style }}>
               <input
                 ref={ref}
                 type='checkbox'

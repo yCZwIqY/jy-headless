@@ -110,7 +110,7 @@ describe('BooleanInput: where style lands', () => {
     expect(switchInput().style.backgroundColor).toBe('');
   });
 
-  it('PINNED BUG: with checkboxInput, the consumer style is dropped on the floor', () => {
+  it('custom checkbox: style goes to the visible wrapper, not the hidden input', () => {
     render(
       <BooleanInput
         checkboxInput={<span data-testid='box' />}
@@ -119,14 +119,18 @@ describe('BooleanInput: where style lands', () => {
       />,
     );
 
-    // `style` is destructured out of props and then overwritten by
-    // HIDDEN_INPUT_STYLE, so it reaches no element. The prop type accepts it,
-    // which is what makes this a bug rather than a documented limitation.
-    expect(checkbox().style.backgroundColor).toBe('');
-    expect(screen.getByTestId('box').style.backgroundColor).toBe('');
+    // The rule across this component is "style targets what you can see".
+    // With a custom checkbox the wrapper span is the visible box, so the
+    // consumer style lands there and beats the internal position/display.
+    const wrapper = checkbox().parentElement as HTMLElement;
+    expect(wrapper.style.backgroundColor).toBe('rgb(103, 80, 164)');
+    expect(wrapper.style.position).toBe('relative');
 
-    // The internal style DID land, so this is a clobber and not a missing
-    // style attribute.
+    // Not on the hidden input: it is opacity:0 and absolutely positioned, so
+    // a style there would be invisible and deliver nothing.
+    expect(checkbox().style.backgroundColor).toBe('');
+
+    // And the input keeps its own internal style, so nothing was displaced.
     expect(checkbox().style.opacity).toBe('0');
   });
 });
