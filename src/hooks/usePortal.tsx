@@ -88,6 +88,11 @@ const getPopoverPosition = (
   return { top, left };
 };
 
+/**
+ * pos는 getBoundingClientRect에서 나온 뷰포트 좌표다. 문서 좌표로 옮기는 것은
+ * 방향이 정해진 뒤 setPosition이 한다. 그래서 여기서 scrollY나 scrollX를 더하면
+ * 스크롤한 만큼 경계만 넓어져, 아래로 넘치는 레이어가 넘치지 않는 것으로 보인다.
+ */
 const isOutOfViewport = (pos: Position, popoverRect: DOMRect): boolean => {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
@@ -95,8 +100,8 @@ const isOutOfViewport = (pos: Position, popoverRect: DOMRect): boolean => {
   return (
     pos.top < 0 ||
     pos.left < 0 ||
-    pos.top + popoverRect.height > viewportHeight + window.scrollY ||
-    pos.left + popoverRect.width > viewportWidth + window.scrollX
+    pos.top + popoverRect.height > viewportHeight ||
+    pos.left + popoverRect.width > viewportWidth
   );
 };
 
