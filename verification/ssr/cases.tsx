@@ -14,6 +14,7 @@ import {
   Modal,
   NumberInput,
   Select,
+  Tabs,
   TextInput,
   Tooltip,
   useDebounce,
@@ -166,6 +167,23 @@ function ModalOpenCase() {
   );
 }
 
+function TabsCase() {
+  const [tab, setTab] = useState('general');
+
+  return (
+    <Tabs value={tab} onChange={setTab}>
+      <Tabs.List aria-label='설정'>
+        <Tabs.Tab value='general'>일반</Tabs.Tab>
+        <Tabs.Tab value='account' disabled>
+          계정
+        </Tabs.Tab>
+      </Tabs.List>
+      <Tabs.Panel value='general'>일반 설정</Tabs.Panel>
+      <Tabs.Panel value='account'>계정 설정</Tabs.Panel>
+    </Tabs>
+  );
+}
+
 function HooksCase() {
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [count, setCount] = useState(0);
@@ -202,6 +220,7 @@ export const SSR_CASES: SsrCase[] = [
   { name: 'Tooltip', element: <TooltipCase /> },
   { name: 'Modal, closed', element: <ModalClosedCase /> },
   { name: 'Modal, open', element: <ModalOpenCase /> },
+  { name: 'Tabs', element: <TabsCase /> },
   { name: 'useDebounce, useThrottle and usePortal', element: <HooksCase /> },
 ];
 

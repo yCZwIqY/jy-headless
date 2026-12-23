@@ -4,3 +4,4 @@ export * from './Input/index.js';
 export * from './Select/index.js';
 export * from './Autocomplete/index.js';
 export * from './Modal/index.js';
+export * from './Tabs/index.js';
