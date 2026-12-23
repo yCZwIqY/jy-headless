@@ -15,7 +15,9 @@ const meta = {
 
 **표시 위치** — 기본적으로 document.body에 렌더링합니다. 다른 요소를 사용하려면 \`rootId\`를 지정하세요. 해당 요소가 없고 \`fallbackToBody\`가 false이면 아무것도 표시하지 않습니다.
 
-**열기와 닫기** — \`visible\`로 표시 여부를 제어합니다. 아래 버튼으로 안내 문구를 열고 방향과 간격을 바꿔 보세요. 버튼에 포커스가 있을 때 Esc를 누르면 닫힙니다.`,
+**열기와 닫기** — \`visible\`로 표시 여부를 제어합니다. 아래 버튼으로 안내 문구를 열고 방향과 간격을 바꿔 보세요. 버튼에 포커스가 있을 때 Esc를 누르면 닫힙니다.
+
+**스크롤되는 컨테이너** — \`rootId\`가 \`position: relative\`인 요소를 가리키면 그 요소의 padding box가 기준이 됩니다. 컨테이너를 스크롤해도 안내 문구는 버튼에 붙어 있습니다.`,
       },
     },
   },
@@ -67,6 +69,42 @@ export const Placement: StoryObj<Args> = {
             저장 완료
           </span>,
         )}
+      </div>
+    );
+  },
+};
+
+const SCROLL_ROOT_ID = 'jyh-portal-scroll-root';
+
+export const ScrollableRoot: StoryObj<Args> = {
+  name: '스크롤되는 컨테이너 안에 띄우기',
+  args: { direction: 'bottom-center', gap: 12, autoFlip: false },
+  render: function Demo(options) {
+    const targetRef = useRef<HTMLButtonElement>(null);
+    const [visible, setVisible] = useState(false);
+    const { render } = usePortal({ ...options, targetRef, visible, rootId: SCROLL_ROOT_ID });
+
+    return (
+      <div className="jyh-hook-demo">
+        <div className="jyh-portal-scroll-root" id={SCROLL_ROOT_ID}>
+          <div className="jyh-portal-filler" />
+          <button
+            type="button"
+            className="jyh-portal-trigger"
+            ref={targetRef}
+            aria-expanded={visible}
+            onClick={() => setVisible((open) => !open)}
+          >
+            안내 {visible ? '닫기' : '열기'}
+          </button>
+          <div className="jyh-portal-filler" />
+        </div>
+        {render(
+          <span className="jyh-portal-message" role="status">
+            저장 완료
+          </span>,
+        )}
+        <small>컨테이너를 스크롤해도 안내 문구가 버튼을 따라갑니다.</small>
       </div>
     );
   },

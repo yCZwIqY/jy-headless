@@ -42,6 +42,25 @@
   place-items: center;
   min-height: 210px;
 }
+.jyh-portal-scroll-root {
+  position: relative;
+  overflow: auto;
+  width: 264px;
+  height: 200px;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+/* 포털 wrapper가 이 컨테이너의 직계 자식이 되므로 자식 선택자로 여백을 주지 않는다. */
+.jyh-portal-filler {
+  height: 140px;
+  margin: 16px;
+  border-radius: 9px;
+  background: var(--md-sys-color-primary-container);
+}
+.jyh-portal-scroll-root .jyh-portal-trigger {
+  margin: 16px;
+}
 .jyh-portal-message {
   display: block;
   padding: 8px 12px;
