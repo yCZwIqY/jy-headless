@@ -1,0 +1,90 @@
+# 변경 이력
+
+형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고 버전은
+[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 0.x 동안에는 minor를 올릴 때도
+호환성이 깨질 수 있습니다. semver가 어떤 표면을 덮는지는
+[README의 버저닝](README.md#버저닝)에 적혀 있습니다.
+
+## [Unreleased]
+
+### Added
+
+- `Modal`. 네이티브 `<dialog>`를 `showModal()`로 엽니다. top layer 배치와 배경 inert,
+  포커스 가둠, Esc 키, 닫은 뒤 포커스 복귀는 브라우저가 합니다. `Modal.Title`을 넣으면
+  dialog에 `aria-labelledby`가 붙고, `closedBy`로 Esc·바깥 클릭·닫기 버튼 중 무엇으로
+  닫을지 고릅니다.
+- `Select.Options`와 `Autocomplete.Options`의 `autoFlip`. 목록이 트리거 아래에 다 들어가지
+  않으면 위로 뒤집습니다. 기본값은 `true`이고, 열리는 방향에 맞춰 화살표나 애니메이션을
+  직접 그린다면 끕니다.
+
+### Fixed
+
+- `usePortal`: 페이지가 스크롤된 상태에서 autoFlip이 화면 밖 여부를 잘못 읽어 뒤집히지
+  않던 문제.
+- `Modal`: 조건부로 넣은 `Modal.Title`이 사라진 뒤에도 dialog의 `aria-labelledby`가 없는
+  id를 가리키던 문제.
+- `moduleResolution: node16`인 TypeScript 소비자가 `dist/index.d.ts`의 확장자 없는 상대
+  경로를 따라가지 못해 `TS2305 has no exported member`로 멈추던 문제
+  ([#16](https://github.com/yCZwIqY/jy-headless/pull/16)).
+
+### Changed
+
+- 발행 경로가 루트 하나로 줄었습니다. `dist/`에서 발행하던 경로와 `setupPackage.mjs`가
+  빠지고, 발행되는 매니페스트에 `type: module`, `peerDependencies`, `sideEffects: false`가
+  모두 들어갑니다. 발행될 tarball을 `publint`와 `arethetypeswrong`에 걸어 이 부류가
+  재발하지 않게 합니다 ([#14](https://github.com/yCZwIqY/jy-headless/pull/14),
+  [#15](https://github.com/yCZwIqY/jy-headless/pull/15)).
+- 테스트와 타입 검사가 머지와 발행을 막습니다. 태그를 밀어도 검사가 빨간색이면 npm에
+  올라가지 않습니다 ([#13](https://github.com/yCZwIqY/jy-headless/pull/13)).
+
+## [0.6.0] - 2026-12-22
+
+### Changed
+
+- **호환성 깨짐.** props 타입을 판별 유니온으로 정리했습니다. 단일 선택 `Select`의 `value`는
+  배열이 아니라 `string | null`이고 `onChange`는 값 하나를 받습니다. `BooleanInput`은
+  체크박스에 스위치 prop을 넘기면 타입 에러가 납니다. 원래 아무 일도 하지 않던 조합이라
+  런타임 동작은 그대로입니다.
+- **호환성 깨짐.** `Tooltip`의 `targetId`와 `domNode`는 `rootId`로, `key`는 `portalKey`로
+  이름이 바뀌었습니다. 셋 다 원래 효과가 없었으므로 동작은 달라지지 않습니다.
+- **호환성 깨짐.** `Select`가 키 이벤트를 `document`가 아니라 트리거에서 받습니다. Select
+  바깥에서 일어난 방향키는 더 이상 목록을 움직이지 않습니다. 트리거는
+  `role="combobox"`에 `tabIndex` 0으로 탭 순서에 들어갑니다.
+- Storybook을 8.5에서 11로 올리고 예제에 Material Design 3 스킨을 입혔습니다. 첫 화면에
+  Introduction 페이지가 생겼습니다. 스토리 소스는 발행되는 선언에서 빠집니다.
+
+### Added
+
+- `Select` 키보드 조작. Enter·Space로 열고 닫기, ↓로 열며 첫 항목·↑로 열며 마지막 항목,
+  ↑↓ 이동, Home·End로 양 끝, Enter 확정, Escape와 Tab으로 닫기.
+- `Autocomplete`에서 Home·End로 목록 양 끝으로 이동.
+- `BooleanInput` 스위치의 트랙과 thumb에 class를 붙이는 prop.
+
+### Fixed
+
+- 호출자가 넘긴 prop이 내부 동작을 덮어쓰던 문제. 호출자 핸들러는 이제 내부 동작 뒤에
+  합성됩니다.
+- `Autocomplete`: `items` 모드가 옵션을 하나도 렌더하지 않던 문제. children 모드가 키보드와
+  a11y 모델에서 빠져 있던 문제. children 모드에서 고른 값을 지울 수 없고, 값을 고른 뒤
+  ↓로 목록을 다시 열 수 없던 문제. `Option`이 호출자의 `onMouseEnter`·`onMouseDown`을
+  버리던 문제.
+- `Select`: 전역 키 입력을 삼키고 Enter로 선택할 수 없던 문제. 트리거가 `role="button"`인
+  채 `aria-activedescendant`를 달던 문제.
+- `TextInput`: 입력 가드가 값을 지우는 편집까지 막아 입력란이 얼어붙던 문제. `validator`가
+  문자열을 돌려줬을 때 "유효함 + 에러 메시지"로 보고되던 문제.
+- `BooleanInput`: `checkboxInput`을 쓰면 소비자가 넘긴 `style`이 사라지던 문제.
+- `usePortal`: `visible`인 채로 mount한 레이어가 좌상단에 박히던 문제. `gap`이 bottom 계열
+  방향에서 타겟을 덮던 문제.
+
+## 0.6.0 이전
+
+이 파일은 0.6.0까지만 거슬러 적습니다. 그 아래를 사용자 기준으로 묶어 적을 근거가
+없습니다. `v0.4.1` 태그가 `main`의 조상이 아니라서 0.5.0 이전 이력이 지금의 기본 브랜치에
+한 줄로 이어지지 않고, 당시 커밋 제목도 어떤 버전에 담겨 나갔는지를 말해 주지 않습니다.
+추측해서 채우는 대신 비워 둡니다.
+
+[릴리스 목록](https://github.com/yCZwIqY/jy-headless/releases)과 태그 사이의 `git log`가
+남아 있는 전부입니다.
+
+[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.6.0...main
+[0.6.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.5.0...v0.6.0
