@@ -89,8 +89,8 @@ const getPopoverPosition = (
 };
 
 /**
- * pos는 getBoundingClientRect에서 나온 뷰포트 좌표다. 문서 좌표로 옮기는 것은
- * 방향이 정해진 뒤 setPosition이 한다. 그래서 여기서 scrollY나 scrollX를 더하면
+ * pos는 getBoundingClientRect에서 나온 뷰포트 좌표다. 기준 박스 좌표로 옮기는
+ * 것은 방향이 정해진 뒤 toContainingBlockCoords가 한다. 여기서 scrollY나 scrollX를 더하면
  * 스크롤한 만큼 경계만 넓어져, 아래로 넘치는 레이어가 넘치지 않는 것으로 보인다.
  */
 const isOutOfViewport = (pos: Position, popoverRect: DOMRect): boolean => {
@@ -103,6 +103,49 @@ const isOutOfViewport = (pos: Position, popoverRect: DOMRect): boolean => {
     pos.top + popoverRect.height > viewportHeight ||
     pos.left + popoverRect.width > viewportWidth
   );
+};
+
+/**
+ * 절대 위치한 요소의 `top`/`left`가 실제로 기준하는 박스. null이면 기준이
+ * initial containing block이라 문서 좌표를 쓴다.
+ *
+ * `offsetParent`는 containing block을 만드는 속성을 모두 반영한다. `position`
+ * 뿐 아니라 `transform`, `filter`, `backdrop-filter`, `contain`, `perspective`,
+ * `will-change`가 걸린 static 요소도 돌려준다. 다만 그런 조상이 하나도 없으면
+ * 대신 `body`를 돌려주는데, 그 body는 기준이 아니라 빈자리 표시다. static이고
+ * transform도 없는 body만 걸러내면 나머지는 그대로 믿어도 된다.
+ */
+const getContainingBlock = (floatingEl: HTMLElement): HTMLElement | null => {
+  const offsetParent = floatingEl.offsetParent;
+  if (!(offsetParent instanceof HTMLElement)) return null;
+  if (offsetParent !== offsetParent.ownerDocument.body) return offsetParent;
+
+  const { position, transform } = getComputedStyle(offsetParent);
+
+  return position === 'static' && transform === 'none' ? null : offsetParent;
+};
+
+/**
+ * 뷰포트 좌표를 wrapper의 `top`/`left`가 쓰는 좌표로 옮긴다.
+ *
+ * 기준 박스가 있으면 원점은 그 요소의 padding box이고, 내용이 스크롤한 만큼
+ * 되감아야 제자리에 선다. 기준 박스가 없을 때만 문서 좌표라서 페이지 스크롤을
+ * 더한다. `rootId`가 가리키는 요소가 containing block이면 페이지 스크롤은 아무
+ * 것도 뜻하지 않는다.
+ */
+const toContainingBlockCoords = (pos: Position, floatingEl: HTMLElement): Position => {
+  const containingBlock = getContainingBlock(floatingEl);
+
+  if (!containingBlock) {
+    return { top: pos.top + window.scrollY, left: pos.left + window.scrollX };
+  }
+
+  const originRect = containingBlock.getBoundingClientRect();
+
+  return {
+    top: pos.top - originRect.top - containingBlock.clientTop + containingBlock.scrollTop,
+    left: pos.left - originRect.left - containingBlock.clientLeft + containingBlock.scrollLeft,
+  };
 };
 
 const resolvePortalRoot = (rootId?: string, fallbackToBody = true): HTMLElement | null => {
@@ -173,10 +216,7 @@ const usePopoverPosition = ({
       }
     }
 
-    setPosition({
-      top: calculatedPosition.top + window.scrollY,
-      left: calculatedPosition.left + window.scrollX,
-    });
+    setPosition(toContainingBlockCoords(calculatedPosition, floatingEl));
   }, [floatingEl, targetRef, direction, gap, autoFlip]);
 
   return position;

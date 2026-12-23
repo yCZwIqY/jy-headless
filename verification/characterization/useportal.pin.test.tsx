@@ -402,6 +402,100 @@ describe('usePortal — autoFlip measures the viewport, not the document', () =>
   });
 });
 
+/*
+ * The wrapper is `position: absolute`, so its `top`/`left` are read against its
+ * containing block. Adding the page scroll is only right when that containing
+ * block is the initial one, which is the `document.body` default. A `rootId`
+ * that names an element with `position: relative` (or a transform, a filter, or
+ * `contain`) moves the origin to that element's padding box and takes the
+ * element's own scroll with it, and the page scroll stops meaning anything.
+ *
+ * jsdom has no layout, so none of that shape exists here: `offsetParent` is
+ * always null and `clientTop`/`scrollTop` are always 0. The helper below hands
+ * one host the shape a browser gives a bordered, scrolled, positioned
+ * container. The numbers it pins are the ones the browser measurement in the
+ * PR reproduces.
+ */
+describe('usePortal — a rootId whose element is the containing block', () => {
+  const HOST = { top: 100, left: 50, width: 300, height: 220 };
+  const HOST_BORDER = 2;
+  const HOST_SCROLL = { top: 30, left: 15 };
+
+  let host: HTMLElement;
+  let restoreOffsetParent = () => {};
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    host.id = 'portal-host';
+    document.body.appendChild(host);
+
+    for (const [key, value] of Object.entries({
+      clientTop: HOST_BORDER,
+      clientLeft: HOST_BORDER,
+      scrollTop: HOST_SCROLL.top,
+      scrollLeft: HOST_SCROLL.left,
+    })) {
+      Object.defineProperty(host, key, { value, configurable: true });
+    }
+
+    const saved = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.parentElement === host ? host : null;
+      },
+    });
+    restoreOffsetParent = () => {
+      if (saved) Object.defineProperty(HTMLElement.prototype, 'offsetParent', saved);
+    };
+
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === host) return makeRect(HOST);
+        if (this.dataset.role === 'anchor') return makeRect(TARGET);
+        return makeRect({ top: 0, left: 0, ...POPOVER });
+      });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    restoreOffsetParent();
+    host.remove();
+  });
+
+  /** The padding box origin, which is where `top: 0` lands. */
+  const originTop = HOST.top + HOST_BORDER;
+  const originLeft = HOST.left + HOST_BORDER;
+
+  test('offsets run from the host padding box and unwind the host scroll', () => {
+    renderTree(<Probe rootId='portal-host' direction='bottom-center' gap={GAP} autoFlip={false} />);
+
+    expect(host.contains(payload() as Node)).toBe(true);
+    expect(placedAt()).toEqual({
+      top: targetBottom + GAP - originTop + HOST_SCROLL.top,
+      left: targetCentreX - POPOVER.width / 2 - originLeft + HOST_SCROLL.left,
+    });
+  });
+
+  test('the page scroll stays out of it', () => {
+    const restoreWindow = stubWindow({ scrollX: 400, scrollY: 500 });
+
+    try {
+      renderTree(
+        <Probe rootId='portal-host' direction='bottom-center' gap={GAP} autoFlip={false} />,
+      );
+
+      expect(placedAt().top).toBe(targetBottom + GAP - originTop + HOST_SCROLL.top);
+      expect(placedAt().left).toBe(
+        targetCentreX - POPOVER.width / 2 - originLeft + HOST_SCROLL.left,
+      );
+    } finally {
+      restoreWindow();
+    }
+  });
+});
+
 describe('usePortal — positioning wrapper', () => {
   test('content is wrapped in an absolutely positioned span', () => {
     renderTree(<Probe />);
