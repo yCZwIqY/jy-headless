@@ -1,5 +1,5 @@
 import { HTMLAttributes, ReactNode } from 'react';
-import { TextInputProps } from '../Input/TextInput.type';
+import { TextInputProps } from '../Input/TextInput.type.js';
 
 export type AutocompleteItem = {
   value: string;

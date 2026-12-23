@@ -1,6 +1,6 @@
-import { TooltipProps } from './Tooltip.type';
+import { TooltipProps } from './Tooltip.type.js';
 import { useRef, useState } from 'react';
-import { usePortal } from '../hooks';
+import { usePortal } from '../hooks/index.js';
 
 /**
  * 범용 Tooltip 컴포넌트

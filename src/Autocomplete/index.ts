@@ -1,2 +1,2 @@
-export * from './Autocomplete';
-export * from './Autocomplete.type';
+export * from './Autocomplete.js';
+export * from './Autocomplete.type.js';

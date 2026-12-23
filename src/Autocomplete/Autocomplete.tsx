@@ -16,9 +16,9 @@ import type {
   AutocompleteOptionProps,
   AutocompleteOptionsProps,
   AutocompleteProps,
-} from './Autocomplete.type';
-import { TextInput } from '../Input';
-import { usePortal } from '../hooks';
+} from './Autocomplete.type.js';
+import { TextInput } from '../Input/index.js';
+import { usePortal } from '../hooks/index.js';
 
 /**
  * active 대상. `filtered` 안의 index이고 -1은 아무것도 가리키지 않는다.

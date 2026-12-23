@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { ModalCloseProps, ModalProps, ModalTitleProps } from './Modal.type';
+import { ModalCloseProps, ModalProps, ModalTitleProps } from './Modal.type.js';
 
 /**
  * Modal 내부 공유용 Context

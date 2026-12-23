@@ -1,6 +1,6 @@
-import { NumberInputProps } from './NumberInput.type';
+import { NumberInputProps } from './NumberInput.type.js';
 import { ChangeEvent } from 'react';
-import { TextInput } from './TextInput';
+import { TextInput } from './TextInput.js';
 
 /**
  * 숫자 전용 Input 컴포넌트

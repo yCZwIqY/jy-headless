@@ -1,2 +1,2 @@
-export * from './Select';
-export * from './Select.type';
+export * from './Select.js';
+export * from './Select.type.js';
