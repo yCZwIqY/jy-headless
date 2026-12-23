@@ -222,6 +222,93 @@ describe('Modal — the accessible name', () => {
   });
 });
 
+/**
+ * The element the dialog names, or null when it names none.
+ *
+ * An `aria-labelledby` whose idref resolves to nothing is worse than no name at
+ * all: the attribute claims a name exists and the caller's own fallback is
+ * shadowed, so a screen reader announces the dialog with no name and nothing
+ * the caller passes can repair it.
+ */
+const namedBy = () => {
+  const idref = dialog().getAttribute('aria-labelledby');
+  return idref === null ? null : document.getElementById(idref);
+};
+
+/** A Modal whose Titles come and go while the dialog itself stays mounted. */
+function TogglingTitles({ titles, labelledBy }: { titles: number; labelledBy?: string }) {
+  return (
+    <Modal open onClose={() => {}} aria-labelledby={labelledBy}>
+      {Array.from({ length: titles }, (_, i) => (
+        <Modal.Title key={i}>제목 {i + 1}</Modal.Title>
+      ))}
+      <p>본문</p>
+    </Modal>
+  );
+}
+
+/*
+ * A conditional Title, a Title swapped for a different node, and a step-wise
+ * dialog all unmount a Title while the Modal stays open. The name has to follow.
+ */
+describe('Modal — the name follows a Title that comes and goes', () => {
+  test('losing the Title stops the dialog naming an element that is gone', () => {
+    const { rerender } = render(<TogglingTitles titles={1} />);
+    const titleId = screen.getByText('제목 1').id;
+
+    rerender(<TogglingTitles titles={0} />);
+
+    expect(document.getElementById(titleId)).toBeNull();
+    expect(dialog()).not.toHaveAttribute('aria-labelledby');
+  });
+
+  test('a caller aria-labelledby takes the name back when the Title goes', () => {
+    const tree = (titles: number) => (
+      <>
+        <h2 id="outside-title">바깥 제목</h2>
+        <TogglingTitles titles={titles} labelledBy="outside-title" />
+      </>
+    );
+    const { rerender } = render(tree(1));
+    expect(namedBy()).toHaveTextContent('제목 1');
+
+    rerender(tree(0));
+
+    expect(namedBy()).toHaveTextContent('바깥 제목');
+  });
+
+  test('a Title that comes back takes the name back with it', () => {
+    const { rerender } = render(<TogglingTitles titles={1} />);
+    rerender(<TogglingTitles titles={0} />);
+
+    rerender(<TogglingTitles titles={1} />);
+
+    expect(dialog()).toHaveAttribute('aria-labelledby', screen.getByText('제목 1').id);
+    expect(namedBy()).toHaveTextContent('제목 1');
+  });
+
+  // Two Titles share one id, which the docs tell callers not to do but nothing
+  // stops. Losing one of them must not strip the name the other still provides.
+  test('with two Titles, losing one leaves the dialog named by the survivor', () => {
+    const { rerender } = render(<TogglingTitles titles={2} />);
+
+    rerender(<TogglingTitles titles={1} />);
+
+    expect(screen.queryByText('제목 2')).toBeNull();
+    expect(namedBy()).toHaveTextContent('제목 1');
+  });
+
+  test('StrictMode, which mounts every effect twice, settles on the Title', () => {
+    render(
+      <StrictMode>
+        <TogglingTitles titles={1} />
+      </StrictMode>,
+    );
+
+    expect(namedBy()).toHaveTextContent('제목 1');
+  });
+});
+
 describe('Modal — closedBy reaches the element', () => {
   test('the default is closerequest, the modal default', () => {
     render(<TitledHarness open onClose={() => {}} />);
