@@ -2,7 +2,7 @@
 
 키보드 탐색과 포커스 처리, 입력값 검증을 지원하는 React 컴포넌트 라이브러리입니다. 기본 스타일이 없어 프로젝트에서 쓰는 CSS로 디자인을 입힐 수 있습니다.
 
-[Storybook에서 체험하기](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/introduction--docs) · [npm](https://www.npmjs.com/package/jy-headless) · [릴리즈 노트](https://github.com/yCZwIqY/jy-headless/releases)
+[Storybook에서 체험하기](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/) · [npm](https://www.npmjs.com/package/jy-headless) · [릴리즈 노트](https://github.com/yCZwIqY/jy-headless/releases)
 
 ## 시작하기
 
@@ -93,12 +93,12 @@ Tab으로 메뉴에 포커스를 옮긴 뒤 방향키로 항목을 탐색하세�
 
 | 컴포넌트 | 용도 | 예제 |
 | --- | --- | --- |
-| [TextInput](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-input-textinput--docs) | 글자 수와 입력 형식을 제한하거나 유효성을 검사합니다. | 닉네임, 비밀번호 검사 |
-| [NumberInput](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-input-numberinput--docs) | 숫자의 최댓값을 제한하고 천 단위 구분자를 표시합니다. | 결제 금액, 주문 수량 |
-| [BooleanInput](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-input-booleaninput--docs) | 체크박스나 스위치로 두 가지 상태를 전환합니다. | 약관 동의, 알림 설정 |
-| [Select](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-select--docs) | 목록에서 하나 또는 여러 항목을 선택합니다. | 과일 선택, 여러 항목 선택 |
-| [Autocomplete](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-autocomplete--docs) | 검색어에 맞는 항목을 보여 줍니다. 긴 목록은 가상화할 수 있습니다. | 과일 검색, 도시 검색 |
-| [Tooltip](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/components-tooltip--docs) | 요소에 마우스를 올리면 보충 설명을 표시합니다. | 방향별 배치, 자동 저장 안내 |
+| [TextInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-textinput--docs) | 글자 수와 입력 형식을 제한하거나 유효성을 검사합니다. | 닉네임, 비밀번호 검사 |
+| [NumberInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-numberinput--docs) | 숫자의 최댓값을 제한하고 천 단위 구분자를 표시합니다. | 결제 금액, 주문 수량 |
+| [BooleanInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-booleaninput--docs) | 체크박스나 스위치로 두 가지 상태를 전환합니다. | 약관 동의, 알림 설정 |
+| [Select](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-select--docs) | 목록에서 하나 또는 여러 항목을 선택합니다. | 과일 선택, 여러 항목 선택 |
+| [Autocomplete](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-autocomplete--docs) | 검색어에 맞는 항목을 보여 줍니다. 긴 목록은 가상화할 수 있습니다. | 과일 검색, 도시 검색 |
+| [Tooltip](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-tooltip--docs) | 요소에 마우스를 올리면 보충 설명을 표시합니다. | 방향별 배치, 자동 저장 안내 |
 
 ## 유틸리티 훅
 
@@ -106,9 +106,9 @@ Tab으로 메뉴에 포커스를 옮긴 뒤 방향키로 항목을 탐색하세�
 
 | 훅 | 언제 사용하나요? |
 | --- | --- |
-| [useDebounce](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/hooks-usedebounce--docs) | 사용자가 입력을 멈춘 뒤 마지막 검색어로 한 번만 검색할 때 |
-| [useThrottle](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/hooks-usethrottle--docs) | 스크롤이나 클릭이 이어지는 동안 일정한 간격으로 화면을 갱신할 때 |
-| [usePortal](https://main--6795bdd4b570ec0f79b87452.chromatic.com/?path=/docs/hooks-useportal--docs) | 버튼을 기준으로 메뉴나 안내 문구의 위치와 간격을 정할 때 |
+| [useDebounce](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/hooks-usedebounce--docs) | 사용자가 입력을 멈춘 뒤 마지막 검색어로 한 번만 검색할 때 |
+| [useThrottle](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/hooks-usethrottle--docs) | 스크롤이나 클릭이 이어지는 동안 일정한 간격으로 화면을 갱신할 때 |
+| [usePortal](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/hooks-useportal--docs) | 버튼을 기준으로 메뉴나 안내 문구의 위치와 간격을 정할 때 |
 
 ### 입력을 멈추면 검색하기
 
