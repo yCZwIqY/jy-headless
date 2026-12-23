@@ -182,13 +182,6 @@ Storybook 스토리 네 개 이상, 그리고 `verify-jy-headless`로 실제 브
 
 ## 1.0을 올리기 전에 남는 결정
 
-- `moduleResolution: node16`인 TypeScript 소비자가 이 패키지를 쓰지 못한다.
-  `dist/index.d.ts`가 `export * from './hooks'`처럼 확장자 없는 상대 경로를 쓰고,
-  node16 ESM 해석은 그것을 따라가지 않는다. 소비자 쪽에서는
-  `TS2305 has no exported member 'Modal'`로 보인다. 고치려면 `src/`의 barrel
-  여섯 개에 `.js`를 붙이고 jest의 `moduleNameMapper`를 함께 손봐야 한다.
-  그동안 `scripts/lint-pack.mjs`가 `attw`의 `internal-resolution-error` 하나를
-  꺼 두고 있다. 고치는 PR이 그 줄을 지운다.
 - `useSelectContext`가 export돼 있다. 내부 Context가 공개 API가 된다. 의도한
   것이면 문서에 적고, 아니면 1.0 전에 뺀다.
 - `Select.Options`와 `Autocomplete.Options`의 `direction`, `gap`, `rootId`,

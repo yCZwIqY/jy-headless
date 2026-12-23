@@ -3,7 +3,7 @@ import {
   BooleanInputCheckboxProps,
   BooleanInputProps,
   BooleanInputSwitchProps,
-} from './BooleanInput.type';
+} from './BooleanInput.type.js';
 
 /**
  * 구현 하나가 보는 모양. 공개 유니온의 두 갈래를 합친 것이다.

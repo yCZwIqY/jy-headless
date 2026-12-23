@@ -1,6 +1,6 @@
 import React, { ChangeEvent, FocusEvent, forwardRef, useMemo, useRef, useState } from 'react';
-import { TextInputProps } from './TextInput.type';
-import { useDebounce, useThrottle } from '../hooks';
+import { TextInputProps } from './TextInput.type.js';
+import { useDebounce, useThrottle } from '../hooks/index.js';
 
 function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
   return (value: T) => {

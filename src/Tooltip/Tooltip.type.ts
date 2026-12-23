@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Direction } from '../hooks';
+import { Direction } from '../hooks/index.js';
 
 export interface TooltipProps {
   /** 툴팁을 띄울 대상 요소 */

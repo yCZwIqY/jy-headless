@@ -1,3 +1,3 @@
-export * from './usePortal';
-export * from './useDebounce';
-export * from './useThrottle';
+export * from './usePortal.js';
+export * from './useDebounce.js';
+export * from './useThrottle.js';
