@@ -164,6 +164,49 @@ export function SearchBox({ onSearch }: SearchBoxProps) {
 
 </details>
 
+## 브라우저 지원 범위
+
+React 18 또는 19가 도는 최신 브라우저를 대상으로 합니다. 이 라이브러리는 스타일을 들고
+있지 않으므로, 아래 두 줄은 컴포넌트가 쓰는 플랫폼 기능과 그것이 없는 브라우저에서
+무엇이 남는지를 말합니다. 둘 다 점진적 향상이라 기능이 사라지지는 않습니다.
+
+| 플랫폼 기능 | 쓰는 곳 | 없는 브라우저에서 | 어디가 아직 없나 |
+| --- | --- | --- | --- |
+| `<dialog closedby>` | `Modal`의 `closedBy="any"` 바깥 클릭 | `Modal`이 포인터 좌표로 바깥인지 직접 판정합니다. 누른 지점과 뗀 지점이 모두 바깥일 때만 닫아서, 내용에서 시작한 드래그가 바깥에서 끝나도 선택이 살아남습니다 | Safari |
+| 스크롤 컨테이너가 아닌 요소의 `overscroll-behavior` | 모달이 열린 동안 배경 스크롤 막기 | 모달 안에서 끝까지 굴리거나 backdrop 위에서 굴리면 뒤 페이지가 따라 움직입니다 | Safari |
+
+`closedby` 폴백은 `'closedBy' in HTMLDialogElement.prototype`으로 켜고 끕니다. 런타임 탐지라
+브라우저가 속성을 받는 순간 폴백이 스스로 빠지고, 이 문서를 고칠 필요도 없습니다. 속성이
+있는 브라우저에서는 폴백이 아예 붙지 않아 네이티브 동작과 겹치지 않습니다.
+
+배경 스크롤은 라이브러리가 아니라 소비자의 CSS가 막습니다. 예제가 쓰는 두 규칙은
+`dialog:modal { overscroll-behavior: contain }`과
+`dialog::backdrop { overflow: hidden; overscroll-behavior: contain }`입니다. `::backdrop`의
+`overflow`를 바꾸는 쪽이 중요합니다. 기본값 `visible`이면 스크롤 컨테이너가 아니라서
+`overscroll-behavior`가 아예 읽히지 않습니다. `html`이나 `body`에 `overflow: hidden`을 거는
+방법은 쓰지 마세요. 스크롤바가 사라지면서 페이지가 가로로 흔들리고 스크롤 위치가 튑니다.
+
+## 버저닝
+
+[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 0.x 동안에는 minor를 올릴 때도
+호환성이 깨질 수 있고, 깨지는 변경은 [CHANGELOG.md](CHANGELOG.md)에 표시합니다.
+
+semver가 지키는 표면은 다음 셋입니다.
+
+- 패키지 루트(`jy-headless`)에서 export하는 이름과 그 props 타입.
+- 컴포넌트가 내보내는 접근성 계약. `role`, `aria-*`, 키보드 조작, `data-focused`처럼
+  문서에 적힌 선택자.
+- `onChange` 계열 콜백이 넘기는 값의 모양.
+
+지키지 않는 것도 적어 둡니다. 문서에 없는 DOM 구조와 class 이름, Storybook 예제 스킨의
+CSS, `dist/` 안쪽 파일 경로입니다. `exports`에 있는 진입점은 `.` 하나이므로 서브패스
+import는 지원 대상이 아닙니다.
+
+`useSelectContext`와 `useModalContext`가 루트에서 export돼 있습니다. 내부 Context를 공개
+API로 둘지는 아직 정하지 않았고, 1.0 전에 결정합니다.
+[docs/road-to-1.0.md](docs/road-to-1.0.md)의 "1.0을 올리기 전에 남는 결정"에 같은 항목이
+있습니다. 지금 이 둘에 기대는 코드는 1.0에서 깨질 수 있습니다.
+
 ## 라이선스
 
-MIT
+MIT. 전문은 [LICENSE](LICENSE)에 있습니다.
