@@ -110,6 +110,74 @@ export const ControlledInput: Story = {
   },
 };
 
+/*
+ * 뒤집기는 화면 경계에 닿아야만 보인다. layout을 fullscreen으로 바꾸고 입력란을
+ * 바닥에 붙여, 목록이 아래로 펼칠 자리가 없는 상황을 만든다. 가운데 정렬인
+ * 기본 layout에서는 어느 쪽으로도 자리가 남아 아무 일도 일어나지 않는다.
+ */
+type AutoFlipArgs = { autoFlip: boolean };
+
+export const AutoFlip: StoryObj<AutoFlipArgs> = {
+  name: '공간이 부족할 때 위로 열기',
+  args: { autoFlip: true },
+  argTypes: {
+    autoFlip: {
+      description:
+        '목록이 입력란 아래에 다 들어가지 않으면 위로 뒤집습니다. 끄면 자리가 모자라도 아래에 그대로 두어 화면 밖으로 잘립니다.',
+      control: 'boolean',
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          '입력란을 화면 맨 아래에 두었습니다. 기본값에서는 목록이 위로 열리고, `autoFlip`을 끄면 아래로 열려 잘리는 것을 확인할 수 있습니다.',
+      },
+    },
+  },
+  render: function Demo({ autoFlip }) {
+    const [value, setValue] = useState<string | null>(null);
+
+    return (
+      <div
+        style={{
+          boxSizing: 'border-box',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'flex-end',
+          padding: 16,
+        }}
+      >
+        <div className="md-combobox">
+          <Autocomplete value={value} onChange={setValue}>
+            <div className="md-field">
+              <div className="md-field__box">
+                <Autocomplete.Input
+                  aria-label="과일"
+                  className="md-field__input"
+                  placeholder="과일 검색..."
+                />
+                <label className="md-field__label">과일</label>
+              </div>
+            </div>
+            <Autocomplete.Options className="md-menu__surface" autoFlip={autoFlip}>
+              {OPTIONS.map((o) => (
+                <Autocomplete.Option
+                  key={o.value}
+                  className="md-menu__item"
+                  value={o.value}
+                  label={o.label}
+                />
+              ))}
+            </Autocomplete.Options>
+          </Autocomplete>
+        </div>
+      </div>
+    );
+  },
+};
+
 export const CustomStyled: Story = {
   name: '검색 결과 꾸미기',
   parameters: {
