@@ -11,6 +11,7 @@ import { ReactElement, useRef, useState } from 'react';
 import {
   Autocomplete,
   BooleanInput,
+  Disclosure,
   Modal,
   NumberInput,
   Select,
@@ -184,6 +185,21 @@ function TabsCase() {
   );
 }
 
+/**
+ * A collapsed disclosure. The panel is in the server markup with `hidden` on
+ * it, which is what separates this component from `Tabs` on the server too.
+ */
+function DisclosureCase() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure open={open} onOpenChange={setOpen}>
+      <Disclosure.Button>자세히</Disclosure.Button>
+      <Disclosure.Panel>배송은 2~3일 걸립니다</Disclosure.Panel>
+    </Disclosure>
+  );
+}
+
 function HooksCase() {
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [count, setCount] = useState(0);
@@ -221,6 +237,7 @@ export const SSR_CASES: SsrCase[] = [
   { name: 'Modal, closed', element: <ModalClosedCase /> },
   { name: 'Modal, open', element: <ModalOpenCase /> },
   { name: 'Tabs', element: <TabsCase /> },
+  { name: 'Disclosure', element: <DisclosureCase /> },
   { name: 'useDebounce, useThrottle and usePortal', element: <HooksCase /> },
 ];
 

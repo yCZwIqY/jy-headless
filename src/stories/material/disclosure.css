@@ -1,0 +1,65 @@
+.md-disclosure {
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 86vw);
+  max-width: 100%;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+  box-shadow: var(--demo-shadow);
+  overflow: hidden;
+  font: var(--demo-font);
+  color: var(--md-sys-color-on-surface);
+}
+.md-disclosure + .md-disclosure {
+  margin-block-start: 8px;
+}
+.md-disclosure__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 12px 14px;
+  font: var(--demo-font);
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  text-align: start;
+  cursor: pointer;
+}
+.md-disclosure__button:hover {
+  background: var(--md-sys-color-surface-container-low);
+}
+.md-disclosure__button:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+.md-disclosure__button[aria-expanded='true'] {
+  color: var(--md-sys-color-primary);
+}
+.md-disclosure__chevron {
+  flex: none;
+  color: var(--md-sys-color-secondary);
+  transition: transform 120ms ease;
+}
+.md-disclosure__button[aria-expanded='true'] .md-disclosure__chevron {
+  transform: rotate(180deg);
+}
+.md-disclosure__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-block-start: 1px solid var(--demo-border);
+  padding: 12px 14px;
+}
+/*
+ * `hidden`은 UA 스타일시트의 `display: none`이라 특정도가 가장 낮다. 위에서
+ * 패널에 `display: flex`를 주는 순간 접힌 패널이 그대로 보이게 되므로, 그
+ * 규칙을 쓰는 쪽이 이 한 줄을 같이 가진다.
+ */
+.md-disclosure__panel[hidden] {
+  display: none;
+}
