@@ -1,0 +1,4 @@
+#!/bin/sh
+# 커밋 메시지가 사람이 읽을 글인지 본다. 규칙은 scripts/lint-prose.mjs에 있다.
+# 이 훅은 `pnpm install`의 prepare가 core.hooksPath를 .githooks로 걸면서 붙는다.
+exec node "$(git rev-parse --show-toplevel)/scripts/lint-prose.mjs" --commit-msg "$1"

@@ -37,7 +37,18 @@ export type SelectProps = SelectSingleProps | SelectMultipleProps;
 /**
  * Options 컨테이너 props
  */
-export interface SelectOptionsProps extends HTMLAttributes<HTMLDivElement> {}
+export interface SelectOptionsProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * 목록이 트리거 아래에 다 들어가지 않으면 위로 뒤집습니다.
+   *
+   * 뒤집어도 화면을 벗어나면 원래 방향에 그대로 둡니다. 열리는 방향에 맞춰
+   * 애니메이션이나 화살표를 직접 그린다면, 방향이 말없이 바뀌지 않도록
+   * 꺼 두세요.
+   *
+   * @default true
+   */
+  autoFlip?: boolean;
+}
 
 /**
  * 개별 Option props

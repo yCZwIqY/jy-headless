@@ -1,0 +1,111 @@
+/*
+ * 모달이 열려 있는 동안 뒤 페이지가 스크롤되지 않게 막는다. showModal()은 배경을
+ * inert로 만들지만 스크롤은 막지 않아서, 두 규칙이 없으면 backdrop 위에서 굴리거나
+ * 모달 안에서 끝까지 굴렸을 때 뒤 페이지가 따라 움직인다.
+ *
+ * html이나 body에 overflow: hidden이나 position: fixed를 거는 방법은 쓰지 않는다.
+ * 스크롤바가 사라지면서 페이지가 가로로 흔들리고 스크롤 위치가 튄다.
+ */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  /* ::backdrop의 기본값은 overflow: visible이라 스크롤 컨테이너가 아니고,
+     그대로 두면 overscroll-behavior를 무시한다. */
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #14193266;
+  backdrop-filter: blur(2px);
+}
+
+.md-modal {
+  box-sizing: border-box;
+  width: min(380px, 86vw);
+  max-width: 100%;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: var(--demo-font);
+  box-shadow: 0 12px 40px #1a124226;
+}
+
+/* display는 dialog[open]에만 건다. 조건 없이 걸면 닫힌 모달이 화면에 남는다. */
+dialog[open].md-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.md-modal__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.md-modal__body {
+  margin: 0;
+  color: var(--md-sys-color-secondary);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.md-modal__scroller {
+  max-height: 180px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.md-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.md-modal button,
+.md-modal-opener {
+  min-height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--demo-border);
+  border-radius: 9px;
+  background: white;
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--demo-shadow);
+  font: var(--demo-font);
+  cursor: pointer;
+}
+.md-modal button:hover,
+.md-modal-opener:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-primary);
+  border-color: currentColor;
+}
+.md-modal__danger {
+  background: var(--md-sys-color-error);
+  border-color: var(--md-sys-color-error);
+  color: white;
+}
+.md-modal__danger:hover {
+  background: var(--md-sys-color-error);
+  border-color: var(--md-sys-color-error);
+  color: white;
+  opacity: 0.88;
+}
+
+.md-modal-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(360px, 80vw);
+  height: 320px;
+  overflow: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+  font: var(--demo-font);
+  color: var(--md-sys-color-secondary);
+}

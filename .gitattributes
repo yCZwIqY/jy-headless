@@ -9,3 +9,6 @@
 # package.json 에 pnpm.supportedArchitectures 가 있다). 검증 스크립트가
 # 한쪽에서만 도는 것은 검증이 아니다.
 *.sh text eol=lf
+
+# git 훅은 확장자가 없어서 위 규칙에 걸리지 않는다. 디렉터리째 잡는다.
+.githooks/* text eol=lf

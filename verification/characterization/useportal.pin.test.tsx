@@ -292,6 +292,116 @@ describe('usePortal — a popover that is visible on mount is positioned', () =>
   });
 });
 
+/**
+ * Replaces a jsdom window getter (`innerWidth`, `scrollY`, …) with a fixed
+ * number and hands back the undo. Plain assignment does not take: jsdom defines
+ * these as accessors with no setter.
+ */
+const stubWindow = (values: Record<string, number>) => {
+  const saved = Object.keys(values).map(
+    (key) => [key, Object.getOwnPropertyDescriptor(window, key)] as const,
+  );
+
+  for (const [key, value] of Object.entries(values)) {
+    Object.defineProperty(window, key, { value, configurable: true, writable: true });
+  }
+
+  return () => {
+    for (const [key, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(window, key, descriptor);
+      else delete (window as unknown as Record<string, unknown>)[key];
+    }
+  };
+};
+
+/*
+ * autoFlip asks one question: does the popover fit on screen where it is about
+ * to go? The coordinates it asks about come from `getBoundingClientRect`, so
+ * they are viewport-relative, and the conversion to document coordinates
+ * happens afterwards, once the direction is settled.
+ *
+ * A scrolled page is the only place a frame mix-up in that question shows. At
+ * scroll 0 the viewport and the document share an origin and every comparison
+ * agrees, so the unscrolled cases below cannot see the bug on their own — they
+ * are here to pin that the fix did not buy the scrolled case by breaking them.
+ */
+describe('usePortal — autoFlip measures the viewport, not the document', () => {
+  const VIEWPORT = { innerWidth: 1024, innerHeight: 768 };
+
+  /** Low enough on a 768px viewport that a 200px popover below it overruns the fold. */
+  const LOW_TARGET = { top: 700, left: 0, width: 100, height: 20 };
+  const TALL_POPOVER = { top: 0, left: 0, width: 100, height: 200 };
+
+  /** Far enough right on a 1024px viewport that a 200px popover beside it overruns. */
+  const RIGHT_TARGET = { top: 300, left: 800, width: 100, height: 20 };
+  const WIDE_POPOVER = { top: 0, left: 0, width: 200, height: 20 };
+
+  let anchorRect = LOW_TARGET;
+  let floatingRect = TALL_POPOVER;
+  let restoreWindow = () => {};
+
+  const scrollTo = (axis: 'scrollX' | 'scrollY', offset: number) =>
+    Object.defineProperty(window, axis, { value: offset, configurable: true, writable: true });
+
+  beforeEach(() => {
+    anchorRect = LOW_TARGET;
+    floatingRect = TALL_POPOVER;
+
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return makeRect(this.dataset.role === 'anchor' ? anchorRect : floatingRect);
+      });
+
+    restoreWindow = stubWindow({ ...VIEWPORT, scrollX: 0, scrollY: 0 });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    restoreWindow();
+  });
+
+  /** Flipping above puts the popover's bottom edge flush against the target. */
+  const flippedAbove = LOW_TARGET.top - TALL_POPOVER.height;
+  /** Flipping left puts its right edge flush against the target. */
+  const flippedBefore = RIGHT_TARGET.left - WIDE_POPOVER.width;
+
+  test('an unscrolled page flips a popover that would overrun the fold', () => {
+    renderTree(<Probe direction='bottom' gap={0} autoFlip visible />);
+
+    expect(placedAt().top).toBe(flippedAbove);
+  });
+
+  test('scrolling 500px down does not stop that same popover from flipping', () => {
+    scrollTo('scrollY', 500);
+
+    renderTree(<Probe direction='bottom' gap={0} autoFlip visible />);
+
+    // Document coordinates, so the flipped layer rides the scroll. Staying below
+    // the target would read 1220 here and run off the bottom of the window.
+    expect(placedAt().top).toBe(flippedAbove + 500);
+  });
+
+  test('an unscrolled page flips a popover that would overrun the right edge', () => {
+    anchorRect = RIGHT_TARGET;
+    floatingRect = WIDE_POPOVER;
+
+    renderTree(<Probe direction='right' gap={0} autoFlip visible />);
+
+    expect(placedAt().left).toBe(flippedBefore);
+  });
+
+  test('scrolling 400px across does not stop that same popover from flipping', () => {
+    anchorRect = RIGHT_TARGET;
+    floatingRect = WIDE_POPOVER;
+    scrollTo('scrollX', 400);
+
+    renderTree(<Probe direction='right' gap={0} autoFlip visible />);
+
+    expect(placedAt().left).toBe(flippedBefore + 400);
+  });
+});
+
 describe('usePortal — positioning wrapper', () => {
   test('content is wrapped in an absolutely positioned span', () => {
     renderTree(<Probe />);
