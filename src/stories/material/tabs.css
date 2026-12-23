@@ -1,0 +1,114 @@
+.md-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(440px, 86vw);
+  max-width: 100%;
+  font: var(--demo-font);
+  color: var(--md-sys-color-on-surface);
+}
+.md-tabs--vertical {
+  flex-direction: row;
+  gap: 16px;
+}
+.md-tabs__list {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--demo-border);
+}
+.md-tabs__list[aria-orientation='vertical'] {
+  flex: none;
+  flex-direction: column;
+  border-bottom: none;
+  border-inline-end: 1px solid var(--demo-border);
+  padding-inline-end: 8px;
+}
+.md-tabs__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  background: none;
+  padding: 10px 14px;
+  font: var(--demo-font);
+  color: var(--md-sys-color-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.md-tabs__tab:hover:not([aria-disabled='true']) {
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+}
+.md-tabs__tab[aria-selected='true'] {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+.md-tabs__tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--md-sys-color-primary);
+}
+.md-tabs__tab[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.md-tabs__tab:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+.md-tabs__list[aria-orientation='vertical'] .md-tabs__tab {
+  border-radius: 9px;
+  justify-content: flex-start;
+}
+.md-tabs__list[aria-orientation='vertical'] .md-tabs__tab[aria-selected='true'] {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.md-tabs__list[aria-orientation='vertical'] .md-tabs__tab[aria-selected='true']::after {
+  inset-inline: auto -9px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  height: auto;
+}
+.md-tabs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 72px;
+  border-radius: 9px;
+  padding: 4px 2px;
+}
+.md-tabs__panel:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 4px;
+}
+.md-tabs__badge {
+  border-radius: 999px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.md-tabs__adder {
+  margin-inline-start: auto;
+  align-self: center;
+  appearance: none;
+  border: 1px solid var(--demo-border);
+  border-radius: 9px;
+  background: white;
+  padding: 5px 10px;
+  font: var(--demo-font);
+  color: var(--md-sys-color-secondary);
+  cursor: pointer;
+}
