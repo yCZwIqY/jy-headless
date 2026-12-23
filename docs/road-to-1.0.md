@@ -86,6 +86,14 @@ P2와 P1이 `publish.yml`을 함께 건드리므로 한 소유자가 순서대�
 - [ ] 성능: 한 컴포넌트만 import 한 예제 앱의 번들 크기. 트렁크 기준을 먼저 재고,
       서브패스를 없앤 뒤 커지면 실패다
 
+**정해진 것.** 루트 발행이 남고 `setupPackage.mjs`와 `build-publish`가 빠졌다.
+서브패스가 버는 것이 없어서다. Modal 하나만 쓰는 vite 앱을 같은 tarball로 두 번
+번들하면 `jy-headless`로 가져온 쪽과 `jy-headless/Modal`로 가져온 쪽의 결과물이
+내용 해시까지 같다. 양쪽 다 224,061바이트(gzip 69,778)이고 react만 넣은 기준선
+222,488바이트보다 1,573바이트(gzip 659) 크다. `sideEffects: false`와
+`preserveModules`가 서브패스가 할 일을 이미 하고 있다. 재는 방법은
+`verification/publish/bundle-size.mjs`에 있다.
+
 ---
 
 ## P3 — LICENSE, CHANGELOG, 그리고 지키겠다는 약속
