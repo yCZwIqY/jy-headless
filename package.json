@@ -9,6 +9,8 @@
   "repository": "https://github.com/yCZwIqY/jy-headless",
   "scripts": {
     "build": " rollup -c",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "lint:prose": "node scripts/lint-prose.mjs --comments",
     "test": "jest",
     "test:watch": "jest --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stories.json",

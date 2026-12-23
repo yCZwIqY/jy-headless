@@ -1,0 +1,36 @@
+name: Prose
+
+# 커밋 메시지와 PR 본문, 소스 주석이 사람이 읽을 글인지 본다.
+# 훅은 로컬에만 걸리고 `--no-verify`로 넘길 수 있으므로, 머지 게이트는 여기다.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  prose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 커밋 구간을 읽어야 하므로 얕은 클론으로는 안 된다.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 소스 주석
+        run: node scripts/lint-prose.mjs --comments
+
+      - name: 이 PR의 커밋 메시지
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          node scripts/lint-prose.mjs --range "origin/${{ github.base_ref }}..HEAD"
+
+      - name: PR 본문
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          node scripts/lint-prose.mjs --pr-body "$RUNNER_TEMP/pr-body.md"
