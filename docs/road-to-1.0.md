@@ -86,6 +86,14 @@ P2와 P1이 `publish.yml`을 함께 건드리므로 한 소유자가 순서대�
 - [ ] 성능: 한 컴포넌트만 import 한 예제 앱의 번들 크기. 트렁크 기준을 먼저 재고,
       서브패스를 없앤 뒤 커지면 실패다
 
+**정해진 것.** 루트 발행이 남고 `setupPackage.mjs`와 `build-publish`가 빠졌다.
+서브패스가 버는 것이 없어서다. Modal 하나만 쓰는 vite 앱을 같은 tarball로 두 번
+번들하면 `jy-headless`로 가져온 쪽과 `jy-headless/Modal`로 가져온 쪽의 결과물이
+내용 해시까지 같다. 양쪽 다 224,061바이트(gzip 69,778)이고 react만 넣은 기준선
+222,488바이트보다 1,573바이트(gzip 659) 크다. `sideEffects: false`와
+`preserveModules`가 서브패스가 할 일을 이미 하고 있다. 재는 방법은
+`verification/publish/bundle-size.mjs`에 있다.
+
 ---
 
 ## P3 — LICENSE, CHANGELOG, 그리고 지키겠다는 약속
@@ -174,6 +182,13 @@ Storybook 스토리 네 개 이상, 그리고 `verify-jy-headless`로 실제 브
 
 ## 1.0을 올리기 전에 남는 결정
 
+- `moduleResolution: node16`인 TypeScript 소비자가 이 패키지를 쓰지 못한다.
+  `dist/index.d.ts`가 `export * from './hooks'`처럼 확장자 없는 상대 경로를 쓰고,
+  node16 ESM 해석은 그것을 따라가지 않는다. 소비자 쪽에서는
+  `TS2305 has no exported member 'Modal'`로 보인다. 고치려면 `src/`의 barrel
+  여섯 개에 `.js`를 붙이고 jest의 `moduleNameMapper`를 함께 손봐야 한다.
+  그동안 `scripts/lint-pack.mjs`가 `attw`의 `internal-resolution-error` 하나를
+  꺼 두고 있다. 고치는 PR이 그 줄을 지운다.
 - `useSelectContext`가 export돼 있다. 내부 Context가 공개 API가 된다. 의도한
   것이면 문서에 적고, 아니면 1.0 전에 뺀다.
 - `Select.Options`와 `Autocomplete.Options`의 `direction`, `gap`, `rootId`,

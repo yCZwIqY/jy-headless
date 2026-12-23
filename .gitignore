@@ -35,3 +35,6 @@ storybook-static
 
 # verification run state and proof artifacts
 .verify
+
+# npm pack 산출물. lint:pack은 임시 폴더에 뜨지만 손으로 돌리면 여기에 남는다.
+*.tgz
