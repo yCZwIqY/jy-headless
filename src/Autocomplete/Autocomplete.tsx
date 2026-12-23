@@ -234,8 +234,6 @@ const AutocompleteContainer = ({
  * - 포커스는 input 유지
  * - aria-activedescendant로 active option을 알려줌
  */
-// ...생략
-
 const Input = ({
   onKeyDown,
   onFocus,
@@ -260,7 +258,8 @@ const Input = ({
     statusText,
   } = useAutocomplete();
 
-  // ✅ IME 조합 중에는 방향키/엔터로 옵션 선택하지 않게 막기
+  // 조합 중에는 방향키와 Enter가 옵션을 고르지 않는다. 한글 조합을 끝내는
+  // Enter와 옵션을 확정하는 Enter가 같은 키라서다.
   const composingRef = useRef(false);
 
   const activeId =
@@ -270,9 +269,9 @@ const Input = ({
 
   const move = (delta: number) => {
     // 닫힌 combobox에서 방향키는 목록을 연다(ARIA combobox 패턴, Select.Trigger와
-    // 같다). children 모드는 닫혀 있는 동안 Option이 전부 unmount라 여기서 셀
-    // 항목이 없다. 옛 코드는 그 자리에서 return 해 버려서, 값을 고른 뒤에는
-    // ↓가 아무 일도 하지 않았다. 목표만 남기고 Root가 index로 바꾼다.
+    // 같다). children 모드는 닫혀 있는 동안 Option이 전부 unmount라 여기서는 셀
+    // 항목이 없다. 그러므로 항목 수를 보고 판단하면 안 된다. 목표만 남기고
+    // Root가 항목이 등록된 뒤 실제 index로 바꾼다.
     if (!open) {
       setOpen(true);
       setActiveIndex(delta < 0 ? 'last' : -1);
@@ -322,7 +321,7 @@ const Input = ({
         onKeyDown={(e) => {
           if (disabled) return;
 
-          // ✅ 조합중이면 Autocomplete 키처리 하지 않음
+          // 조합 중이면 키를 호출자에게만 넘기고 목록은 건드리지 않는다.
           if (composingRef.current) {
             onKeyDown?.(e);
             return;
@@ -478,7 +477,7 @@ const Options = ({
 
   return render(
     <div {...rest} style={{ width: triggerWidth, ...style }}>
-      {/* ✅ 가상화 모드 */}
+      {/* 가상화 모드 */}
       {items && renderItem ? (
         <div
           id={listboxId}
@@ -525,7 +524,7 @@ const Options = ({
           </div>
         </div>
       ) : (
-        /* ✅ children 모드(비가상화) */
+        /* children 모드(비가상화) */
         <div id={listboxId} role="listbox">
           {children}
         </div>

@@ -115,7 +115,7 @@ export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   /**
    * 기본 onChange override
    *
-   * ⚠️ 일반 HTML onChange와 동일
+   * 일반 HTML onChange와 계약이 같다.
    */
   onChange?: (value: ChangeEvent<HTMLInputElement>) => void;
 }

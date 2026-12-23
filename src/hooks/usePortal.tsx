@@ -125,11 +125,12 @@ const usePortalRoot = (rootId?: string, fallbackToBody = true) => {
  * 떠 있는 요소가 생긴 뒤에 위치를 잡는다.
  *
  * 입력은 "떠 있는 요소"와 "기준 요소"이지 `visible` 같은 상태값이 아니다.
- * 예전에는 `[visible, ...]`에 걸려 있었는데, portal root는 effect에서
- * 해석되므로 `visible`이 처음부터 true면 그 render에서는 떠 있는 요소가 아직
- * 없다. effect는 한 번 돌고 빠져나가고 다시 돌 일이 없어 `top/left`가 0에
- * 묶였다. 요소 자체를 state로 들고 dep에 넣으면, 요소가 생기거나 바뀔 때
- * React가 반드시 다시 돌린다. 다시 돌 기회를 조용히 놓칠 수 없는 모양이다.
+ * portal root는 effect에서 해석되므로 `visible`이 처음부터 true여도 그 render
+ * 에는 떠 있는 요소가 아직 없다. 상태값을 dep으로 쓰면 effect가 요소 없이 한
+ * 번 돌고 끝나 `top/left`가 0에 묶인다.
+ *
+ * 그래서 요소 자체를 state로 들고 dep에 넣는다. 요소가 생기거나 바뀔 때
+ * React가 반드시 다시 돌리므로, 다시 돌 기회를 조용히 놓칠 수 없다.
  */
 const usePopoverPosition = ({
   floatingEl,
