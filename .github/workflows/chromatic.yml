@@ -36,4 +36,4 @@ jobs:
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
         run: |
-          npx chromatic --project-token=$CHROMATIC_PROJECT_TOKEN --exit-once-uploaded --auto-accept-changes main
+          pnpm exec chromatic --storybook-build-dir storybook-static --exit-once-uploaded --auto-accept-changes main
