@@ -525,3 +525,130 @@ describe('Select — caller props compose with internal behaviour', () => {
     expect(popover.style.width).toBe('321px');
   });
 });
+
+/*
+ * 아래가 모자라면 목록을 트리거 위로 뒤집는다. 뒤집을지 말지는 호출자가 정한다.
+ *
+ * jsdom에는 레이아웃이 없어 getBoundingClientRect가 전부 0을 돌려준다. 그러면
+ * 어느 방향도 화면을 벗어나지 않아 뒤집을 상황 자체가 생기지 않으므로, 트리거와
+ * 목록의 크기를 여기서 직접 만든다. 숫자는 전부 그 rect에서 나온다.
+ */
+describe('Select — autoFlip', () => {
+  /** 아래로 열면 화면을 넘고, 위로 열면 들어가는 자리. */
+  const VIEWPORT_HEIGHT = 600;
+  const TRIGGER = { top: 500, left: 100, width: 200, height: 40 };
+  const LIST = { width: 200, height: 200 };
+
+  /** Select가 usePortal에 박아 넣는 값이라 호출자가 바꿀 수 없다. */
+  const GAP = 4;
+
+  const belowTrigger = TRIGGER.top + TRIGGER.height + GAP;
+  const aboveTrigger = TRIGGER.top - LIST.height - GAP;
+
+  const makeRect = (r: { top: number; left: number; width: number; height: number }) =>
+    ({
+      ...r,
+      right: r.left + r.width,
+      bottom: r.top + r.height,
+      x: r.left,
+      y: r.top,
+      toJSON: () => r,
+    }) as DOMRect;
+
+  const realInnerHeight = window.innerHeight;
+  let consoleError: jest.SpyInstance;
+
+  beforeEach(() => {
+    // React는 모르는 prop을 이름마다 딱 한 번만 경고한다. 이 블록에서 처음
+    // 렌더하는 테스트가 유일한 기회라, 확인을 테스트 하나에 몰아 두면 그
+    // 테스트가 돌 때쯤엔 경고가 이미 소비돼 아무것도 잡지 못한다.
+    consoleError = jest.spyOn(console, 'error');
+
+    Object.defineProperty(window, 'innerHeight', {
+      value: VIEWPORT_HEIGHT,
+      configurable: true,
+    });
+
+    // 기준 요소는 트리거다. 떠 있는 wrapper를 포함한 나머지는 목록 크기로 잰다.
+    const measure = function (this: HTMLElement) {
+      return this.getAttribute('role') === 'combobox'
+        ? makeRect(TRIGGER)
+        : makeRect({ top: 0, left: 0, ...LIST });
+    };
+
+    jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(measure);
+  });
+
+  afterEach(() => {
+    // 복구가 먼저다. 여기서 바로 expect를 던지면 mock이 다음 테스트로 샌다.
+    // mockRestore는 기록도 지우므로 호출 목록은 그 전에 챙겨 둔다.
+    const unknownProp = consoleError.mock.calls.filter((args) =>
+      args.join(' ').includes('autoFlip'),
+    );
+
+    Object.defineProperty(window, 'innerHeight', {
+      value: realInnerHeight,
+      configurable: true,
+    });
+    jest.restoreAllMocks();
+
+    expect(unknownProp).toEqual([]);
+  });
+
+  function Harness(props: { autoFlip?: boolean }) {
+    const [value, setValue] = useState<string | null>(null);
+    return (
+      <Select value={value} onChange={setValue}>
+        <Select.Trigger>{value ?? 'pick one'}</Select.Trigger>
+        <Select.Options {...props}>
+          <Select.Option value="apple">Apple</Select.Option>
+        </Select.Options>
+      </Select>
+    );
+  }
+
+  /** 화면에 보이는 자리. 위치를 쥐고 있는 포털 wrapper의 인라인 top이다. */
+  const listTop = () =>
+    parseFloat((screen.getByRole('listbox').parentElement as HTMLElement).style.top);
+
+  test('아래 공간이 모자라면 기본값이 목록을 트리거 위로 올린다', () => {
+    render(<Harness />);
+    fireEvent.click(trigger());
+
+    expect(listTop()).toBe(aboveTrigger);
+    expect(listTop() + LIST.height).toBeLessThanOrEqual(TRIGGER.top);
+  });
+
+  test('autoFlip={false}면 화면을 넘더라도 트리거 아래에 그대로 둔다', () => {
+    render(<Harness autoFlip={false} />);
+    fireEvent.click(trigger());
+
+    expect(listTop()).toBe(belowTrigger);
+    expect(listTop()).toBeGreaterThanOrEqual(TRIGGER.top + TRIGGER.height);
+    expect(listTop() + LIST.height).toBeGreaterThan(VIEWPORT_HEIGHT);
+  });
+
+  test('autoFlip={true}를 직접 넘겨도 기본값과 같다', () => {
+    render(<Harness autoFlip />);
+    fireEvent.click(trigger());
+
+    expect(listTop()).toBe(aboveTrigger);
+  });
+
+  // autoFlip이 div까지 흘러가는 두 경우를 각각 다른 곳에서 잡는다. React는
+  // 대문자가 섞인 모르는 prop을 속성으로 쓰지 않고 경고만 하므로, 그 경우는
+  // 위 afterEach의 console.error 확인에만 걸린다. 소문자 autoflip은 실제로
+  // 속성이 되어 DOM에 남는데, 그건 여기서 잡는다.
+  test('autoFlip은 DOM 속성으로 새어 나가지 않는다', () => {
+    render(<Harness autoFlip={false} />);
+    fireEvent.click(trigger());
+
+    const listbox = screen.getByRole('listbox');
+    const wrapper = listbox.parentElement as HTMLElement;
+    const leaked = [listbox, ...wrapper.querySelectorAll('*')].flatMap((el) =>
+      el.getAttributeNames().filter((name) => name.toLowerCase() === 'autoflip'),
+    );
+
+    expect(leaked).toEqual([]);
+  });
+});
