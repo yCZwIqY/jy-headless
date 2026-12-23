@@ -1,4 +1,4 @@
-import { TextInputProps } from './TextInput.type';
+import { TextInputProps } from './TextInput.type.js';
 
 /**
  * 숫자 전용 입력 컴포넌트 props

@@ -15,8 +15,8 @@ import {
   SelectOptionsProps,
   SelectProps,
   SelectTriggerProps,
-} from './Select.type';
-import { usePortal } from '../hooks';
+} from './Select.type.js';
+import { usePortal } from '../hooks/index.js';
 
 /**
  * 열려 있는 동안 등록된 옵션 하나.
