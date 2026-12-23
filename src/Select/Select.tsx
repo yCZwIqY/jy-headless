@@ -283,7 +283,7 @@ const Trigger = ({ onClick, onKeyDown, ...props }: SelectTriggerProps) => {
  *
  * 키 처리는 여기 없다. 포커스를 가진 Trigger가 한다.
  */
-const Options = ({ children, ...props }: SelectOptionsProps) => {
+const Options = ({ children, autoFlip = true, ...props }: SelectOptionsProps) => {
   const { open, triggerRef, setOpen, setFocusedIndex, optionRefs, multiple, listboxId } =
     useSelectContext();
   const triggerWidth = triggerRef.current?.getBoundingClientRect().width;
@@ -293,6 +293,7 @@ const Options = ({ children, ...props }: SelectOptionsProps) => {
     visible: open,
     direction: 'bottom',
     gap: 4,
+    autoFlip,
   });
 
   useEffect(() => {
