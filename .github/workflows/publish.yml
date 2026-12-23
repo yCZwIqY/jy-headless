@@ -6,7 +6,13 @@ on:
       - "v*"
 
 jobs:
+  # PR을 막는 검사와 같은 파일을 부른다. 복사본이 아니라 호출이라 ci.yml에
+  # 단계를 더하면 발행도 함께 막힌다.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,15 +28,16 @@ jobs:
           registry-url: "https://registry.npmjs.org"
 
       # version 입력을 주지 않으면 package.json의 packageManager를 따른다.
-      # 두 워크플로와 로컬이 같은 pnpm을 쓴다.
+      # 모든 워크플로와 로컬이 같은 pnpm을 쓴다.
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
+      # 게이트가 검사한 의존성과 같은 것을 깔아야 발행물이 검사된 것과 같다.
       - name: Install deps
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build --if-present
+        run: pnpm run build
 
       - name: Versions
         run: node -v && npm -v

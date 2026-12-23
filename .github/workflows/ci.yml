@@ -1,0 +1,42 @@
+name: CI
+
+# 머지 게이트이자 발행 게이트다. publish.yml이 `workflow_call`로 같은 잡을 불러
+# 쓰므로, 여기 단계를 하나 더하면 PR과 릴리스가 함께 막힌다. 두 파일에 복사해
+# 두면 나중에 더한 단계가 발행 경로에서만 조용히 빠진다.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_call:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # version 입력을 주지 않으면 package.json의 packageManager를 따른다.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      # chromatic.yml과 같은 22다. vite 8이 요구하는 하한(^20.19 || >=22.12)에
+      # 가까운 쪽에서 돌려야 24에서만 되는 코드가 게이트를 통과하지 못한다.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm run build
