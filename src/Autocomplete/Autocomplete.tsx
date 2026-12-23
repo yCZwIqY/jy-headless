@@ -395,6 +395,7 @@ const Options = ({
   itemHeight = 36,
   maxVisibleItems = 8,
   overscan = 3,
+  autoFlip = true,
   children,
   ...props
 }: AutocompleteOptionsProps) => {
@@ -424,6 +425,7 @@ const Options = ({
     visible: open,
     direction: 'bottom',
     gap: 4,
+    autoFlip,
   });
 
   // outside click

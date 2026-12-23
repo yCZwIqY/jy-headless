@@ -32,6 +32,17 @@ interface AutocompleteOptionsBaseProps extends HTMLAttributes<HTMLDivElement> {
   itemHeight?: number; // px
   maxVisibleItems?: number; // 화면에 최대 몇 개 보여줄지
   overscan?: number; // 위/아래 여분 렌더 수
+
+  /**
+   * 목록이 입력란 아래에 다 들어가지 않으면 위로 뒤집습니다.
+   *
+   * 뒤집어도 화면을 벗어나면 원래 방향에 그대로 둡니다. 열리는 방향에 맞춰
+   * 애니메이션이나 화살표를 직접 그린다면, 방향이 말없이 바뀌지 않도록
+   * 꺼 두세요.
+   *
+   * @default true
+   */
+  autoFlip?: boolean;
 }
 
 /**
