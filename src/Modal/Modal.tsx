@@ -11,8 +11,14 @@ type ModalContextValue = {
   /** 제목의 id. dialog의 aria-labelledby가 이 값을 가리킨다 */
   titleId: string;
 
-  /** 제목이 mount됐음을 루트에 알린다. 이 호출 뒤에 aria-labelledby가 붙는다 */
+  /**
+   * 제목이 mount됐음을 루트에 알린다. 살아 있는 제목이 하나라도 있는 동안
+   * dialog에 aria-labelledby가 붙는다
+   */
   registerTitle: () => void;
+
+  /** 제목이 unmount됐음을 루트에 알린다. 마지막 하나가 빠지면 이름을 내려놓는다 */
+  unregisterTitle: () => void;
 
   /** 닫기를 요청한다. 실제로 닫는 것은 네이티브 close()다 */
   requestClose: () => void;
@@ -49,7 +55,7 @@ const ModalContainer = ({
 }: ModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [hasTitle, setHasTitle] = useState(false);
+  const [titleCount, setTitleCount] = useState(0);
 
   // 열림/닫힘의 주인은 dialog 엘리먼트 하나다. 같은 값을 React state로 한 번 더
   // 두면 Esc나 바깥 클릭처럼 브라우저가 단독으로 닫는 경로에서 두 값이 어긋난다.
@@ -108,7 +114,14 @@ const ModalContainer = ({
     };
   }, [closedBy]);
 
-  const registerTitle = useCallback(() => setHasTitle(true), []);
+  // boolean이 아니라 수를 센다. Title이 둘일 때 하나가 빠지면 boolean은 남은
+  // 제목을 두고도 이름을 내려놓고, mount와 unmount를 번갈아 두 번 도는
+  // StrictMode에서는 마지막 상태가 어긋난다. 수는 둘 다 자연히 맞는다.
+  //
+  // 두 콜백의 정체성은 고정한다. Title의 effect가 이 값을 dep으로 보므로,
+  // 매 렌더 새 함수를 주면 effect가 다시 돌며 등록과 해제를 되풀이한다.
+  const registerTitle = useCallback(() => setTitleCount((n) => n + 1), []);
+  const unregisterTitle = useCallback(() => setTitleCount((n) => n - 1), []);
 
   // 닫는 경로를 close() 하나로 모은다. 여기서 onClose를 직접 부르면 Esc로 닫을
   // 때와 버튼으로 닫을 때가 다른 경로가 되고, 한쪽만 고치는 버그가 생긴다.
@@ -122,10 +135,10 @@ const ModalContainer = ({
       {...props}
       ref={dialogRef}
       closedby={closedBy}
-      aria-labelledby={hasTitle ? titleId : props['aria-labelledby']}
+      aria-labelledby={titleCount > 0 ? titleId : props['aria-labelledby']}
       onClose={onClose}
     >
-      <ModalContext.Provider value={{ titleId, registerTitle, requestClose }}>
+      <ModalContext.Provider value={{ titleId, registerTitle, unregisterTitle, requestClose }}>
         {children}
       </ModalContext.Provider>
     </dialog>
@@ -138,15 +151,20 @@ const ModalContainer = ({
  * `<h1>`으로 렌더링됩니다. 모달이 열리면 그 안쪽이 heading 스코프의 시작이라
  * 제목은 1단계입니다.
  *
- * mount될 때 루트에 알리고, 그 뒤에 dialog에 `aria-labelledby`가 붙습니다.
+ * mount될 때 루트에 알리고 unmount될 때 거둡니다. 살아 있는 Title이 하나라도
+ * 있는 동안만 dialog에 `aria-labelledby`가 붙으므로, 조건부로 넣고 빼도 이름이
+ * 사라진 요소를 가리키지 않습니다. Title이 없는 동안에는 호출자가 넘긴
+ * `aria-labelledby`가 다시 쓰입니다.
+ *
  * 한 Modal에 Title은 하나만 두세요. 둘을 두면 같은 id를 가진 요소가 둘이 됩니다.
  */
 const Title = ({ children, ...props }: ModalTitleProps) => {
-  const { titleId, registerTitle } = useModalContext();
+  const { titleId, registerTitle, unregisterTitle } = useModalContext();
 
   useEffect(() => {
     registerTitle();
-  }, [registerTitle]);
+    return () => unregisterTitle();
+  }, [registerTitle, unregisterTitle]);
 
   return (
     <h1 {...props} id={titleId}>
