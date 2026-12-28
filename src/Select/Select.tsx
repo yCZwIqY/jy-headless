@@ -82,9 +82,18 @@ const SelectContext = createContext<SelectContextValue | null>(null);
 /**
  * Select Context 접근 훅
  *
+ * 내보내지 않는다. 이 Context는 `optionRefs`라는 등록 배열을 담고 있는데, 그
+ * 모델은 `Tabs`와 `RadioGroup`이 이미 버린 쪽이다. 두 컴포넌트는 keydown 시점에
+ * DOM에서 순서를 읽는다. 사본은 DOM과 어긋나는 때가 있기 때문이다. `Select`도
+ * 같은 길을 갈 수 있고, 이 Context가 공개 API면 그 수정 자체가 호환성을 깨는
+ * 변경이 된다.
+ *
+ * 바깥에서 쓸 일이 생기면 Context를 통째로 내주는 대신 필요한 것만 담은 훅을
+ * 새로 낸다. 더하는 것은 깨지 않는다.
+ *
  * @throws Select 외부에서 사용할 경우 에러
  */
-export const useSelectContext = () => {
+const useSelectContext = () => {
   const ctx = useContext(SelectContext);
   if (!ctx) throw new Error('Select components must be used within <Select>');
   return ctx;

@@ -29,9 +29,13 @@ const ModalContext = createContext<ModalContextValue | null>(null);
 /**
  * Modal Context 접근 훅
  *
+ * 내보내지 않는다. 담긴 넷 중 `titleId`와 `registerTitle`과 `unregisterTitle`은
+ * `Modal.Title`이 루트와 주고받는 전용 프로토콜이라 바깥에서 부를 일이 없다.
+ * 남는 `requestClose`는 `Modal.Close`가 이미 하는 일이다.
+ *
  * @throws Modal 외부에서 사용할 경우 에러
  */
-export const useModalContext = () => {
+const useModalContext = () => {
   const ctx = useContext(ModalContext);
   if (!ctx) throw new Error('Modal components must be used within <Modal>');
   return ctx;
