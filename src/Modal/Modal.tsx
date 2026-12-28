@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { PortalRootProvider } from '../hooks/portalRoot.js';
 import { ModalCloseProps, ModalProps, ModalTitleProps } from './Modal.type.js';
 
 /**
@@ -49,6 +50,15 @@ const useModalContext = () => {
  *
  * 포털은 쓰지 않는다. `showModal()`이 엘리먼트를 top layer로 올리므로 DOM 트리의
  * 어느 위치에 있든 페이지 전체를 덮는다.
+ *
+ * 같은 top layer 때문에 자손의 떠 있는 레이어는 이 dialog 안에 mount시킨다.
+ * `PortalRootProvider`가 그 통로다. body에 띄우면 목록이 DOM에 있고 크기도 있는데
+ * 모달에 완전히 가려 보이지도 눌리지도 않는다.
+ *
+ * 대가가 둘 있고, 둘 다 호출자 몫이다. 브라우저가 `dialog`에 거는 기본값이
+ * `overflow: auto`라, 모달 밖으로 나가는 목록은 잘리고 모달이 그만큼 스크롤된다.
+ * 벗어나 떠야 하면 `overflow: visible`을 직접 준다. 그리고 `usePortal`의 autoFlip은
+ * 뷰포트를 재지 이 dialog를 재지 않아서, 모달 아래쪽 끝을 피해 뒤집지는 않는다.
  */
 const ModalContainer = ({
   open,
@@ -57,9 +67,21 @@ const ModalContainer = ({
   children,
   ...props
 }: ModalProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const [titleCount, setTitleCount] = useState(0);
+
+  // dialog 요소를 ref와 state 양쪽에 둔다. effect들은 ref를 읽으면 되지만,
+  // 자손에게 내려보내는 mount 자리는 요소가 붙는 렌더에 값이 바뀌어야 해서
+  // state여야 한다. ref만 두면 첫 렌더의 null이 그대로 내려가고, 그 뒤 요소가
+  // 붙어도 자손은 다시 그려질 이유가 없어 영영 body에 mount된다.
+  //
+  // 쓰는 쪽이 이 콜백 하나뿐이라 둘이 어긋날 수 없다.
+  const [dialogEl, setDialogEl] = useState<HTMLDialogElement | null>(null);
+  const attachDialog = useCallback((el: HTMLDialogElement | null) => {
+    dialogRef.current = el;
+    setDialogEl(el);
+  }, []);
 
   // 열림/닫힘의 주인은 dialog 엘리먼트 하나다. 같은 값을 React state로 한 번 더
   // 두면 Esc나 바깥 클릭처럼 브라우저가 단독으로 닫는 경로에서 두 값이 어긋난다.
@@ -137,14 +159,22 @@ const ModalContainer = ({
   return (
     <dialog
       {...props}
-      ref={dialogRef}
+      ref={attachDialog}
       closedby={closedBy}
       aria-labelledby={titleCount > 0 ? titleId : props['aria-labelledby']}
       onClose={onClose}
     >
-      <ModalContext.Provider value={{ titleId, registerTitle, unregisterTitle, requestClose }}>
-        {children}
-      </ModalContext.Provider>
+      {/*
+       * 자손의 떠 있는 레이어를 이 dialog 안에 mount시킨다. showModal()로 연
+       * dialog는 top layer에 올라가고, body에 mount된 레이어는 거기에 닿지
+       * 못한다. 모달 안의 Select가 목록을 body에 띄우면 그 목록은 DOM에 있고
+       * 크기도 있는데 모달에 완전히 가려, 눌리지도 보이지도 않는다.
+       */}
+      <PortalRootProvider value={dialogEl}>
+        <ModalContext.Provider value={{ titleId, registerTitle, unregisterTitle, requestClose }}>
+          {children}
+        </ModalContext.Provider>
+      </PortalRootProvider>
     </dialog>
   );
 };

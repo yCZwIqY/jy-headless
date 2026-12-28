@@ -7,6 +7,22 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-28
+
+### Fixed
+
+- `Modal` 안의 `Select`, `Autocomplete`, `Tooltip`이 떠 있는 레이어를 모달 뒤에 띄우던
+  문제. `showModal()`로 연 `<dialog>`는 top layer에 올라가고 `document.body`에 mount된
+  것은 그 위에 그려질 수 없어서, 목록이 DOM에 있고 크기도 있는데 보이지도 눌리지도
+  않았습니다. `z-index`로는 막을 수 없는 종류입니다. 이제 `Modal`이 자기 dialog를 자손의
+  mount 자리로 내려보냅니다. 호출자가 할 일은 없고, `usePortal`의 `rootId`를 직접 주면
+  그쪽이 여전히 우선합니다.
+
+  대가가 둘 있습니다. 브라우저가 `dialog`에 거는 기본값이 `overflow: auto`라 모달 밖으로
+  나가는 목록은 잘리고 모달이 그만큼 스크롤됩니다. 벗어나 떠야 하면 `dialog`에
+  `overflow: visible`을 주세요. 그리고 `autoFlip`은 뷰포트를 재지 모달을 재지 않아서,
+  모달 아래쪽 끝을 피해 뒤집지는 않습니다.
+
 ## [0.9.0] - 2026-12-28
 
 ### Changed
@@ -112,6 +128,7 @@
 [릴리스 목록](https://github.com/yCZwIqY/jy-headless/releases)과 태그 사이의 `git log`가
 남아 있는 전부입니다.
 
-[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.0...main
+[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.1...main
+[0.9.1]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.6.0...v0.9.0
 [0.6.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.5.0...v0.6.0
