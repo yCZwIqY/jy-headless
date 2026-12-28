@@ -28,8 +28,9 @@ P1부터 P8까지 전부 `main`에 있다. 이 절은 다음에 이 문서를 �
 0.6.0을 아예 쓸 수 없던 문제다 ([#16](https://github.com/yCZwIqY/jy-headless/pull/16)).
 이 릴리스의 실질적인 이유가 그것이다.
 
-그래서 다음은 `0.9.0` 발행이고, 그 뒤에 아래 "1.0을 올리기 전에 남는 결정" 두 건이
-남는다. 1.0은 그 둘이 풀린 다음이다.
+`0.9.0`과 `0.9.1`이 나갔고, 아래 "1.0을 올리기 전에 남는 결정"은 셋 다 풀렸다.
+내부 Context는 공개하지 않기로, `rootId`는 결정이 아니라 버그로, `direction`과
+`gap`은 props로 받는 것으로 닫혔다. 1.0을 막는 항목은 이제 없다.
 
 ## 착지 순서와 의존 관계
 
@@ -209,9 +210,10 @@ Storybook 스토리 네 개 이상, 그리고 `verify-jy-headless`로 실제 브
   뺐고, 이후 컴포넌트의 Context 훅도 내보내지 않는다. `Select`의 Context가 담은
   `optionRefs`는 `Tabs`와 `RadioGroup`이 이미 버린 등록 배열 모델이라, 공개하면
   `Select`를 DOM 읽기로 옮기는 일이 호환성을 깨는 변경이 된다.
-- `Select.Options`와 `Autocomplete.Options`의 `direction`과 `gap`이 하드코딩이다.
-  나중에 노출하는 것은 추가라 괜찮지만, 하드코딩된 기본값을 바꾸는 것은 breaking
-  이다. 지금 `gap: 4`와 `direction: 'bottom'`이 맞는 값인지를 얼리기 전에 정한다.
+- ~~`Select.Options`와 `Autocomplete.Options`의 `direction`과 `gap`이 하드코딩이다.~~
+  **둘 다 props로 받는다.** 기본값은 하드코딩돼 있던 `'bottom'`과 `4` 그대로다.
+  호출자가 바꿀 수 있으므로 기본값이 누구의 레이아웃도 가두지 않고, 그래서 이
+  기본값을 얼리는 일도 더는 되돌릴 수 없는 결정이 아니다.
 - ~~`rootId`와 `portalKey`가 하드코딩이다.~~ **0.9.1에서 결정 항목이 아니라 버그로
   판명됐다.** 모달 안에서 연 드롭다운이 모달 뒤에 깔렸다. 원인은 top layer이고,
   답은 옵션을 노출하는 것이 아니라 `Modal`이 자기 dialog를 자손의 mount 자리로

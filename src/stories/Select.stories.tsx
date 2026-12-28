@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import type { Direction } from '../hooks';
 import { Select } from '../Select';
 
 import './material/index.css';
@@ -159,6 +160,82 @@ export const AutoFlip: StoryObj<AutoFlipArgs> = {
             </Select.Options>
           </Select>
         </div>
+      </div>
+    );
+  },
+};
+
+/*
+ * 방향과 간격은 둘 다 눈으로만 가려진다. 컨트롤 두 개를 붙여 바꿔 가며 보게
+ * 한다. autoFlip은 꺼 둔다. 켜 두면 고른 방향이 자리가 모자랄 때 말없이
+ * 뒤집혀, 컨트롤이 하는 일과 화면이 어긋나 보인다.
+ */
+type PlacementArgs = { direction: Direction; gap: number };
+
+export const Placement: StoryObj<PlacementArgs> = {
+  name: '여는 방향과 간격',
+  args: { direction: 'bottom', gap: 4 },
+  argTypes: {
+    direction: {
+      description:
+        '목록이 트리거의 어느 쪽에 설지 정합니다. `bottom`과 `top`은 가로로 트리거 가운데에 맞추고, 끝을 붙인 값은 그 끝에 맞춥니다.',
+      control: 'select',
+      options: [
+        'top',
+        'top-left',
+        'top-center',
+        'top-right',
+        'left',
+        'right',
+        'bottom',
+        'bottom-left',
+        'bottom-center',
+        'bottom-right',
+      ],
+      table: { defaultValue: { summary: 'bottom' } },
+    },
+    gap: {
+      description: '트리거와 목록 사이의 거리입니다. 단위는 픽셀입니다.',
+      control: { type: 'range', min: 0, max: 40, step: 2 },
+      table: { defaultValue: { summary: '4' } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`direction`을 바꾸면 목록이 서는 쪽이, `gap`을 올리면 트리거와의 거리가 달라집니다. 기본값은 `bottom`과 `4`라서, 아무것도 주지 않으면 지금까지와 똑같이 트리거 바로 아래에 붙습니다.',
+      },
+    },
+  },
+  render: function Demo({ direction, gap }) {
+    const [value, setValue] = useState<string | null>(null);
+
+    return (
+      <div className="md-menu" style={{ margin: '120px 0' }}>
+        <Select value={value} onChange={setValue}>
+          <Select.Trigger className="md-menu__trigger" aria-label="과일">
+            <span className={`md-menu__value${value ? '' : ' md-menu__value--placeholder'}`}>
+              {value ?? '과일을 선택하세요'}
+            </span>
+          </Select.Trigger>
+          <Select.Options
+            className="md-menu__surface"
+            direction={direction}
+            gap={gap}
+            autoFlip={false}
+          >
+            <Select.Option className="md-menu__item" value="apple">
+              Apple
+            </Select.Option>
+            <Select.Option className="md-menu__item" value="banana">
+              Banana
+            </Select.Option>
+            <Select.Option className="md-menu__item" value="orange">
+              Orange
+            </Select.Option>
+          </Select.Options>
+        </Select>
       </div>
     );
   },
