@@ -7,8 +7,20 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-28
+
 ### Added
 
+- `Tabs`. 한 자리에 겹친 패널을 하나씩 보여 줍니다. 목록 전체가 Tab 한 자리이고 안에서는
+  방향키로 움직입니다. `activationMode="manual"`을 주면 방향키는 포커스만 옮기고 Enter나
+  Space가 패널을 바꿉니다. 선택된 패널 하나만 mount되므로 패널 안의 입력 상태는 탭을
+  옮기면 사라집니다 ([#21](https://github.com/yCZwIqY/jy-headless/pull/21)).
+- `Disclosure`. 버튼 하나로 영역 하나를 펴고 접습니다. 패널은 접혀도 mount된 채 `hidden`만
+  붙으므로 패널 안의 입력값이 접었다 펴도 남고, 접힌 동안에도 `aria-controls`가 가리키는
+  영역이 살아 있습니다 ([#22](https://github.com/yCZwIqY/jy-headless/pull/22)).
+- `RadioGroup`. 여러 선택지 중 하나를 고릅니다. 방향키가 포커스와 체크를 함께 옮기고,
+  아무것도 고르지 않은 그룹에도 Tab으로 들어옵니다. `orientation` 기본값은 `vertical`이라
+  세로 그룹은 ↑↓를 받습니다 ([#22](https://github.com/yCZwIqY/jy-headless/pull/22)).
 - `Modal`. 네이티브 `<dialog>`를 `showModal()`로 엽니다. top layer 배치와 배경 inert,
   포커스 가둠, Esc 키, 닫은 뒤 포커스 복귀는 브라우저가 합니다. `Modal.Title`을 넣으면
   dialog에 `aria-labelledby`가 붙고, `closedBy`로 Esc·바깥 클릭·닫기 버튼 중 무엇으로
@@ -21,6 +33,10 @@
 
 - `usePortal`: 페이지가 스크롤된 상태에서 autoFlip이 화면 밖 여부를 잘못 읽어 뒤집히지
   않던 문제.
+- `usePortal`: `rootId`가 containing block을 만드는 요소를 가리킬 때 떠 있는 레이어의
+  좌표가 어긋나던 문제. `position: absolute`는 뷰포트가 아니라 containing block을 기준으로
+  풀리므로, 그 경우에는 페이지 스크롤을 더하지 않습니다
+  ([#19](https://github.com/yCZwIqY/jy-headless/pull/19)).
 - `Modal`: 조건부로 넣은 `Modal.Title`이 사라진 뒤에도 dialog의 `aria-labelledby`가 없는
   id를 가리키던 문제.
 - `moduleResolution: node16`인 TypeScript 소비자가 `dist/index.d.ts`의 확장자 없는 상대
@@ -36,6 +52,9 @@
   [#15](https://github.com/yCZwIqY/jy-headless/pull/15)).
 - 테스트와 타입 검사가 머지와 발행을 막습니다. 태그를 밀어도 검사가 빨간색이면 npm에
   올라가지 않습니다 ([#13](https://github.com/yCZwIqY/jy-headless/pull/13)).
+- 모든 공개 컴포넌트가 서버 렌더와 hydration 검사를 받습니다. `window`가 없는 Node
+  환경에서 `renderToString`이 끝나야 하고, 그 마크업을 hydrate할 때 불일치 경고가 없어야
+  머지됩니다 ([#20](https://github.com/yCZwIqY/jy-headless/pull/20)).
 
 ## [0.6.0] - 2026-12-22
 
@@ -86,5 +105,6 @@
 [릴리스 목록](https://github.com/yCZwIqY/jy-headless/releases)과 태그 사이의 `git log`가
 남아 있는 전부입니다.
 
-[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.6.0...main
+[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.0...main
+[0.9.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.6.0...v0.9.0
 [0.6.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.5.0...v0.6.0

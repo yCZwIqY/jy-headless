@@ -27,6 +27,15 @@ jobs:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
 
+      # npm 버전 번호는 한 번 쓰면 영구히 점유된다. 태그와 package.json이 어긋난
+      # 채로 밀면 의도하지 않은 번호가 그대로 발행되고, 되돌릴 방법이 없다.
+      - name: Tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          echo "tag=$tag package.json=$pkg"
+          test "$tag" = "$pkg"
+
       # version 입력을 주지 않으면 package.json의 packageManager를 따른다.
       # 모든 워크플로와 로컬이 같은 pnpm을 쓴다.
       - name: Setup pnpm
