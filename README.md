@@ -193,8 +193,9 @@ React 18 또는 19가 도는 최신 브라우저를 대상으로 합니다. 이 
 
 ## 버저닝
 
-[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 0.x 동안에는 minor를 올릴 때도
-호환성이 깨질 수 있고, 깨지는 변경은 [CHANGELOG.md](CHANGELOG.md)에 표시합니다.
+[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 1.0.0부터 호환성을 깨는 변경은
+major를 올릴 때만 일어납니다. minor는 더하기만 하고, patch는 고치기만 합니다. 깨지는
+변경은 [CHANGELOG.md](CHANGELOG.md)에 표시합니다.
 
 semver가 지키는 표면은 다음 셋입니다.
 
