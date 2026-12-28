@@ -193,19 +193,19 @@ React 18 또는 19가 도는 최신 브라우저를 대상으로 합니다. 이 
 
 ## 버저닝
 
-[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 1.0.0부터 호환성을 깨는 변경은
-major를 올릴 때만 일어납니다. minor는 더하기만 하고, patch는 고치기만 합니다. 깨지는
-변경은 [CHANGELOG.md](CHANGELOG.md)에 표시합니다.
+[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 1.0.0부터는 major를 올릴 때만
+쓰던 코드가 깨집니다. minor에서는 기능만 늘고, patch에서는 버그만 잡습니다. 깨지는
+변경은 [CHANGELOG.md](CHANGELOG.md)에 적습니다.
 
-semver가 지키는 표면은 다음 셋입니다.
+고정 대상은 셋입니다.
 
 - 패키지 루트(`jy-headless`)에서 export하는 이름과 그 props 타입.
 - 컴포넌트가 내보내는 접근성 계약. `role`, `aria-*`, 키보드 조작, `data-focused`처럼
   문서에 적힌 선택자.
 - `onChange` 계열 콜백이 넘기는 값의 모양.
 
-지키지 않는 것도 적어 둡니다. 문서에 없는 DOM 구조와 class 이름, Storybook 예제 스킨의
-CSS, `dist/` 안쪽 파일 경로입니다. `exports`에 있는 진입점은 `.` 하나이므로 서브패스
+반대로 이건 고정하지 않습니다. 예고 없이 바뀔 수 있습니다. 문서에 없는 DOM 구조와
+class 이름, Storybook 예제 스킨의 CSS, `dist/` 안쪽 파일 경로입니다. `exports`에 있는 진입점은 `.` 하나이므로 서브패스
 import는 지원 대상이 아닙니다.
 
 컴포넌트 내부 Context는 공개 API가 아닙니다. 0.9.0에서 `useSelectContext`와
