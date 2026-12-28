@@ -1,11 +1,23 @@
 # 변경 이력
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고 버전은
-[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 0.x 동안에는 minor를 올릴 때도
-호환성이 깨질 수 있습니다. semver가 어떤 표면을 덮는지는
-[README의 버저닝](README.md#버저닝)에 적혀 있습니다.
+[유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 1.0.0부터 호환성을 깨는 변경은
+major를 올릴 때만 일어납니다. 0.9.1까지는 minor에서도 깨졌습니다. semver가 어떤 표면을
+덮는지는 [README의 버저닝](README.md#버저닝)에 적혀 있습니다.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-28
+
+여기 있는 API는 이제 semver로 지킵니다. 호환성을 깨는 변경은 2.0.0까지 일어나지
+않습니다. 무엇을 지키고 무엇을 지키지 않는지는 [README의 버저닝](README.md#버저닝)에
+적혀 있습니다.
+
+1.0은 컴포넌트가 충분해서 붙이는 번호가 아니라 그 약속을 하겠다는 선언입니다. 그래서
+`0.9.0` 전에 발행 파이프라인과 CI 게이트를 먼저 세웠고, API를 얼리기 전에 풀어야 했던
+결정 셋을 `0.9.0`부터 `1.0.0`까지 차례로 닫았습니다. 내부 Context는 공개하지 않기로,
+떠 있는 레이어의 mount 자리는 `Modal`이 정하는 것으로, `direction`과 `gap`은 호출자가
+받는 것으로 정했습니다.
 
 ### Added
 
@@ -135,7 +147,8 @@
 [릴리스 목록](https://github.com/yCZwIqY/jy-headless/releases)과 태그 사이의 `git log`가
 남아 있는 전부입니다.
 
-[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.1...main
+[Unreleased]: https://github.com/yCZwIqY/jy-headless/compare/v1.0.0...main
+[1.0.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.1...v1.0.0
 [0.9.1]: https://github.com/yCZwIqY/jy-headless/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.6.0...v0.9.0
 [0.6.0]: https://github.com/yCZwIqY/jy-headless/compare/v0.5.0...v0.6.0
