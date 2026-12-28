@@ -9,6 +9,26 @@
 
 ## [0.9.0] - 2026-12-28
 
+### Changed
+
+- **호환성 깨짐.** `useSelectContext`와 `useModalContext`를 루트 export에서 뺐습니다. 내부
+  Context를 공개 API로 두지 않기로 정했습니다. `Select`의 Context는 `optionRefs`라는 등록
+  배열을 담고 있는데, `Tabs`와 `RadioGroup`은 그 모델 대신 keydown 시점에 DOM에서 순서를
+  읽습니다. 사본이 DOM과 어긋나는 때가 있어서입니다. `Select`도 같은 길을 갈 수 있고, 그
+  Context가 공개 API면 그 수정이 호환성을 깨는 변경이 됩니다. `Modal` 쪽은 담긴 넷 중
+  셋이 `Modal.Title`의 전용 프로토콜이고 남는 `requestClose`는 `Modal.Close`가 합니다.
+  바깥에서 쓸 일이 생기면 Context 전체가 아니라 필요한 것만 담은 훅을 새로 냅니다.
+- 발행 경로가 루트 하나로 줄었습니다. `dist/`에서 발행하던 경로와 `setupPackage.mjs`가
+  빠지고, 발행되는 매니페스트에 `type: module`, `peerDependencies`, `sideEffects: false`가
+  모두 들어갑니다. 발행될 tarball을 `publint`와 `arethetypeswrong`에 걸어 이 부류가
+  재발하지 않게 합니다 ([#14](https://github.com/yCZwIqY/jy-headless/pull/14),
+  [#15](https://github.com/yCZwIqY/jy-headless/pull/15)).
+- 테스트와 타입 검사가 머지와 발행을 막습니다. 태그를 밀어도 검사가 빨간색이면 npm에
+  올라가지 않습니다 ([#13](https://github.com/yCZwIqY/jy-headless/pull/13)).
+- 모든 공개 컴포넌트가 서버 렌더와 hydration 검사를 받습니다. `window`가 없는 Node
+  환경에서 `renderToString`이 끝나야 하고, 그 마크업을 hydrate할 때 불일치 경고가 없어야
+  머지됩니다 ([#20](https://github.com/yCZwIqY/jy-headless/pull/20)).
+
 ### Added
 
 - `Tabs`. 한 자리에 겹친 패널을 하나씩 보여 줍니다. 목록 전체가 Tab 한 자리이고 안에서는
@@ -42,19 +62,6 @@
 - `moduleResolution: node16`인 TypeScript 소비자가 `dist/index.d.ts`의 확장자 없는 상대
   경로를 따라가지 못해 `TS2305 has no exported member`로 멈추던 문제
   ([#16](https://github.com/yCZwIqY/jy-headless/pull/16)).
-
-### Changed
-
-- 발행 경로가 루트 하나로 줄었습니다. `dist/`에서 발행하던 경로와 `setupPackage.mjs`가
-  빠지고, 발행되는 매니페스트에 `type: module`, `peerDependencies`, `sideEffects: false`가
-  모두 들어갑니다. 발행될 tarball을 `publint`와 `arethetypeswrong`에 걸어 이 부류가
-  재발하지 않게 합니다 ([#14](https://github.com/yCZwIqY/jy-headless/pull/14),
-  [#15](https://github.com/yCZwIqY/jy-headless/pull/15)).
-- 테스트와 타입 검사가 머지와 발행을 막습니다. 태그를 밀어도 검사가 빨간색이면 npm에
-  올라가지 않습니다 ([#13](https://github.com/yCZwIqY/jy-headless/pull/13)).
-- 모든 공개 컴포넌트가 서버 렌더와 hydration 검사를 받습니다. `window`가 없는 Node
-  환경에서 `renderToString`이 끝나야 하고, 그 마크업을 hydrate할 때 불일치 경고가 없어야
-  머지됩니다 ([#20](https://github.com/yCZwIqY/jy-headless/pull/20)).
 
 ## [0.6.0] - 2026-12-22
 

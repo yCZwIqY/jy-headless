@@ -204,8 +204,11 @@ Storybook 스토리 네 개 이상, 그리고 `verify-jy-headless`로 실제 브
 
 ## 1.0을 올리기 전에 남는 결정
 
-- `useSelectContext`가 export돼 있다. 내부 Context가 공개 API가 된다. 의도한
-  것이면 문서에 적고, 아니면 1.0 전에 뺀다.
+- ~~`useSelectContext`가 export돼 있다.~~ **0.9.0에서 결정했다.** 내부 Context는
+  공개 API가 아니다. `useSelectContext`와 `useModalContext`를 루트 export에서
+  뺐고, 이후 컴포넌트의 Context 훅도 내보내지 않는다. `Select`의 Context가 담은
+  `optionRefs`는 `Tabs`와 `RadioGroup`이 이미 버린 등록 배열 모델이라, 공개하면
+  `Select`를 DOM 읽기로 옮기는 일이 호환성을 깨는 변경이 된다.
 - `Select.Options`와 `Autocomplete.Options`의 `direction`, `gap`, `rootId`,
   `portalKey`가 하드코딩이다. 나중에 노출하는 것은 추가라 괜찮지만, 하드코딩된
   기본값을 바꾸는 것은 breaking이다.

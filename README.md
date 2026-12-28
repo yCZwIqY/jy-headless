@@ -207,10 +207,11 @@ semver가 지키는 표면은 다음 셋입니다.
 CSS, `dist/` 안쪽 파일 경로입니다. `exports`에 있는 진입점은 `.` 하나이므로 서브패스
 import는 지원 대상이 아닙니다.
 
-`useSelectContext`와 `useModalContext`가 루트에서 export돼 있습니다. 내부 Context를 공개
-API로 둘지는 아직 정하지 않았고, 1.0 전에 결정합니다.
-[docs/road-to-1.0.md](docs/road-to-1.0.md)의 "1.0을 올리기 전에 남는 결정"에 같은 항목이
-있습니다. 지금 이 둘에 기대는 코드는 1.0에서 깨질 수 있습니다.
+컴포넌트 내부 Context는 공개 API가 아닙니다. 0.9.0에서 `useSelectContext`와
+`useModalContext`를 루트 export에서 뺐고, 이후 컴포넌트의 Context 훅도 내보내지 않습니다.
+Context를 열면 그 안에 담긴 내부 자료구조까지 함께 얼어붙어, 고치는 것이 옳은 것을 고칠 수
+없게 됩니다. 바깥에서 필요한 동작이 생기면 Context 전체가 아니라 그 동작만 담은 훅을 새로
+냅니다.
 
 ## 라이선스
 
