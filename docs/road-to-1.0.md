@@ -9,6 +9,28 @@
 둘인데 서로 다른 매니페스트를 만든다. 아래 여섯 PR이 그 둘을 닫고, API를 얼리기
 전에 고쳐야 할 것을 고치고, 그다음에 컴포넌트를 더한다.
 
+## 어디까지 왔나
+
+P1부터 P8까지 전부 `main`에 있다. 이 절은 다음에 이 문서를 여는 사람이 계획을
+읽기 전에 현황부터 잡으라고 둔다. 계획 본문은 아래 그대로 남겨 둔다.
+
+| 단계 | 들어간 PR |
+| --- | --- |
+| P1 CI 게이트 | [#13](https://github.com/yCZwIqY/jy-headless/pull/13) |
+| P2 발행 경로 통일 | [#14](https://github.com/yCZwIqY/jy-headless/pull/14), [#15](https://github.com/yCZwIqY/jy-headless/pull/15) |
+| P3 LICENSE, CHANGELOG, 정책 | [#17](https://github.com/yCZwIqY/jy-headless/pull/17) |
+| P4 usePortal 스크롤 가정 | [#19](https://github.com/yCZwIqY/jy-headless/pull/19) |
+| P5 SSR 스모크 | [#20](https://github.com/yCZwIqY/jy-headless/pull/20) |
+| P6 Tabs | [#21](https://github.com/yCZwIqY/jy-headless/pull/21) |
+| P7 Disclosure, P8 RadioGroup | [#22](https://github.com/yCZwIqY/jy-headless/pull/22) |
+
+계획에 없던 것이 하나 더 들어갔다. `moduleResolution: node16`인 TypeScript 소비자가
+0.6.0을 아예 쓸 수 없던 문제다 ([#16](https://github.com/yCZwIqY/jy-headless/pull/16)).
+이 릴리스의 실질적인 이유가 그것이다.
+
+그래서 다음은 `0.9.0` 발행이고, 그 뒤에 아래 "1.0을 올리기 전에 남는 결정" 두 건이
+남는다. 1.0은 그 둘이 풀린 다음이다.
+
 ## 착지 순서와 의존 관계
 
 ```
