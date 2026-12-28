@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { usePortalRootElement } from './portalRoot.js';
 
 type Position = { top: number; left: number };
 
@@ -39,7 +40,10 @@ export type UsePortalOptions = {
   /** 화면 밖으로 나가면 반대 방향으로 뒤집을지 */
   autoFlip?: boolean;
 
-  /** 이 id의 요소에 mount 한다. 없으면 fallbackToBody를 따른다 */
+  /**
+   * 이 id의 요소에 mount 한다. 이 값이 가장 앞선다. 못 찾으면 조상이 정해 준
+   * 자리를, 그것도 없으면 fallbackToBody를 따른다
+   */
   rootId?: string;
   fallbackToBody?: boolean;
 
@@ -148,7 +152,21 @@ const toContainingBlockCoords = (pos: Position, floatingEl: HTMLElement): Positi
   };
 };
 
-const resolvePortalRoot = (rootId?: string, fallbackToBody = true): HTMLElement | null => {
+/**
+ * mount할 자리를 고른다. 호출자가 준 `rootId`, 조상이 정해 준 자리, body 순이다.
+ *
+ * `rootId`가 맨 앞인 이유는 그것이 이 호출의 호출자가 직접 적은 값이기 때문이다.
+ * 조상이 정해 준 자리는 기본값이지 지시가 아니다.
+ *
+ * 조상이 정해 준 자리는 `fallbackToBody`보다도 앞이다. 그 옵션은 "자리를 못
+ * 찾으면 body로는 가지 마라"는 뜻이지 "아무 데도 가지 마라"가 아니다. 제대로 된
+ * 자리가 있는데 아무것도 그리지 않을 이유가 없다.
+ */
+const resolvePortalRoot = (
+  rootId: string | undefined,
+  fallbackToBody: boolean,
+  providedRoot: HTMLElement | null,
+): HTMLElement | null => {
   if (typeof document === 'undefined') return null;
 
   if (rootId) {
@@ -156,15 +174,20 @@ const resolvePortalRoot = (rootId?: string, fallbackToBody = true): HTMLElement 
     if (root instanceof HTMLElement) return root;
   }
 
+  if (providedRoot) return providedRoot;
+
   return fallbackToBody ? document.body : null;
 };
 
 const usePortalRoot = (rootId?: string, fallbackToBody = true) => {
+  const providedRoot = usePortalRootElement();
   const [rootDom, setRootDom] = useState<HTMLElement | null>(null);
 
+  // providedRoot는 조상이 state로 들고 있어서 자기 요소가 붙는 렌더에 바뀐다.
+  // dep에 들어가야 그 시점에 자리를 다시 고른다.
   useEffect(() => {
-    setRootDom(resolvePortalRoot(rootId, fallbackToBody));
-  }, [rootId, fallbackToBody]);
+    setRootDom(resolvePortalRoot(rootId, fallbackToBody, providedRoot));
+  }, [rootId, fallbackToBody, providedRoot]);
 
   return rootDom;
 };

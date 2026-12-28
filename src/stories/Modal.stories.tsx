@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Modal } from '../Modal';
+import { Select } from '../Select';
 
 import './material/index.css';
 
@@ -230,6 +231,65 @@ export const ScrollContainment: Story = {
           </div>
           <div className="md-modal__actions">
             <Modal.Close autoFocus>닫기</Modal.Close>
+          </div>
+        </Modal>
+      </div>
+    );
+  },
+};
+
+/*
+ * `showModal()`로 연 dialog는 top layer에 올라가고, 그 위는 일반 쌓임 맥락이
+ * 닿지 못한다. 드롭다운을 body에 띄우면 목록은 DOM에 있고 크기도 있는데 모달에
+ * 완전히 가려 보이지도 눌리지도 않는다. `z-index`로 이기는 싸움이 아니다.
+ *
+ * 그래서 `Modal`은 자기 dialog를 자손의 mount 자리로 내려보낸다. 호출자가 할
+ * 일은 없다. 이 스토리는 그것이 실제로 보이는지를 눈으로 확인하는 자리다.
+ */
+export const WithSelectInside: Story = {
+  name: '모달 안에서 고르기',
+  parameters: {
+    docs: {
+      description: {
+        story: `모달 안의 \`Select\`는 목록을 모달 위에 띄웁니다. 떠 있는 레이어가 dialog 안에 mount되기 때문입니다. 열어서 방향키나 마우스로 골라 보세요.
+
+목록이 모달 바깥까지 나가면 잘립니다. 브라우저가 \`dialog\`에 기본으로 거는 \`overflow: auto\` 때문이고, 넘치는 만큼 모달이 스크롤됩니다. 목록이 모달을 벗어나 떠야 한다면 \`dialog\`에 \`overflow: visible\`을 직접 주세요. 모달 안의 내용이 길어 스크롤이 필요한 경우와는 양립할 수 없어서, 어느 쪽인지는 호출자가 정합니다.`,
+      },
+    },
+  },
+  render: () => {
+    const [open, setOpen] = useState(false);
+    const [fruit, setFruit] = useState<string | null>(null);
+
+    return (
+      <div className="md-stack">
+        <button className="md-modal-opener" onClick={() => setOpen(true)}>
+          과일 고르기
+        </button>
+        <p className="md-caption">지금 값: {fruit ?? '(없음)'}</p>
+
+        <Modal className="md-modal" open={open} onClose={() => setOpen(false)}>
+          <Modal.Title className="md-modal__title">과일을 고르세요</Modal.Title>
+          <div className="md-modal__body">
+            <Select value={fruit} onChange={setFruit}>
+              <Select.Trigger className="md-menu__trigger" aria-label="과일">
+                {fruit ?? '과일을 선택하세요'}
+              </Select.Trigger>
+              <Select.Options className="md-menu__surface">
+                <Select.Option className="md-menu__item" value="사과">
+                  사과
+                </Select.Option>
+                <Select.Option className="md-menu__item" value="바나나">
+                  바나나
+                </Select.Option>
+                <Select.Option className="md-menu__item" value="포도">
+                  포도
+                </Select.Option>
+              </Select.Options>
+            </Select>
+          </div>
+          <div className="md-modal__actions">
+            <Modal.Close>닫기</Modal.Close>
           </div>
         </Modal>
       </div>
