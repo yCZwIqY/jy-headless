@@ -1,0 +1,106 @@
+.md-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, 86vw);
+  max-width: 100%;
+  font: var(--demo-font);
+  color: var(--md-sys-color-on-surface);
+}
+.md-radio-group__legend {
+  font-weight: 600;
+}
+.md-radio-group__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/*
+ * 가로 배치는 컴포넌트가 붙인 aria-orientation을 보고 한다. 스토리가 className을
+ * 하나 더 붙여서 가르면 속성과 배치가 따로 놀 수 있고, 그러면 화면은 가로인데
+ * 방향키는 세로로 도는 상태를 눈으로 잡아낼 수 없다.
+ */
+.md-radio-group__list[aria-orientation='horizontal'] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.md-radio-group__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  appearance: none;
+  border: 1px solid var(--demo-border);
+  border-radius: 9px;
+  background: var(--md-sys-color-surface);
+  padding: 9px 13px;
+  font: var(--demo-font);
+  color: var(--md-sys-color-on-surface);
+  text-align: start;
+  cursor: pointer;
+}
+.md-radio-group__item:hover:not([aria-disabled='true']) {
+  background: var(--md-sys-color-surface-container-low);
+}
+.md-radio-group__item[aria-checked='true'] {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+.md-radio-group__item[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.md-radio-group__item:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+.md-radio-group__dot {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #adb3c3;
+  border-radius: 999px;
+  background: white;
+}
+.md-radio-group__item[aria-checked='true'] .md-radio-group__dot {
+  border-color: var(--md-sys-color-primary);
+}
+.md-radio-group__dot::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--md-sys-color-primary);
+  transform: scale(0);
+  transition: transform 100ms ease;
+}
+.md-radio-group__item[aria-checked='true'] .md-radio-group__dot::after {
+  transform: scale(1);
+}
+.md-radio-group__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.md-radio-group__hint {
+  font-size: 12px;
+  color: var(--md-sys-color-secondary);
+}
+.md-radio-group__item[aria-checked='true'] .md-radio-group__hint {
+  color: inherit;
+}
+.md-radio-group__aside {
+  align-self: center;
+  appearance: none;
+  border: 1px solid var(--demo-border);
+  border-radius: 9px;
+  background: white;
+  padding: 5px 10px;
+  font: var(--demo-font);
+  color: var(--md-sys-color-secondary);
+  cursor: pointer;
+}
