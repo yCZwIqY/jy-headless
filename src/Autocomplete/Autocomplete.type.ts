@@ -1,4 +1,5 @@
 import { HTMLAttributes, ReactNode } from 'react';
+import { Direction } from '../hooks/usePortal.js';
 import { TextInputProps } from '../Input/TextInput.type.js';
 
 export type AutocompleteItem = {
@@ -32,6 +33,25 @@ interface AutocompleteOptionsBaseProps extends HTMLAttributes<HTMLDivElement> {
   itemHeight?: number; // px
   maxVisibleItems?: number; // 화면에 최대 몇 개 보여줄지
   overscan?: number; // 위/아래 여분 렌더 수
+
+  /**
+   * 목록이 입력란의 어느 쪽에 설지 정합니다.
+   *
+   * `bottom`과 `top`은 가로로 입력란 가운데에 맞춥니다. 끝을 맞추려면
+   * `bottom-left`처럼 끝을 붙인 값을 쓰세요.
+   *
+   * @default 'bottom'
+   */
+  direction?: Direction;
+
+  /**
+   * 입력란과 목록 사이의 거리입니다. 단위는 픽셀입니다.
+   *
+   * 어느 방향이든 목록을 입력란에서 밀어내고, 가운데 정렬에는 끼어들지 않습니다.
+   *
+   * @default 4
+   */
+  gap?: number;
 
   /**
    * 목록이 입력란 아래에 다 들어가지 않으면 위로 뒤집습니다.

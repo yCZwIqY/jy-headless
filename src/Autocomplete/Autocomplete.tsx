@@ -395,6 +395,8 @@ const Options = ({
   itemHeight = 36,
   maxVisibleItems = 8,
   overscan = 3,
+  direction = 'bottom',
+  gap = 4,
   autoFlip = true,
   children,
   ...props
@@ -423,8 +425,8 @@ const Options = ({
   const { render, floatingRef } = usePortal({
     targetRef: inputRef,
     visible: open,
-    direction: 'bottom',
-    gap: 4,
+    direction,
+    gap,
     autoFlip,
   });
 

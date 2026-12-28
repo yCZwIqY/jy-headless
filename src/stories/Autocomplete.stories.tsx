@@ -17,7 +17,9 @@ const meta: Meta<typeof Autocomplete> = {
 
 **키보드 조작** — \`Autocomplete.Input\`에 접근 가능한 이름을 지정하세요. 방향키로 결과를 탐색하고 Enter로 선택하거나 Esc로 닫습니다. 한글을 조합하는 동안에는 Enter로 항목을 선택하지 않습니다. Home과 End는 입력란에 글자가 있으면 캐럿을 옮기고, 입력이 비었을 때만 목록의 양 끝으로 갑니다.
 
-**스타일과 안내** — 선택된 항목에는 \`aria-selected="true"\`가, 방향키가 가리키는 항목에는 \`data-active\`가 붙습니다. 검색 결과 수는 \`aria-live\`로 스크린 리더에 알립니다.`,
+**스타일과 안내** — 선택된 항목에는 \`aria-selected="true"\`가, 방향키가 가리키는 항목에는 \`data-active\`가 붙습니다. 검색 결과 수는 \`aria-live\`로 스크린 리더에 알립니다.
+
+**목록이 서는 자리** — \`Autocomplete.Options\`가 \`direction\`과 \`gap\`과 \`autoFlip\`을 받습니다. 기본값은 입력란 바로 아래 4px이고 자리가 모자라면 위로 뒤집습니다. 값의 뜻은 \`Select.Options\`의 "여는 방향과 간격" 스토리에서 눈으로 볼 수 있습니다. 두 컴포넌트가 같은 배치 모델을 씁니다.`,
       },
     },
   },

@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `Select.Options`와 `Autocomplete.Options`의 `direction`과 `gap`. 목록이 트리거의 어느
+  쪽에 서고 얼마나 떨어질지를 호출자가 정합니다. 기본값은 지금까지 하드코딩돼 있던
+  `'bottom'`과 `4`라, 아무것도 주지 않으면 전과 똑같이 트리거 바로 아래에 붙습니다.
+  `Tooltip`이 이미 받던 값과 같은 `Direction`이고, 두 컴포넌트가 같은 배치 모델을 씁니다.
+
 ## [0.9.1] - 2026-12-28
 
 ### Fixed
