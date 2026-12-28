@@ -15,7 +15,9 @@ const meta: Meta<typeof Select> = {
 
 **구성** — \`Select.Trigger\`에는 현재 선택한 항목을 표시하고, \`Select.Options\` 안에 \`Select.Option\`을 배치합니다. 단일 선택의 초기값은 \`null\`입니다. 항목을 고르면 \`onChange\`에 해당 항목의 문자열 값이 전달됩니다.
 
-**키보드 조작** — 버튼에 \`aria-label\`로 이름을 지정하세요. 방향키로 이동하고 Enter로 선택합니다. Home과 End로 처음과 끝으로 이동하고 Esc로 목록을 닫습니다.`,
+**키보드 조작** — 버튼에 \`aria-label\`로 이름을 지정하세요. 방향키로 이동하고 Enter로 선택합니다. Home과 End로 처음과 끝으로 이동하고 Esc로 목록을 닫습니다. 목록이 열려 있어도 포커스는 버튼에 머물고, \`aria-activedescendant\`가 지금 가리키는 항목을 알립니다.
+
+**스타일** — 선택된 항목에는 \`aria-selected="true"\`가, 방향키가 가리키는 항목에는 \`data-focused\`가 붙습니다. 두 상태는 겹칠 수 있으므로 각각 다른 선택자로 꾸미세요.`,
       },
     },
   },

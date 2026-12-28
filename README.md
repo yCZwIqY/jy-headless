@@ -96,9 +96,13 @@ Tab으로 메뉴에 포커스를 옮긴 뒤 방향키로 항목을 탐색하세�
 | [TextInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-textinput--docs) | 글자 수와 입력 형식을 제한하거나 유효성을 검사합니다. | 닉네임, 비밀번호 검사 |
 | [NumberInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-numberinput--docs) | 숫자의 최댓값을 제한하고 천 단위 구분자를 표시합니다. | 결제 금액, 주문 수량 |
 | [BooleanInput](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-input-booleaninput--docs) | 체크박스나 스위치로 두 가지 상태를 전환합니다. | 약관 동의, 알림 설정 |
+| [RadioGroup](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-radiogroup--docs) | 한눈에 보이는 선택지 중 하나를 고릅니다. | 요금제, 배송 방법 |
 | [Select](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-select--docs) | 목록에서 하나 또는 여러 항목을 선택합니다. | 과일 선택, 여러 항목 선택 |
 | [Autocomplete](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-autocomplete--docs) | 검색어에 맞는 항목을 보여 줍니다. 긴 목록은 가상화할 수 있습니다. | 과일 검색, 도시 검색 |
 | [Tooltip](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-tooltip--docs) | 요소에 마우스를 올리면 보충 설명을 표시합니다. | 방향별 배치, 자동 저장 안내 |
+| [Modal](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-modal--docs) | 화면을 덮고 사용자의 응답을 기다립니다. | 삭제 확인, 짧은 입력 |
+| [Disclosure](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-disclosure--docs) | 버튼 하나로 영역 하나를 펴고 접습니다. | 자주 묻는 질문, 고급 설정 |
+| [Tabs](https://6795bdd4b570ec0f79b87452-njojqdtxfu.chromatic.com/?path=/docs/components-tabs--docs) | 한 자리에 겹친 패널을 하나씩 보여 줍니다. | 계정 설정, 상세 정보 |
 
 ## 유틸리티 훅
 
@@ -157,9 +161,10 @@ export function SearchBox({ onSearch }: SearchBoxProps) {
 <details>
 <summary>접근성과 키보드 조작</summary>
 
-- `Select.Trigger`와 `Autocomplete.Input`에 `aria-label` 또는 `aria-labelledby`로 이름을 지정하세요.
+- `Select.Trigger`와 `Autocomplete.Input`, `RadioGroup`, `Tabs.List`에 `aria-label` 또는 `aria-labelledby`로 이름을 지정하세요. 이 넷은 내용으로 이름이 붙지 않습니다.
 - 입력 오류가 있으면 `aria-invalid`를 설정하고 `aria-describedby`로 오류 메시지를 연결하세요.
 - **BooleanInput** 스위치는 Tab으로 이동하고 스페이스바로 켜거나 끌 수 있습니다. 상태는 `event.target.checked`에서 읽습니다.
+- **RadioGroup**과 **Tabs**는 목록 전체가 Tab 한 자리입니다. 안에서는 방향키로 움직이고, 어떤 방향키를 받는지는 `orientation`이 정합니다.
 - **Tooltip**은 마우스를 올릴 때만 열립니다. 키보드 사용자도 확인해야 하는 필수 안내는 화면에 항상 표시하세요.
 
 </details>
