@@ -11,8 +11,10 @@ import { ReactElement, useRef, useState } from 'react';
 import {
   Autocomplete,
   BooleanInput,
+  Disclosure,
   Modal,
   NumberInput,
+  RadioGroup,
   Select,
   Tabs,
   TextInput,
@@ -184,6 +186,41 @@ function TabsCase() {
   );
 }
 
+/**
+ * A collapsed disclosure. The panel is in the server markup with `hidden` on
+ * it, which is what separates this component from `Tabs` on the server too.
+ */
+function DisclosureCase() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure open={open} onOpenChange={setOpen}>
+      <Disclosure.Button>자세히</Disclosure.Button>
+      <Disclosure.Panel>배송은 2~3일 걸립니다</Disclosure.Panel>
+    </Disclosure>
+  );
+}
+
+/**
+ * A group with nothing checked, which is the shape that leans on the client.
+ * `tabStop` is null through the server render, so every item ships
+ * `tabindex="-1"`, and the layout effect that promotes the first enabled item
+ * to `0` only runs once hydration has committed. The first item is disabled so
+ * that promotion has to skip something.
+ */
+function RadioGroupCase() {
+  const [plan, setPlan] = useState<string | null>(null);
+
+  return (
+    <RadioGroup value={plan} onChange={setPlan} aria-label='요금제'>
+      <RadioGroup.Item value='free' disabled>
+        무료
+      </RadioGroup.Item>
+      <RadioGroup.Item value='pro'>프로</RadioGroup.Item>
+    </RadioGroup>
+  );
+}
+
 function HooksCase() {
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [count, setCount] = useState(0);
@@ -221,6 +258,8 @@ export const SSR_CASES: SsrCase[] = [
   { name: 'Modal, closed', element: <ModalClosedCase /> },
   { name: 'Modal, open', element: <ModalOpenCase /> },
   { name: 'Tabs', element: <TabsCase /> },
+  { name: 'Disclosure', element: <DisclosureCase /> },
+  { name: 'RadioGroup, nothing checked', element: <RadioGroupCase /> },
   { name: 'useDebounce, useThrottle and usePortal', element: <HooksCase /> },
 ];
 
@@ -245,8 +284,11 @@ export type MarkupPin = {
  * same markup. Without it the hydration suite would be hydrating markup it made
  * in a browser-shaped global and calling it a server render.
  *
- * Every `omits` entry is a layer `usePortal` or `<dialog>` withholds until the
- * client takes over, which is where a mismatch would show if there were one.
+ * Every `omits` entry is something the server withholds until the client takes
+ * over, which is where a mismatch would show if there were one. For most cases
+ * that is a layer `usePortal` or `<dialog>` holds back. For `RadioGroup` it is
+ * an attribute: the roving tab stop is chosen by a layout effect, so no item
+ * carries it until hydration has committed.
  */
 export const MARKUP_PINS: MarkupPin[] = [
   { name: 'Select, single', contains: ['과일을 선택하세요'], omits: ['Apple'] },
@@ -255,6 +297,11 @@ export const MARKUP_PINS: MarkupPin[] = [
   { name: 'Tooltip', contains: ['삭제</button>'], omits: ['삭제합니다'] },
   { name: 'Modal, open', contains: ['<dialog'], omits: [/<dialog[^>]*\sopen/] },
   { name: 'useDebounce, useThrottle and usePortal', contains: ['<button'], omits: ['떠 있는 내용'] },
+  {
+    name: 'RadioGroup, nothing checked',
+    contains: ['role="radiogroup"', 'tabindex="-1"'],
+    omits: ['tabindex="0"'],
+  },
 ];
 
 /** Runs one pin against markup, so both suites fail the same way. */

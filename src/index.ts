@@ -5,3 +5,5 @@ export * from './Select/index.js';
 export * from './Autocomplete/index.js';
 export * from './Modal/index.js';
 export * from './Tabs/index.js';
+export * from './Disclosure/index.js';
+export * from './RadioGroup/index.js';
